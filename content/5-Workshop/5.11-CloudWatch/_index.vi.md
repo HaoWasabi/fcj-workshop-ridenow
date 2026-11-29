@@ -54,7 +54,7 @@ Fargate log router yêu cầu log group phải tồn tại trước (với `auto
 
 1. Truy cập **CloudWatch** → **Logs** → **Log management** → **Create log group**
 
-   ![Create Log Group](image.png)
+   ![Create Log Group](cloudwatch-create-log-group.png)
 
 2. Cấu hình log group:
    - **Log group name:** `/aws/eks/ridenow-prod/fargate`
@@ -68,8 +68,8 @@ Fargate log router yêu cầu log group phải tồn tại trước (với `auto
 
 4. Chọn **Create**
 
-   ![Log Group Configuration](image-1.png)
-   ![Log Group Created](image-2.png)
+   ![Log Group Configuration](cloudwatch-log-group-config.png)
+   ![Log Group Created](cloudwatch-log-group-created.png)
 
 ---
 
@@ -77,14 +77,14 @@ Fargate log router yêu cầu log group phải tồn tại trước (với `auto
 
 1. Truy cập **Amazon SNS** → **Topics** → **Create topic**
 
-   ![Create SNS Topic](image-3.png)
+   ![Create SNS Topic](sns-create-topic.png)
 
 2. Cấu hình topic:
    - **Type:** `Standard`
    - **Name:** `ridenow-prod-alarms`
    - **Encryption:** `Disabled` _(xem lý do ở Bước 3)_
 
-   ![SNS Topic Configuration](image-10.png)
+   ![SNS Topic Configuration](sns-topic-config.png)
 
 3. Thêm tag:
    - **Key:** `Environment`
@@ -94,7 +94,7 @@ Fargate log router yêu cầu log group phải tồn tại trước (với `auto
 
 5. **Sao chép Topic ARN** (dạng: `arn:aws:sns:ap-southeast-1:ACCOUNT_ID:ridenow-prod-alarms`)
 
-   ![Topic ARN](image-11.png)
+   ![Topic ARN](sns-topic-arn.png)
 
 ---
 
@@ -106,23 +106,23 @@ Bỏ qua bước này nếu `ALARM_EMAIL` trống. Các alarms vẫn hoạt đ�
 
 1. Trong topic `ridenow-prod-alarms`, chọn tab **Subscriptions** → **Create subscription**
 
-   ![Create Subscription](image-7.png)
+   ![Create Subscription](sns-create-subscription.png)
 
 2. Cấu hình subscription:
    - **Topic ARN:** `ridenow-prod-alarms`
    - **Protocol:** `Email`
    - **Endpoint:** Địa chỉ email của bạn
 
-   ![Subscription Configuration](image-12.png)
+   ![Subscription Configuration](sns-subscription-config.png)
 
 3. Chọn **Create subscription**
 
 4. Trạng thái sẽ là **Pending confirmation** cho đến khi bạn xác nhận qua email
 
-   ![Pending Confirmation](image-13.png)
-   ![Confirmation Email](image-14.png)
-   ![Confirm Subscription](image-15.png)
-   ![Subscription Confirmed](image-16.png)
+   ![Pending Confirmation](sns-pending-confirmation.png)
+   ![Confirmation Email](sns-confirmation-email.png)
+   ![Confirm Subscription](sns-confirm-button.png)
+   ![Subscription Confirmed](sns-subscription-confirmed.png)
 
 ---
 
@@ -148,8 +148,8 @@ Nếu muốn bật mã hóa, bạn cần:
 
 1. Truy cập **Amazon SNS** → **Topics** → chọn `ridenow-prod-alarms`
 
-   ![Select Topic](image-17.png)
-   ![Topic Details](image-18.png)
+   ![Select Topic](sns-select-topic.png)
+   ![Topic Details](sns-topic-details.png)
 
 2. Chọn **Edit** → mở rộng mục **Access policy - optional**
 
@@ -185,11 +185,11 @@ Nếu muốn bật mã hóa, bạn cần:
 arn:aws:sns:ap-southeast-1:492767006533:ridenow-prod-alarms
 ```
 
-![Access Policy](image-19.png)
+![Access Policy](sns-access-policy.png)
 
 4. Chọn **Save changes**
 
-   ![Save Policy](image-20.png)
+   ![Save Policy](sns-save-policy.png)
 
 ---
 
@@ -201,8 +201,8 @@ Bạn sẽ tạo **21 alarms** chia thành 4 nhóm. Tất cả sử dụng **Thr
 
 Đường dẫn: **CloudWatch** → **Alarms** → **All alarms** → **Create alarm** → **Select metric**
 
-![Create Alarm](image-21.png)
-![Select Metric](image-22.png)
+![Create Alarm](cloudwatch-create-alarm.png)
+![Select Metric](cloudwatch-select-metric.png)
 
 **Các bước trong wizard:**
 

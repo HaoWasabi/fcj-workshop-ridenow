@@ -54,7 +54,7 @@ The Fargate log router requires the log group to exist beforehand (with `auto_cr
 
 1. Go to **CloudWatch** → **Logs** → **Log management** → **Create log group**
 
-   ![Create Log Group](image.png)
+   ![Create Log Group](cloudwatch-create-log-group.png)
 
 2. Configure the log group:
    - **Log group name:** `/aws/eks/ridenow-prod/fargate`
@@ -68,8 +68,8 @@ The Fargate log router requires the log group to exist beforehand (with `auto_cr
 
 4. Click **Create**
 
-   ![Log Group Configuration](image-1.png)
-   ![Log Group Created](image-2.png)
+   ![Log Group Configuration](cloudwatch-log-group-config.png)
+   ![Log Group Created](cloudwatch-log-group-created.png)
 
 ---
 
@@ -77,14 +77,14 @@ The Fargate log router requires the log group to exist beforehand (with `auto_cr
 
 1. Go to **Amazon SNS** → **Topics** → **Create topic**
 
-   ![Create SNS Topic](image-3.png)
+   ![Create SNS Topic](sns-create-topic.png)
 
 2. Configure the topic:
    - **Type:** `Standard`
    - **Name:** `ridenow-prod-alarms`
    - **Encryption:** `Disabled` _(see reason in Step 3)_
 
-   ![SNS Topic Configuration](image-10.png)
+   ![SNS Topic Configuration](sns-topic-config.png)
 
 3. Add tag:
    - **Key:** `Environment`
@@ -94,7 +94,7 @@ The Fargate log router requires the log group to exist beforehand (with `auto_cr
 
 5. **Copy the Topic ARN** (format: `arn:aws:sns:ap-southeast-1:ACCOUNT_ID:ridenow-prod-alarms`)
 
-   ![Topic ARN](image-11.png)
+   ![Topic ARN](sns-topic-arn.png)
 
 ---
 
@@ -106,23 +106,23 @@ Skip this step if `ALARM_EMAIL` is empty. Alarms will still work and display on 
 
 1. In the `ridenow-prod-alarms` topic, go to **Subscriptions** tab → **Create subscription**
 
-   ![Create Subscription](image-7.png)
+   ![Create Subscription](sns-create-subscription.png)
 
 2. Configure the subscription:
    - **Topic ARN:** `ridenow-prod-alarms`
    - **Protocol:** `Email`
    - **Endpoint:** Your email address
 
-   ![Subscription Configuration](image-12.png)
+   ![Subscription Configuration](sns-subscription-config.png)
 
 3. Click **Create subscription**
 
 4. Status will be **Pending confirmation** until you confirm via email
 
-   ![Pending Confirmation](image-13.png)
-   ![Confirmation Email](image-14.png)
-   ![Confirm Subscription](image-15.png)
-   ![Subscription Confirmed](image-16.png)
+   ![Pending Confirmation](sns-pending-confirmation.png)
+   ![Confirmation Email](sns-confirmation-email.png)
+   ![Confirm Subscription](sns-confirm-button.png)
+   ![Subscription Confirmed](sns-subscription-confirmed.png)
 
 ---
 
@@ -148,8 +148,8 @@ If you want to enable encryption, you need:
 
 1. Go to **Amazon SNS** → **Topics** → select `ridenow-prod-alarms`
 
-   ![Select Topic](image-17.png)
-   ![Topic Details](image-18.png)
+   ![Select Topic](sns-select-topic.png)
+   ![Topic Details](sns-topic-details.png)
 
 2. Click **Edit** → expand **Access policy - optional**
 
@@ -185,11 +185,11 @@ If you want to enable encryption, you need:
 arn:aws:sns:ap-southeast-1:492767006533:ridenow-prod-alarms
 ```
 
-![Access Policy](image-19.png)
+![Access Policy](sns-access-policy.png)
 
 4. Click **Save changes**
 
-   ![Save Policy](image-20.png)
+   ![Save Policy](sns-save-policy.png)
 
 ---
 
@@ -201,8 +201,8 @@ You'll create **21 alarms** divided into 4 groups. All use **Threshold type: Sta
 
 Path: **CloudWatch** → **Alarms** → **All alarms** → **Create alarm** → **Select metric**
 
-![Create Alarm](image-21.png)
-![Select Metric](image-22.png)
+![Create Alarm](cloudwatch-create-alarm.png)
+![Select Metric](cloudwatch-select-metric.png)
 
 **Steps in the wizard:**
 
