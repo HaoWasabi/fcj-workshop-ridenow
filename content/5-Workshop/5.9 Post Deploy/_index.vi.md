@@ -503,7 +503,145 @@ Kết quả mong đợi: `Login Succeeded`, rồi bảy lần push thành công.
 ### 10. Đặt các biến cho workload
 
 Bảy manifest chứa các giá trị mà bạn điền bằng biến. Hãy tra cứu các giá trị database, queue và cache mà các trang trước đã tạo:
+```bash
 
+# ==========================================
+# ENVIRONMENT
+# ==========================================
+
+export ENV=prod
+export AWS_REGION=ap-southeast-1
+export AWS_DEFAULT_REGION="$AWS_REGION"
+export CLUSTER_NAME=ridenow-prod
+export ACCOUNT_ID=$(aws sts get-caller-identity --query Account --output text 2>/dev/null)
+export IMAGE_TAG=latest
+
+# ==========================================
+# IAM ROLE ARNs
+# ==========================================
+
+export TRIP_SERVICE_ROLE_ARN="arn:aws:iam::${ACCOUNT_ID}:role/ridenow-prod-trip-service"
+export PAYMENT_SERVICE_ROLE_ARN="arn:aws:iam::${ACCOUNT_ID}:role/ridenow-prod-payment-service"
+export MATCHING_SERVICE_ROLE_ARN="arn:aws:iam::${ACCOUNT_ID}:role/ridenow-prod-matching-service"
+export NOTIFICATION_WORKER_ROLE_ARN="arn:aws:iam::${ACCOUNT_ID}:role/ridenow-prod-notification-worker"
+
+# ==========================================
+# RDS ENDPOINTS
+# ==========================================
+
+export USER_DB_ENDPOINT=$(aws rds describe-db-instances \
+  --db-instance-identifier "${CLUSTER_NAME}-user-db" \
+  --query 'DBInstances[0].Endpoint.Address' --output text 2>/dev/null)
+
+export DRIVER_DB_ENDPOINT=$(aws rds describe-db-instances \
+  --db-instance-identifier "${CLUSTER_NAME}-driver-db" \
+  --query 'DBInstances[0].Endpoint.Address' --output text 2>/dev/null)
+
+export TRIP_DB_ENDPOINT=$(aws rds describe-db-instances \
+  --db-instance-identifier "${CLUSTER_NAME}-trip-db" \
+  --query 'DBInstances[0].Endpoint.Address' --output text 2>/dev/null)
+
+export PAYMENT_DB_ENDPOINT=$(aws rds describe-db-instances \
+  --db-instance-identifier "${CLUSTER_NAME}-payment-db" \
+  --query 'DBInstances[0].Endpoint.Address' --output text 2>/dev/null)
+
+export MATCHING_DB_ENDPOINT=$(aws rds describe-db-instances \
+  --db-instance-identifier "${CLUSTER_NAME}-matching-db" \
+  --query 'DBInstances[0].Endpoint.Address' --output text 2>/dev/null)
+
+export NOTIFICATION_DB_ENDPOINT=$(aws rds describe-db-instances \
+  --db-instance-identifier "${CLUSTER_NAME}-notification-db" \
+  --query 'DBInstances[0].Endpoint.Address' --output text 2>/dev/null)
+
+# ==========================================
+# SQS QUEUES
+# ==========================================
+
+export MATCHING_QUEUE_URL=$(aws sqs get-queue-url \
+  --queue-name "${CLUSTER_NAME}-matching" \
+  --query QueueUrl --output text 2>/dev/null)
+
+export PAYMENT_QUEUE_URL=$(aws sqs get-queue-url \
+  --queue-name "${CLUSTER_NAME}-payment" \
+  --query QueueUrl --output text 2>/dev/null)
+
+export NOTIFICATIONS_QUEUE_URL=$(aws sqs get-queue-url \
+  --queue-name "${CLUSTER_NAME}-notifications" \
+  --query QueueUrl --output text 2>/dev/null)
+
+# ==========================================
+# REDIS
+# ==========================================
+
+export REDIS_ENDPOINT=$(aws elasticache describe-replication-groups \
+  --replication-group-id "${CLUSTER_NAME}-redis" \
+  --query 'ReplicationGroups[0].NodeGroups[0].PrimaryEndpoint.Address' \
+  --output text 2>/dev/null)
+
+# ==========================================
+# FRONTEND ORIGIN
+# ==========================================
+
+export ORIGIN_URL="https://app.example.com"
+
+# ==========================================
+# VALIDATE VARIABLES
+# ==========================================
+
+MISSING=()
+
+for V in ACCOUNT_ID AWS_REGION ENV IMAGE_TAG ORIGIN_URL \
+  USER_DB_ENDPOINT DRIVER_DB_ENDPOINT TRIP_DB_ENDPOINT \
+  PAYMENT_DB_ENDPOINT MATCHING_DB_ENDPOINT NOTIFICATION_DB_ENDPOINT \
+  MATCHING_QUEUE_URL PAYMENT_QUEUE_URL NOTIFICATIONS_QUEUE_URL \
+  REDIS_ENDPOINT TRIP_SERVICE_ROLE_ARN PAYMENT_SERVICE_ROLE_ARN \
+  MATCHING_SERVICE_ROLE_ARN NOTIFICATION_WORKER_ROLE_ARN; do
+
+  VALUE="${!V}"
+
+  if [[ -z "$VALUE" || "$VALUE" == "None" || "$VALUE" == "null" ]]; then
+    echo "MISSING: $V"
+    MISSING+=("$V")
+  fi
+done
+
+if [[ "$ORIGIN_URL" != https://* ]]; then
+  echo "INVALID: ORIGIN_URL must start with https://"
+  MISSING+=("ORIGIN_URL")
+fi
+
+# ==========================================
+# BUILD SUBST
+# ==========================================
+
+if [[ ${#MISSING[@]} -gt 0 ]]; then
+  echo ""
+  echo "STOP: ${#MISSING[@]} variable(s) are missing."
+  echo "Check the AWS resources and IAM role names above."
+else
+  SUBST=()
+
+  for P in ACCOUNT_ID:ACCOUNT_ID REGION:AWS_REGION ENV:ENV IMAGE_TAG:IMAGE_TAG APP_ORIGIN:ORIGIN_URL \
+    REDIS_ENDPOINT:REDIS_ENDPOINT USER_DB_ENDPOINT:USER_DB_ENDPOINT DRIVER_DB_ENDPOINT:DRIVER_DB_ENDPOINT \
+    TRIP_DB_ENDPOINT:TRIP_DB_ENDPOINT PAYMENT_DB_ENDPOINT:PAYMENT_DB_ENDPOINT \
+    MATCHING_DB_ENDPOINT:MATCHING_DB_ENDPOINT NOTIFICATION_DB_ENDPOINT:NOTIFICATION_DB_ENDPOINT \
+    MATCHING_QUEUE_URL:MATCHING_QUEUE_URL PAYMENT_QUEUE_URL:PAYMENT_QUEUE_URL \
+    NOTIFICATIONS_QUEUE_URL:NOTIFICATIONS_QUEUE_URL TRIP_SERVICE_ROLE_ARN:TRIP_SERVICE_ROLE_ARN \
+    PAYMENT_SERVICE_ROLE_ARN:PAYMENT_SERVICE_ROLE_ARN MATCHING_SERVICE_ROLE_ARN:MATCHING_SERVICE_ROLE_ARN \
+    NOTIFICATION_WORKER_ROLE_ARN:NOTIFICATION_WORKER_ROLE_ARN; do
+
+    K=${P%%:*}
+    V=${P#*:}
+    SUBST+=(-e "s|<${K}>|${!V}|g")
+  done
+
+  echo ""
+  echo "SUCCESS: All workload variables are ready."
+  echo "SUBST has been created."
+fi
+![alt text](image-54.png)
+
+```
 ```bash
 USER_DB_ENDPOINT=$(aws rds describe-db-instances --db-instance-identifier "${CLUSTER_NAME}-user-db" --query 'DBInstances[0].Endpoint.Address' --output text 2>/dev/null)
 DRIVER_DB_ENDPOINT=$(aws rds describe-db-instances --db-instance-identifier "${CLUSTER_NAME}-driver-db" --query 'DBInstances[0].Endpoint.Address' --output text 2>/dev/null)
@@ -554,7 +692,12 @@ done
 ```
 
 Kết quả mong đợi: bảy dòng `deployment "<service>" successfully rolled out`. Nếu một rollout lỗi, hãy chạy `kubectl describe pod -n ridenow -l app=<service>` và `kubectl logs -n ridenow deployment/<service> --tail=50`. Timeout tới PostgreSQL hoặc Redis nghĩa là thiếu các inbound rule ở bước 1 và 2, hoặc thiếu phần pod networking ở mục 5.8.
+![alt text](image-55.png)
+![alt text](image-56.png)
 
+![alt text](image-57.png)
+
+![alt text](image-58.png)
 ### 12. ALB ingress and smoke test
 
 Hãy triển khai bảy service từ 5.9 trước. Lệnh kiểm tra HTTP 200 bên dưới chỉ thành công sau khi các service đang chạy. Payment phải chạy trước, vì trip-service gọi nó khi tạo chuyến đi. Đây là một CLI exception: Ingress là đối tượng Kubernetes, và controller ở bước 3 tạo load balancer từ nó.
@@ -563,9 +706,8 @@ Hãy triển khai bảy service từ 5.9 trước. Lệnh kiểm tra HTTP 200 b�
 kubectl apply -f iac/k8s/30-ingress.yaml
 kubectl get ingress ridenow -n ridenow
 ```
-
 Chạy lại lệnh thứ hai cho đến khi cột ADDRESS hiển thị một host name. Sau đó chạy smoke test:
-![alt text](image-44.png)
+![alt text](image-59.png)
 
 
 ```bash
@@ -580,4 +722,5 @@ Kết quả mong đợi: một host name, `HTTP 200`, và log của matching và
 
 `503` nghĩa là load balancer không có target khỏe. Chạy `kubectl get pods -n ridenow` và chờ đến khi mọi pod `Ready`. Một pod kẹt ở `0/1` thường do sai database endpoint, secret, security group hoặc Redis endpoint. Chạy `kubectl describe pod` trên pod đó để xem lý do.
 
+![alt text](image-60.png)
 Trang tiếp theo là 5.10 Frontend. Hãy làm sau khi Ingress `ridenow` đã có địa chỉ ALB.
