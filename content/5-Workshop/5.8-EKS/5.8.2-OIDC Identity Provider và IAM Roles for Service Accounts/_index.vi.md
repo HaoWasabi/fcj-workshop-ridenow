@@ -181,11 +181,11 @@ Ví dụ, với Role `ridenow-prod-trip-service`, giá trị `sub` phải là:
 system:serviceaccount:ridenow:trip-service
 ```
 
-![alt text](image.png)
+![Chọn IAM Role cần cập nhật Trust Policy](/fcj-workshop-ridenow/images/5-Workshop/5.8-Eks/5.8.2-select-role-trust-policy.png)
 
-![alt text](image-1.png)
-![alt text](image-2.png)
-![alt text](image-3.png)
+![Mở tab Trust relationships](/fcj-workshop-ridenow/images/5-Workshop/5.8-Eks/5.8.2-trust-relationships-tab.png)
+![Chọn Edit trust policy](/fcj-workshop-ridenow/images/5-Workshop/5.8-Eks/5.8.2-edit-trust-policy.png)
+![Cập nhật Trust Policy JSON](/fcj-workshop-ridenow/images/5-Workshop/5.8-Eks/5.8.2-update-trust-policy-json.png)
 
 
 ```json
@@ -221,7 +221,7 @@ payment-service	system:serviceaccount:ridenow:payment-service
 matching-service	system:serviceaccount:ridenow:matching-service
 notification-worker	system:serviceaccount:ridenow:notification-worker
 
-![alt text](image-4.png)
+![Trust Policy đã được cập nhật](/fcj-workshop-ridenow/images/5-Workshop/5.8-Eks/5.8.2-trust-policy-updated.png)
 
 
 **Lưu ý:** OIDC Provider, Audience và Service Account trong Trust Policy phải khớp chính xác. Nếu cấu hình sai, Pod sẽ không thể sử dụng IAM Role thông qua IRSA.
