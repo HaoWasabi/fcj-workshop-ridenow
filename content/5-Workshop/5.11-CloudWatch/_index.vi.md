@@ -6,123 +6,156 @@ chapter : false
 pre : " <b> 5.11. </b> "
 ---
 
-Hai quy ước áp dụng cho tất cả các bước tạo CloudWatch Alarm
-1. Datapoints to alarm
+## Tổng quan
 
-Template chỉ thiết lập EvaluationPeriods.
+Trong phần này, bạn sẽ thiết lập giám sát toàn diện cho RideNow platform với CloudWatch, bao gồm:
 
-Khi cấu hình trên AWS Console, giá trị Datapoints to alarm phải bằng số lượng Evaluation periods.
+- **21 CloudWatch Alarms** giám sát messaging, database, cache và ALB
+- **SNS Topic** để gửi thông báo qua email
+- **Dashboard** hiển thị metrics quan trọng
+- **Log Groups** cho EKS cluster và Fargate pods
+- **Saved Queries** để phân tích logs theo trace ID và lỗi
 
-Ví dụ:
-- Evaluation periods: 3
-- Datapoints to alarm: 3 out of 3
-Điều này có nghĩa là cả 3 lần đánh giá đều phải vi phạm ngưỡng thì Alarm mới chuyển sang trạng thái In alarm.
+## Quy ước chung
 
-2. Cấu hình thông báo SNS
+Hai quy ước này áp dụng cho **tất cả** các CloudWatch Alarm trong hướng dẫn:
 
-Tất cả các Alarm đều sử dụng chung SNS Topic:
+### 1. Datapoints to alarm
 
-ridenow-prod-alarms
+CloudFormation template chỉ thiết lập `EvaluationPeriods`. Khi tạo alarm trên AWS Console, bạn cần đặt:
 
-Cấu hình thông báo như sau:
-Trạng thái Alarm	Hành động
-In alarm	Gửi thông báo đến ridenow-prod-alarms
-OK	Gửi thông báo đến ridenow-prod-alarms
-Insufficient data	Không thực hiện hành động
+> **Datapoints to alarm = Evaluation periods**
 
-Như vậy, bạn sẽ nhận được email khi Alarm chuyển sang trạng thái cảnh báo hoặc trở lại bình thường.
+**Ví dụ:** Nếu Evaluation periods là `3`, đặt Datapoints to alarm là `3 out of 3`
 
-Riêng trạng thái Insufficient data, hệ thống không gửi thông báo. Điều này giúp tránh nhận email không cần thiết khi Alarm vừa được khởi tạo và chưa có đủ dữ liệu để đánh giá.
+**Ý nghĩa:** Cả 3 lần đánh giá liên tiếp đều phải vi phạm ngưỡng thì alarm mới chuyển sang trạng thái `In alarm`.
 
+### 2. Cấu hình SNS notifications
 
-## 1. Pod log group (PodLogGroup)
+Tất cả alarms sử dụng SNS topic: `ridenow-prod-alarms`
 
-Fargate log router ghi log vào đây với tùy chọn auto_create_group false, do đó bạn cần tạo log group trước và tự thiết lập thời gian lưu trữ.
+| Trạng thái alarm | Hành động |
+|---|---|
+| **In alarm** | ✅ Gửi thông báo đến `ridenow-prod-alarms` |
+| **OK** | ✅ Gửi thông báo đến `ridenow-prod-alarms` |
+| **Insufficient data** | ❌ Không gửi thông báo |
 
-Truy cập CloudWatch -> Logs -> Log management -> Create log group.
-![alt text](image.png)
+{{% notice info %}}
+Bạn sẽ nhận email khi alarm chuyển sang trạng thái cảnh báo hoặc trở lại bình thường. Trạng thái `Insufficient data` không gửi thông báo để tránh spam khi alarm mới khởi tạo.
+{{% /notice %}}
 
-Đặt Log group name là /aws/eks/ridenow-prod/fargate.
+---
 
-Đặt Retention setting là 2 weeks (14 days). Đây là giá trị mặc định của LogRetentionDays.
+## Các bước triển khai
 
-Để Log class ở Standard.
+### Bước 1: Tạo Pod Log Group
 
-Để trống KMS key ARN.
+Fargate log router yêu cầu log group phải tồn tại trước (với `auto_create_group: false`).
 
-Tại mục Tags, chọn Add new tag. Đặt Key là Environment và Value là prod.
+1. Truy cập **CloudWatch** → **Logs** → **Log management** → **Create log group**
 
-Chọn Create.
-![alt text](image-1.png)
+   ![Create Log Group](image.png)
 
-![alt text](image-2.png)
+2. Cấu hình log group:
+   - **Log group name:** `/aws/eks/ridenow-prod/fargate`
+   - **Retention setting:** `2 weeks (14 days)`
+   - **Log class:** `Standard`
+   - **KMS key ARN:** _(để trống)_
 
-## 2. Alarm topic và email subscription (AlarmTopic, AlarmEmailSubscription)
-Truy cập Amazon SNS -> Topics -> Create topic.
-![alt text](image-3.png)
-Đặt Type là Standard.
-Đặt Name là ridenow-prod-alarms.
-![alt text](image-10.png)
-Để Encryption disabled (xem lý do ở bước 3).
-Tại mục Tags, đặt Key là Environment và Value là prod.
-Chọn Create topic.
+3. Thêm tag:
+   - **Key:** `Environment`
+   - **Value:** `prod`
 
-Sao chép topic ARN. Nó có dạng arn:aws:sns:ap-southeast-1:ACCOUNT_ID:ridenow-prod-alarms.
-![alt text](image-11.png)
-Bỏ qua phần còn lại của bước này nếu ALARM_EMAIL trống. Template sẽ tạo topic không có subscription, và các alarm vẫn thay đổi trạng thái trên console và dashboard.
+4. Chọn **Create**
 
-Trong topic, vào tab Subscriptions và chọn Create subscription.
-![alt text](image-7.png)
-Để Topic ARN là ridenow-prod-alarms.
-Đặt Protocol là Email.
-Đặt Endpoint là địa chỉ ALARM_EMAIL của bạn.
-![alt text](image-12.png)
-Chọn Create subscription.
-Trạng thái sẽ là Pending confirmation cho đến khi bạn mở email từ AWS Notifications và chọn Confirm subscription. Bạn sẽ xác nhận nó trong phần Post-Deploy.
+   ![Log Group Configuration](image-1.png)
+   ![Log Group Created](image-2.png)
 
-![alt text](image-13.png)
+---
 
-![alt text](image-14.png)
-![alt text](image-15.png)
-![alt text](image-16.png)
-## 3. Cấu hình quyền truy cập SNS Topic và lý do không sử dụng KMS (AlarmTopicPolicy)
-Phần này hướng dẫn cấu hình quyền truy cập cho SNS Topic ridenow-prod-alarms, đảm bảo chỉ CloudWatch Alarm thuộc AWS Account của bạn mới được phép gửi thông báo vào Topic.
+### Bước 2: Tạo SNS Topic
 
-### 3.1. Tại sao không sử dụng KMS Encryption?
-SNS Topic ridenow-prod-alarms được cố ý để Encryption Disabled.
+1. Truy cập **Amazon SNS** → **Topics** → **Create topic**
 
-Lý do:
-- CloudWatch Alarm cần quyền gửi thông báo đến SNS Topic.
-- Nếu sử dụng AWS-managed KMS key aws/sns, bạn không thể chỉnh sửa Key Policy để cấp quyền cho cloudwatch.amazonaws.com.
-- Điều này có thể khiến CloudWatch không gửi được thông báo đến SNS Topic đã mã hóa.
+   ![Create SNS Topic](image-3.png)
 
-Nội dung thông báo chỉ chứa:
-- Tên Alarm.
-- Trạng thái Alarm.
-- Các giá trị Metric.
-Không chứa thông tin bí mật (Secrets).
+2. Cấu hình topic:
+   - **Type:** `Standard`
+   - **Name:** `ridenow-prod-alarms`
+   - **Encryption:** `Disabled` _(xem lý do ở Bước 3)_
 
-Nếu muốn bật mã hóa trong tương lai, bạn cần sử dụng Customer-managed KMS key và cấu hình Key Policy cho phép cloudwatch.amazonaws.com sử dụng key.
+   ![SNS Topic Configuration](image-10.png)
 
-Event Topic trong file 05-messaging.md cũng được để không mã hóa vì lý do tương tự.
+3. Thêm tag:
+   - **Key:** `Environment`
+   - **Value:** `prod`
 
-### 3.2. Cấu hình Access Policy
+4. Chọn **Create topic**
 
-**Bước 1. Mở SNS Topic**
+5. **Sao chép Topic ARN** (dạng: `arn:aws:sns:ap-southeast-1:ACCOUNT_ID:ridenow-prod-alarms`)
 
-1. Truy cập AWS Console → Amazon SNS → Topics.
-![alt text](image-17.png)
-2. Chọn Topic ridenow-prod-alarms.
-![alt text](image-18.png)
-3. Nhấn Edit.
-4. Mở rộng mục Access policy - optional.
+   ![Topic ARN](image-11.png)
 
-**Bước 2. Thay thế JSON Policy**
+---
 
-Xóa nội dung policy hiện tại và thay bằng đoạn JSON dưới đây.
+### Bước 3: Tạo Email Subscription
 
-Thay ACCOUNT_ID bằng AWS Account ID của bạn ở cả 3 vị trí.
+{{% notice note %}}
+Bỏ qua bước này nếu `ALARM_EMAIL` trống. Các alarms vẫn hoạt động và hiển thị trên console/dashboard.
+{{% /notice %}}
 
+1. Trong topic `ridenow-prod-alarms`, chọn tab **Subscriptions** → **Create subscription**
+
+   ![Create Subscription](image-7.png)
+
+2. Cấu hình subscription:
+   - **Topic ARN:** `ridenow-prod-alarms`
+   - **Protocol:** `Email`
+   - **Endpoint:** Địa chỉ email của bạn
+
+   ![Subscription Configuration](image-12.png)
+
+3. Chọn **Create subscription**
+
+4. Trạng thái sẽ là **Pending confirmation** cho đến khi bạn xác nhận qua email
+
+   ![Pending Confirmation](image-13.png)
+   ![Confirmation Email](image-14.png)
+   ![Confirm Subscription](image-15.png)
+   ![Subscription Confirmed](image-16.png)
+
+---
+
+### Bước 4: Cấu hình SNS Topic Policy
+
+#### Tại sao không dùng KMS Encryption?
+
+SNS topic `ridenow-prod-alarms` được cố ý để **Encryption Disabled** vì:
+
+- CloudWatch Alarm cần quyền gửi thông báo đến SNS topic
+- AWS-managed KMS key (`aws/sns`) không cho phép chỉnh sửa Key Policy
+- Điều này có thể khiến CloudWatch không gửi được thông báo
+
+{{% notice info %}}
+Nội dung thông báo chỉ chứa tên alarm, trạng thái và metric values. **Không có thông tin nhạy cảm.**
+{{% /notice %}}
+
+Nếu muốn bật mã hóa, bạn cần:
+- Sử dụng **Customer-managed KMS key**
+- Cấu hình Key Policy cho phép `cloudwatch.amazonaws.com` sử dụng key
+
+#### Cấu hình Access Policy
+
+1. Truy cập **Amazon SNS** → **Topics** → chọn `ridenow-prod-alarms`
+
+   ![Select Topic](image-17.png)
+   ![Topic Details](image-18.png)
+
+2. Chọn **Edit** → mở rộng mục **Access policy - optional**
+
+3. Thay thế policy hiện tại bằng JSON sau (thay `ACCOUNT_ID` ở **3 vị trí**):
+
+```json
 {
   "Version": "2012-10-17",
   "Statement": [
@@ -145,239 +178,406 @@ Thay ACCOUNT_ID bằng AWS Account ID của bạn ở cả 3 vị trí.
     }
   ]
 }
+```
 
-
-
-Ví dụ, nếu AWS Account ID của bạn là 492767006533, hãy thay thành:
+**Ví dụ:** Nếu AWS Account ID là `492767006533`:
+```
 arn:aws:sns:ap-southeast-1:492767006533:ridenow-prod-alarms
+```
 
-![alt text](image-19.png)
+![Access Policy](image-19.png)
 
-**Bước 3. Lưu cấu hình**
+4. Chọn **Save changes**
 
-Nhấn Save changes.
+   ![Save Policy](image-20.png)
 
-![alt text](image-20.png)
-## 4. Alarms
-Bạn sẽ tạo 21 CloudWatch Alarm, được chia thành 4 nhóm. Tất cả đều sử dụng Threshold type là Static (ngưỡng tĩnh).
+---
 
-Trong mỗi lần tạo Alarm, các bước thực hiện trong wizard như sau:
+### Bước 5: Tạo CloudWatch Alarms
 
-- **Specify metric and conditions** (Chọn metric và thiết lập điều kiện): Chọn metric, sau đó cấu hình Statistic, Period, phép so sánh và giá trị ngưỡng (Threshold). Mở phần Additional configuration để thiết lập Datapoints to alarm và Missing data treatment.
+Bạn sẽ tạo **21 alarms** chia thành 4 nhóm. Tất cả sử dụng **Threshold type: Static**.
 
-- **Configure actions** (Cấu hình hành động): Trong mục Notification:
-  - Đặt Alarm state trigger thành In alarm.
-  - Tại Send a notification to the following SNS topic, chọn Select an existing SNS topic.
-  - Chọn SNS topic có tên ridenow-prod-alarms.
-  - Chọn Add notification, đặt trigger thành OK và chọn lại cùng SNS topic đó.
-  - Xóa các hành động mặc định Auto Scaling, EC2 và Systems Manager nếu wizard cung cấp các tùy chọn này.
+#### Quy trình tạo alarm
 
-- **Add name and description** (Thêm tên và mô tả): Điền Alarm name và Alarm description theo thông tin trong các bảng bên dưới.
+Đường dẫn: **CloudWatch** → **Alarms** → **All alarms** → **Create alarm** → **Select metric**
 
-- **Preview and create** (Xem lại và tạo): Kiểm tra cấu hình, sau đó chọn Create alarm để tạo Alarm.
+![Create Alarm](image-21.png)
+![Select Metric](image-22.png)
 
-**Cách bắt đầu tạo Alarm:**
+**Các bước trong wizard:**
 
-Truy cập theo đường dẫn:
+1. **Specify metric and conditions**
+   - Chọn metric và cấu hình Statistic, Period
+   - Đặt điều kiện so sánh và Threshold
+   - Mở **Additional configuration** để đặt Datapoints to alarm và Missing data treatment
 
-CloudWatch -> Alarms -> All alarms -> Create alarm -> Select metric
+2. **Configure actions**
+   - **Alarm state trigger:** `In alarm`
+   - **SNS topic:** `ridenow-prod-alarms`
+   - Chọn **Add notification**, đặt trigger `OK` và chọn cùng SNS topic
+   - Xóa các actions mặc định (Auto Scaling, EC2, Systems Manager)
 
-![alt text](image-21.png)
+3. **Add name and description**
+   - Điền Alarm name và Alarm description từ bảng bên dưới
 
-![alt text](image-22.png)
+4. **Preview and create**
+   - Kiểm tra cấu hình và chọn **Create alarm**
 
+---
 
-### 4.1. Messaging alarms (7 alarms)
+#### 5.1. Messaging Alarms (7 alarms)
 
-SQS và SNS chỉ publish metrics khi có traffic, do đó với 7 alarm này, đặt **Missing data treatment** thành `Treat missing data as good (not breaching)`. Bỏ qua nhóm này nếu messaging tắt (`EnableMessaging` là `false`).
+{{% notice warning %}}
+Bỏ qua nhóm này nếu `EnableMessaging` là `false`
+{{% /notice %}}
 
-**DLQ depth (3 alarms).** Đường dẫn metric: **SQS -> Queue Metrics**, tên metric `ApproximateNumberOfMessagesVisible`, **QueueName** = tên DLQ. Tạo một alarm cho mỗi hàng.
+**Missing data treatment:** `Treat missing data as good (not breaching)`  
+_(SQS và SNS chỉ publish metrics khi có traffic)_
 
-| Alarm name | QueueName (dimension) | Alarm description |
+##### DLQ Depth (3 alarms)
+
+**Metric path:** SQS → Queue Metrics → `ApproximateNumberOfMessagesVisible`
+
+| Alarm name | QueueName | Alarm description |
 |---|---|---|
-| `ridenow-prod-matching-dlq-depth` | `ridenow-prod-matching-dlq` | `Có message đang chờ trong ridenow-prod-matching-dlq.` |
-| `ridenow-prod-payment-dlq-depth` | `ridenow-prod-payment-dlq` | `Có message đang chờ trong ridenow-prod-payment-dlq.` |
-| `ridenow-prod-notifications-dlq-depth` | `ridenow-prod-notifications-dlq` | `Có message đang chờ trong ridenow-prod-notifications-dlq.` |
+| `ridenow-prod-matching-dlq-depth` | `ridenow-prod-matching-dlq` | Có message đang chờ trong ridenow-prod-matching-dlq. |
+| `ridenow-prod-payment-dlq-depth` | `ridenow-prod-payment-dlq` | Có message đang chờ trong ridenow-prod-payment-dlq. |
+| `ridenow-prod-notifications-dlq-depth` | `ridenow-prod-notifications-dlq` | Có message đang chờ trong ridenow-prod-notifications-dlq. |
 
-Cho mỗi alarm: **Statistic** `Maximum`, **Period** `1 minute` (60 s), **Conditions** `Greater` than `0`, **Datapoints to alarm** `1 out of 1`.
+**Cấu hình chung:**
+- **Statistic:** `Maximum`
+- **Period:** `1 minute` (60s)
+- **Condition:** `Greater than` `0`
+- **Datapoints to alarm:** `1 out of 1`
 
-**Queue age (3 alarms).** Đường dẫn metric: **SQS -> Queue Metrics**, tên metric `ApproximateAgeOfOldestMessage`, **QueueName** = tên work queue.
+##### Queue Age (3 alarms)
 
-| Alarm name | QueueName (dimension) | Alarm description |
+**Metric path:** SQS → Queue Metrics → `ApproximateAgeOfOldestMessage`
+
+| Alarm name | QueueName | Alarm description |
 |---|---|---|
-| `ridenow-prod-matching-queue-age` | `ridenow-prod-matching` | `Message cũ nhất trong ridenow-prod-matching cũ hơn ngưỡng.` |
-| `ridenow-prod-payment-queue-age` | `ridenow-prod-payment` | `Message cũ nhất trong ridenow-prod-payment cũ hơn ngưỡng.` |
-| `ridenow-prod-notifications-queue-age` | `ridenow-prod-notifications` | `Message cũ nhất trong ridenow-prod-notifications cũ hơn ngưỡng.` |
+| `ridenow-prod-matching-queue-age` | `ridenow-prod-matching` | Message cũ nhất trong ridenow-prod-matching cũ hơn ngưỡng. |
+| `ridenow-prod-payment-queue-age` | `ridenow-prod-payment` | Message cũ nhất trong ridenow-prod-payment cũ hơn ngưỡng. |
+| `ridenow-prod-notifications-queue-age` | `ridenow-prod-notifications` | Message cũ nhất trong ridenow-prod-notifications cũ hơn ngưỡng. |
 
-Cho mỗi alarm: **Statistic** `Maximum`, **Period** `1 minute`, **Conditions** `Greater` than `300` (`QueueAgeThresholdSeconds`), **Datapoints to alarm** `3 out of 3`.
+**Cấu hình chung:**
+- **Statistic:** `Maximum`
+- **Period:** `1 minute` (60s)
+- **Condition:** `Greater than` `300` (seconds)
+- **Datapoints to alarm:** `3 out of 3`
 
-**SNS delivery failures (1 alarm).** Đường dẫn metric: **SNS -> Topic Metrics**, tên metric `NumberOfNotificationsFailed`, **TopicName** = `ridenow-prod-events` (event topic từ `05-messaging.md`, không phải alarm topic).
+##### SNS Delivery Failures (1 alarm)
+
+**Metric path:** SNS → Topic Metrics → `NumberOfNotificationsFailed`  
+**TopicName:** `ridenow-prod-events` _(event topic, không phải alarm topic)_
 
 | Field | Value |
 |---|---|
 | **Alarm name** | `ridenow-prod-events-delivery-failed` |
-| **Alarm description** | `SNS topic ridenow-prod-events không gửi được notification.` |
+| **Alarm description** | SNS topic ridenow-prod-events không gửi được notification. |
 | **Statistic** | `Sum` |
-| **Period** | `5 minutes` (300 s) |
-| **Conditions** | `Greater` than `0` |
+| **Period** | `5 minutes` (300s) |
+| **Condition** | `Greater than` `0` |
 | **Datapoints to alarm** | `1 out of 1` |
 
-### 4.2. Database alarms (12 alarms)
+---
 
-Một alarm CPU và một alarm free-storage cho mỗi service, 6 services với 2 metrics. RDS publish liên tục, do đó để **Missing data treatment** ở giá trị mặc định `Treat missing data as missing`. Đường dẫn metric: **RDS -> Per-Database Metrics**, chọn tên metric, sau đó chọn hàng có **DBInstanceIdentifier** là `ridenow-prod-<service>-db`. **Statistic** là `Average` cho tất cả 12 alarms. Trong wizard, **Period** `300` là `5 minutes`, **Greater** là `Greater than threshold` và **Lower** là `Lower than threshold`.
+#### 5.2. Database Alarms (12 alarms)
 
-| # | Service | Metric | Condition and threshold | Period | Datapoints to alarm | Alarm name |
+**Missing data treatment:** `Treat missing data as missing` _(mặc định, RDS publish liên tục)_
+
+**Metric path:** RDS → Per-Database Metrics → chọn metric → chọn hàng có **DBInstanceIdentifier** = `ridenow-prod-<service>-db`
+
+**Statistic:** `Average` (cho tất cả 12 alarms)
+
+| # | Service | Metric | Condition | Period | Datapoints | Alarm name |
 |---|---|---|---|---|---|---|
-| 1 | `user` | `CPUUtilization` | `Greater` than `80` (percent) | 300 s | 3 out of 3 | `ridenow-prod-user-db-cpu` |
-| 2 | `user` | `FreeStorageSpace` | `Lower` than `2147483648` (bytes) | 300 s | 1 out of 1 | `ridenow-prod-user-db-free-storage` |
-| 3 | `driver` | `CPUUtilization` | `Greater` than `80` | 300 s | 3 out of 3 | `ridenow-prod-driver-db-cpu` |
-| 4 | `driver` | `FreeStorageSpace` | `Lower` than `2147483648` | 300 s | 1 out of 1 | `ridenow-prod-driver-db-free-storage` |
-| 5 | `trip` | `CPUUtilization` | `Greater` than `80` | 300 s | 3 out of 3 | `ridenow-prod-trip-db-cpu` |
-| 6 | `trip` | `FreeStorageSpace` | `Lower` than `2147483648` | 300 s | 1 out of 1 | `ridenow-prod-trip-db-free-storage` |
-| 7 | `payment` | `CPUUtilization` | `Greater` than `80` | 300 s | 3 out of 3 | `ridenow-prod-payment-db-cpu` |
-| 8 | `payment` | `FreeStorageSpace` | `Lower` than `2147483648` | 300 s | 1 out of 1 | `ridenow-prod-payment-db-free-storage` |
-| 9 | `matching` | `CPUUtilization` | `Greater` than `80` | 300 s | 3 out of 3 | `ridenow-prod-matching-db-cpu` |
-| 10 | `matching` | `FreeStorageSpace` | `Lower` than `2147483648` | 300 s | 1 out of 1 | `ridenow-prod-matching-db-free-storage` |
-| 11 | `notification` | `CPUUtilization` | `Greater` than `80` | 300 s | 3 out of 3 | `ridenow-prod-notification-db-cpu` |
-| 12 | `notification` | `FreeStorageSpace` | `Lower` than `2147483648` | 300 s | 1 out of 1 | `ridenow-prod-notification-db-free-storage` |
+| 1 | `user` | `CPUUtilization` | `Greater than 80` | 300s | 3 out of 3 | `ridenow-prod-user-db-cpu` |
+| 2 | `user` | `FreeStorageSpace` | `Lower than 2147483648` | 300s | 1 out of 1 | `ridenow-prod-user-db-free-storage` |
+| 3 | `driver` | `CPUUtilization` | `Greater than 80` | 300s | 3 out of 3 | `ridenow-prod-driver-db-cpu` |
+| 4 | `driver` | `FreeStorageSpace` | `Lower than 2147483648` | 300s | 1 out of 1 | `ridenow-prod-driver-db-free-storage` |
+| 5 | `trip` | `CPUUtilization` | `Greater than 80` | 300s | 3 out of 3 | `ridenow-prod-trip-db-cpu` |
+| 6 | `trip` | `FreeStorageSpace` | `Lower than 2147483648` | 300s | 1 out of 1 | `ridenow-prod-trip-db-free-storage` |
+| 7 | `payment` | `CPUUtilization` | `Greater than 80` | 300s | 3 out of 3 | `ridenow-prod-payment-db-cpu` |
+| 8 | `payment` | `FreeStorageSpace` | `Lower than 2147483648` | 300s | 1 out of 1 | `ridenow-prod-payment-db-free-storage` |
+| 9 | `matching` | `CPUUtilization` | `Greater than 80` | 300s | 3 out of 3 | `ridenow-prod-matching-db-cpu` |
+| 10 | `matching` | `FreeStorageSpace` | `Lower than 2147483648` | 300s | 1 out of 1 | `ridenow-prod-matching-db-free-storage` |
+| 11 | `notification` | `CPUUtilization` | `Greater than 80` | 300s | 3 out of 3 | `ridenow-prod-notification-db-cpu` |
+| 12 | `notification` | `FreeStorageSpace` | `Lower than 2147483648` | 300s | 1 out of 1 | `ridenow-prod-notification-db-free-storage` |
 
-Alarm descriptions, với `<service>` được thay bằng service trong hàng:
+**Alarm descriptions:**
 
-| Alarm name suffix | Alarm description |
+| Suffix | Description template |
 |---|---|
 | `-db-cpu` | `CPU của ridenow-prod-<service>-db vượt ngưỡng.` |
 | `-db-free-storage` | `Free storage của ridenow-prod-<service>-db dưới ngưỡng.` |
 
-Các ngưỡng sử dụng giá trị mặc định của template: `DbCpuThresholdPercent` 80 và `DbFreeStorageThresholdBytes` 2147483648 (2 GiB, 10% của ổ đĩa 20 GiB trong `iac/params/prod.json`).
+**Ngưỡng:**
+- CPU: 80% (`DbCpuThresholdPercent`)
+- Storage: 2147483648 bytes = 2 GiB (`DbFreeStorageThresholdBytes`)
 
-### 4.3. Valkey alarm (1 alarm)
+---
 
-Bỏ qua nhóm này nếu Valkey tắt (`EnableRedis` là `false`). ElastiCache publish theo từng node, dưới dimension `CacheClusterId`. Replication group `ridenow-prod-redis` có hai nodes, `ridenow-prod-redis-001` và `ridenow-prod-redis-002`. Primary có thể chuyển sau khi failover, do đó alarm lấy **giá trị maximum của cả hai nodes** bằng metric math. Để **Missing data treatment** ở giá trị mặc định `Treat missing data as missing`.
+#### 5.3. Valkey Alarm (1 alarm)
 
-1. Trong wizard, chọn **Select metric**, mở **ElastiCache -> Cache Node Metrics**, và tick `DatabaseMemoryUsagePercentage` cho `ridenow-prod-redis-001` và cho `ridenow-prod-redis-002`.
-2. Chọn **Select metric**. Tại tab **Graphed metrics**, đặt **Statistic** thành `Average` và **Period** thành `5 minutes` cho cả hai hàng. Wizard gán cho chúng id là `m1` và `m2`.
-3. Tại cùng tab, chọn **Add math -> Start with empty expression**. Đặt **Details** thành `MAX([m1,m2])` và **Label** thành `DatabaseMemoryUsagePercentage`. (Template đặt tên các id là `n1`, `n2` và `e1`; tên không quan trọng.)
-4. Bỏ chọn checkbox của `m1` và `m2` để chỉ expression được đánh giá.
-5. Đặt **Conditions** `Greater` than `80` (`CacheMemoryThresholdPercent`) và **Datapoints to alarm** `3 out of 3`.
-6. Đặt **Alarm name** là `ridenow-prod-redis-memory` và **Alarm description** là `Valkey memory usage of ridenow-prod-redis is above the threshold on a node.`
+{{% notice warning %}}
+Bỏ qua nhóm này nếu `EnableRedis` là `false`
+{{% /notice %}}
 
-Nếu console hiển thị các tên node khác trong **Cache Node Metrics**, hãy sử dụng những tên đó.
+**Missing data treatment:** `Treat missing data as missing` _(mặc định)_
 
-### 4.4. ALB alarm (1 alarm)
+Alarm này sử dụng **metric math** để lấy giá trị maximum của cả 2 nodes (`ridenow-prod-redis-001` và `ridenow-prod-redis-002`).
 
-ALB được tạo bởi AWS Load Balancer Controller từ Ingress, không phải từ stack, do đó bạn đọc tên của nó trong EC2 console. Bỏ qua nhóm này nếu `ALB_FULL_NAME` trống: template sẽ không tạo ALB alarm. ALB chỉ publish metrics khi có traffic, do đó đặt **Missing data treatment** thành `Treat missing data as good (not breaching)`.
+**Các bước tạo:**
 
-Đường dẫn metric: **ApplicationELB -> Per AppELB Metrics**, hàng có **LoadBalancer** là `ALB_FULL_NAME` (dạng `app/<name>/<id>`), tên metric `HTTPCode_Target_5XX_Count`.
+1. **Select metric:** ElastiCache → Cache Node Metrics
+   - Tick `DatabaseMemoryUsagePercentage` cho cả 2 nodes
+
+2. **Graphed metrics:**
+   - Đặt **Statistic:** `Average` cho cả 2 hàng
+   - Đặt **Period:** `5 minutes` cho cả 2 hàng
+   - ID tự động: `m1` và `m2`
+
+3. **Add math expression:**
+   - Chọn **Add math** → **Start with empty expression**
+   - **Details:** `MAX([m1,m2])`
+   - **Label:** `DatabaseMemoryUsagePercentage`
+
+4. **Select metric for alarm:**
+   - Bỏ chọn checkbox của `m1` và `m2`
+   - Chỉ expression được đánh giá
+
+5. **Conditions:**
+   - `Greater than` `80`
+   - **Datapoints to alarm:** `3 out of 3`
+
+6. **Alarm details:**
+   - **Alarm name:** `ridenow-prod-redis-memory`
+   - **Alarm description:** `Valkey memory usage of ridenow-prod-redis is above the threshold on a node.`
+
+---
+
+#### 5.4. ALB Alarm (1 alarm)
+
+{{% notice warning %}}
+Bỏ qua nhóm này nếu `ALB_FULL_NAME` trống
+{{% /notice %}}
+
+**Missing data treatment:** `Treat missing data as good (not breaching)`  
+_(ALB chỉ publish metrics khi có traffic)_
+
+**Metric path:** ApplicationELB → Per AppELB Metrics → `HTTPCode_Target_5XX_Count`  
+**LoadBalancer dimension:** `ALB_FULL_NAME` (dạng `app/<name>/<id>`)
+
+{{% notice tip %}}
+Đọc tên ALB từ **EC2 Console** → **Load Balancers** (ALB được tạo bởi AWS Load Balancer Controller từ Ingress)
+{{% /notice %}}
 
 | Field | Value |
 |---|---|
 | **Alarm name** | `ridenow-prod-alb-5xx` |
-| **Alarm description** | `Targets phía sau ALB trả về 5xx responses vượt ngưỡng.` |
+| **Alarm description** | Targets phía sau ALB trả về 5xx responses vượt ngưỡng. |
 | **Statistic** | `Sum` |
-| **Period** | `1 minute` (60 s) |
-| **Conditions** | `Greater` than `5` (`Alb5xxThreshold`) |
+| **Period** | `1 minute` (60s) |
+| **Condition** | `Greater than` `5` |
 | **Datapoints to alarm** | `3 out of 3` |
 
-## 5. Dashboard (`Dashboard`)
+---
 
-Dashboard `ridenow-prod` là một trang widgets trên lưới 24 cột. Các hàng widget (`y` là hàng lưới nơi widget bắt đầu):
+### Bước 6: Tạo CloudWatch Dashboard
 
-| Row (`y`) | Widgets, từ trái sang phải | Hiển thị khi |
+Dashboard `ridenow-prod` hiển thị tất cả metrics quan trọng trên lưới 24 cột.
+
+#### Cấu trúc dashboard
+
+| Row (y) | Widgets | Hiển thị khi |
 |---|---|---|
-| 1 (`y` 0, height 4) | **Alarm status**, full width (24), liệt kê tất cả 21 alarms của hướng dẫn này | luôn luôn |
-| 2 (`y` 4, height 6) | **DLQ visible messages** (12 wide): `ApproximateNumberOfMessagesVisible` của 3 DLQs, `Maximum`, 60 s. **Oldest message age (s)** (12 wide): `ApproximateAgeOfOldestMessage` của 3 work queues, `Maximum`, 60 s | messaging bật |
-| 3 (`y` 10, height 6) | **RDS CPUUtilization** (12 wide): six lines, `Average`, 300 s, labels `user`, `driver`, `trip`, `payment`, `matching`, `notification`. **Valkey memory % (max of nodes)** (12 wide): `MAX` của hai nodes, `Average`, 300 s | RDS luôn luôn, Valkey khi bật |
-| 4 (`y` 16, height 6) | **ALB target 5xx** (12 wide): `HTTPCode_Target_5XX_Count`, `Sum`, 60 s | `ALB_FULL_NAME` được đặt |
-| 5 (`y` 22, height 6) | **ERROR count per service**, full width (24): Logs Insights widget, time series | luôn luôn |
+| 1 (y=0, h=4) | **Alarm status** (width 24) - liệt kê 21 alarms | Luôn luôn |
+| 2 (y=4, h=6) | **DLQ visible messages** (w=12) + **Oldest message age** (w=12) | Messaging bật |
+| 3 (y=10, h=6) | **RDS CPUUtilization** (w=12) + **Valkey memory %** (w=12) | RDS luôn, Valkey khi bật |
+| 4 (y=16, h=6) | **ALB target 5xx** (w=12) | `ALB_FULL_NAME` được đặt |
+| 5 (y=22, h=6) | **ERROR count per service** (w=24) - Logs Insights | Luôn luôn |
 
-Tạo dashboard:
+#### Các bước tạo
 
-1. Truy cập **CloudWatch -> Dashboards -> Create dashboard**.
-2. Đặt **Dashboard name** là `ridenow-prod`. Chọn **Create dashboard**.
-3. Trong hộp thoại **Add widget**, thêm các widgets từ bảng, từng cái một. Sử dụng **Alarm status** cho hàng 1 và **Line** với **Data source types** `Metrics` cho hàng 2 đến 4. Với hàng 5, chọn **Line** với **Data source types** `Logs`, chọn log group `/aws/eks/ridenow-prod/fargate`, và dán query này:
+1. Truy cập **CloudWatch** → **Dashboards** → **Create dashboard**
 
-   ```
-   fields @timestamp, kubernetes.container_name as service
-   | filter log like / ERROR /
-   | stats count(*) as errors by bin(5m), service
-   ```
+2. **Dashboard name:** `ridenow-prod` → **Create dashboard**
 
-4. Với mỗi metric widget, nhập **Title** từ bảng, sau đó chọn các metrics tại mục **Metrics** và đặt **Statistic** và **Period** từ bảng. Với Valkey widget, thêm math expression `MAX([a,b])` như trong bước 4.3 và bỏ chọn checkbox của hai hàng nguồn.
-5. Với **Alarm status**, đặt **Title** là `Alarm status`, sau đó tick tất cả các alarm `ridenow-prod-` bạn đã tạo.
-6. Kéo và thay đổi kích thước mỗi widget về hàng `y` và chiều rộng trong bảng. Chọn **Save**.
+3. Thêm từng widget với cấu hình sau:
 
-Cách nhanh hơn khi đã có một widget: chọn **Actions -> View/edit source** và dán JSON body với cùng layout, như trong `DashboardBody` trong template. Source view cũng hiển thị vị trí lưới (`x`, `y`, `width`, `height`) được sử dụng ở trên.
+**Widget 1: Alarm Status**
+- **Type:** Alarm status
+- **Title:** `Alarm status`
+- **Alarms:** Tick tất cả 21 alarms `ridenow-prod-*`
 
-**Nơi chỉnh sửa widget.** Mở **CloudWatch -> Dashboards -> `ridenow-prod`**. Di chuột qua widget và chọn menu ba chấm (**Widget actions**) -> **Edit** để thay đổi metrics, statistic, period hoặc title của nó. Chọn **Save** ở trên cùng khi hoàn tất. Sử dụng **Actions -> View/edit source** để chỉnh sửa toàn bộ trang dưới dạng JSON. Nếu thêm alarm sau, hãy thêm nó vào widget **Alarm status** theo cách tương tự, nếu không nó sẽ không hiển thị ở đó.
+**Widget 2: DLQ Visible Messages** _(nếu messaging bật)_
+- **Type:** Line, Data source: Metrics
+- **Title:** `DLQ visible messages`
+- **Metrics:** 
+  - SQS → `ApproximateNumberOfMessagesVisible` của 3 DLQs
+  - **Statistic:** `Maximum`
+  - **Period:** `60s`
 
-## 6. Saved queries (`TraceIdQuery`, `ErrorsByServiceQuery`)
+**Widget 3: Oldest Message Age** _(nếu messaging bật)_
+- **Type:** Line, Data source: Metrics
+- **Title:** `Oldest message age (s)`
+- **Metrics:** 
+  - SQS → `ApproximateAgeOfOldestMessage` của 3 work queues
+  - **Statistic:** `Maximum`
+  - **Period:** `60s`
 
-Cả hai queries đều chạy trên pod log group `/aws/eks/ridenow-prod/fargate`.
+**Widget 4: RDS CPUUtilization**
+- **Type:** Line, Data source: Metrics
+- **Title:** `RDS CPUUtilization`
+- **Metrics:** 
+  - RDS → `CPUUtilization` của 6 databases
+  - **Statistic:** `Average`
+  - **Period:** `300s`
+  - **Labels:** user, driver, trip, payment, matching, notification
 
-**Những gì queries dựa vào.** Bảy services ghi log dưới dạng **plain-text**, không phải JSON, theo định dạng `... logger : trace_id=<id> span_id=<id> message`. Log router lưu trữ mỗi dòng là một event và thêm các trường Kubernetes. Các queries chỉ sử dụng những tên này:
+**Widget 5: Valkey Memory** _(nếu Valkey bật)_
+- **Type:** Line, Data source: Metrics
+- **Title:** `Valkey memory % (max of nodes)`
+- **Metrics:** 
+  - ElastiCache → `DatabaseMemoryUsagePercentage` của 2 nodes
+  - **Math expression:** `MAX([a,b])`
+  - **Statistic:** `Average`
+  - **Period:** `300s`
 
-| Name | Mô tả |
+**Widget 6: ALB Target 5xx** _(nếu ALB tồn tại)_
+- **Type:** Line, Data source: Metrics
+- **Title:** `ALB target 5xx`
+- **Metrics:** 
+  - ApplicationELB → `HTTPCode_Target_5XX_Count`
+  - **Statistic:** `Sum`
+  - **Period:** `60s`
+
+**Widget 7: ERROR Count by Service**
+- **Type:** Line, Data source: Logs
+- **Title:** `ERROR count per service`
+- **Log group:** `/aws/eks/ridenow-prod/fargate`
+- **Query:**
+
+```
+fields @timestamp, kubernetes.container_name as service
+| filter log like / ERROR /
+| stats count(*) as errors by bin(5m), service
+```
+
+4. Kéo và thay đổi kích thước widgets theo layout bảng trên
+
+5. Chọn **Save**
+
+{{% notice tip %}}
+**Cách nhanh hơn:** Sử dụng **Actions** → **View/edit source** để dán JSON body trực tiếp (tham khảo `DashboardBody` trong CloudFormation template)
+{{% /notice %}}
+
+---
+
+### Bước 7: Tạo Saved Queries
+
+Hai queries để phân tích logs trên `/aws/eks/ridenow-prod/fargate`.
+
+#### Hiểu về log format
+
+Services ghi log dạng **plain-text** (không phải JSON) theo format:
+```
+... logger : trace_id=<id> span_id=<id> message
+```
+
+Log router thêm các trường Kubernetes:
+
+| Field | Mô tả |
 |---|---|
-| `log` | Dòng log thô. Các queries lọc trên nó bằng `like`. |
-| `kubernetes.container_name` | Được thêm bởi Kubernetes filter của router. Nó bằng tên service, ví dụ `trip-service`. |
-| `trace_id=` | Một text token bên trong `log`, không phải là field. Trace query khớp với chuỗi `trace_id=<id>`. |
+| `log` | Dòng log thô |
+| `kubernetes.container_name` | Tên service (vd: `trip-service`) |
+| `trace_id=` | Text token trong `log` (không phải field riêng) |
 
-Bởi vì các dòng là plain text, tên trường `trace_id` và `level` không tồn tại trong Logs Insights. Không viết `filter trace_id = ...`. Level nằm ngay sau timestamp, ví dụ `... ERROR 1 --- ... : trace_id=...`, do đó `like / ERROR /` khớp với token level.
+{{% notice warning %}}
+Vì logs là plain text, **không có trường** `trace_id` hay `level` trong Logs Insights. Dùng `like` để tìm kiếm trong `log`.
+{{% /notice %}}
 
-**Saved query 1: by trace id.**
+---
 
-1. Truy cập **CloudWatch -> Logs -> Logs Insights**.
-2. Tại mục **Select log group(s)**, chọn `/aws/eks/ridenow-prod/fargate`.
-3. Thay thế query box với văn bản dưới đây.
+#### Query 1: By Trace ID
 
-   ```
-   fields @timestamp, kubernetes.container_name as service, log
-   | filter log like "trace_id=1-REPLACE-ME"
-   | sort @timestamp asc
-   ```
+Tìm tất cả logs theo X-Ray trace ID.
 
-4. Chọn **Save**. Đặt **Query name** là `ridenow-prod/by-trace-id`. Chọn **Save**.
+1. **CloudWatch** → **Logs** → **Logs Insights**
 
-Khi sử dụng, thay `1-REPLACE-ME` bằng Trace_Id từ response header `X-Trace-Id` (`09-xray-tracing.md`), ví dụ `1-67a1b2c3-0123456789abcdef01234567`. Query giữ placeholder này có chủ đích.
+2. **Select log group:** `/aws/eks/ridenow-prod/fargate`
 
-**Saved query 2: errors by service.**
+3. Dán query:
 
-1. Trong **Logs Insights**, giữ log group `/aws/eks/ridenow-prod/fargate`.
-2. Thay thế query box với văn bản dưới đây.
+```
+fields @timestamp, kubernetes.container_name as service, log
+| filter log like "trace_id=1-REPLACE-ME"
+| sort @timestamp asc
+```
 
-   ```
-   fields @timestamp, kubernetes.container_name as service
-   | filter log like / ERROR /
-   | stats count(*) as errors by service, bin(5m)
-   ```
+4. **Save** → **Query name:** `ridenow-prod/by-trace-id` → **Save**
 
-3. Chọn **Save**. Đặt **Query name** là `ridenow-prod/errors-by-service`. Chọn **Save**.
+{{% notice info %}}
+Khi sử dụng, thay `1-REPLACE-ME` bằng Trace ID thực từ response header `X-Trace-Id` (vd: `1-67a1b2c3-0123456789abcdef01234567`)
+{{% /notice %}}
 
-Để đếm lỗi trong giờ vừa qua, đặt time range ở trên cùng thành `1h` trước khi chọn **Run query**.
+---
 
-**Nếu `service` trống.** `kubernetes.container_name` đến từ Kubernetes filter của router, và nó bị thiếu nếu các event đầu tiên được ghi trước khi filter hoạt động. Chạy query một lần trong Post-Deploy. Nếu cột trống, lấy service từ tên log stream thay thế. Thay dòng đầu tiên của query bằng:
+#### Query 2: Errors by Service
+
+Đếm số lượng ERROR logs theo service.
+
+1. Trong **Logs Insights**, giữ log group `/aws/eks/ridenow-prod/fargate`
+
+2. Dán query:
+
+```
+fields @timestamp, kubernetes.container_name as service
+| filter log like / ERROR /
+| stats count(*) as errors by service, bin(5m)
+```
+
+3. **Save** → **Query name:** `ridenow-prod/errors-by-service` → **Save**
+
+{{% notice tip %}}
+Đặt time range = `1h` trước khi **Run query** để đếm lỗi trong giờ vừa qua
+{{% /notice %}}
+
+---
+
+#### Fallback nếu `service` trống
+
+Nếu `kubernetes.container_name` trống (do filter chưa hoạt động khi event đầu tiên được ghi), lấy service từ log stream name:
 
 ```
 fields @timestamp, @logStream, log
+| parse @logStream "kube.var.log.containers.*_ridenow_" as pod
+| filter log like / ERROR /
+| stats count(*) as errors by pod, bin(5m)
 ```
 
-và thêm `| parse @logStream "kube.var.log.containers.*_ridenow_" as pod` sau nó. `pod` sẽ chứa tên pod, bắt đầu bằng tên service. Group by `pod` thay vì `service`.
+**Vị trí:** Saved queries được lưu tại **Logs Insights** → **Queries** trong thư mục `ridenow-prod`
 
-Saved queries được lưu trữ theo region và được liệt kê tại **Logs Insights -> Queries** trong thư mục `ridenow-prod`.
+---
 
-## Các giá trị cần ghi lại
+## Giá trị cần ghi lại
 
-Đọc những giá trị này trong console và lưu lại. Topic ARN được sử dụng bởi Post-Deploy và Verify, và các tên được sử dụng khi bạn tìm kiếm tài nguyên sau này.
+Lưu các giá trị này để sử dụng trong Post-Deploy và Verify:
 
-| Output_Equivalent (Template output) | Value | Console location | Consumed by |
-|---|---|---|---|
-| `AlarmTopicArn` | `arn:aws:sns:ap-southeast-1:ACCOUNT_ID:ridenow-prod-alarms` | **Amazon SNS -> Topics** -> `ridenow-prod-alarms`, **Details -> ARN** | Post-Deploy step 3 and Verify step 4 |
-| `PodLogGroupName` | `/aws/eks/ridenow-prod/fargate` | **CloudWatch -> Logs -> Log management**, **Log group** column | Post-Deploy steps 1 and 4 and Verify step 1 |
-| `DashboardName` | `ridenow-prod` | **CloudWatch -> Dashboards**, **Name** column | Verify step 3 |
+| Output | Value | Console location |
+|---|---|---|
+| `AlarmTopicArn` | `arn:aws:sns:ap-southeast-1:ACCOUNT_ID:ridenow-prod-alarms` | Amazon SNS → Topics → ridenow-prod-alarms → ARN |
+| `PodLogGroupName` | `/aws/eks/ridenow-prod/fargate` | CloudWatch → Logs → Log management |
+| `DashboardName` | `ridenow-prod` | CloudWatch → Dashboards |
+
+---
 
 ## Post-Deploy
 
-Chạy các bước này từ repo root trong WSL, theo thứ tự. Cluster, các services và `kubectl` context đến từ `06-eks-cluster.md` và `07-eks-addons.md`. Đặt biến một lần:
+Chạy các bước sau để kích hoạt logging và kiểm tra alarms.
+
+### Setup biến môi trường
 
 ```bash
 export AWS_REGION=ap-southeast-1
@@ -386,13 +586,17 @@ export TOPIC_ARN="arn:aws:sns:${AWS_REGION}:${ACCOUNT_ID}:ridenow-prod-alarms"
 echo "$TOPIC_ARN"
 ```
 
-Kết quả mong đợi: một dòng `arn:aws:sns:ap-southeast-1:<your account id>:ridenow-prod-alarms`.
+**Kết quả mong đợi:** `arn:aws:sns:ap-southeast-1:<your-account-id>:ridenow-prod-alarms`
 
-### 1. Fargate log router (apply `iac/k8s/01-aws-logging.yaml`)
+---
 
-Đây là **log router step** mà `06-eks-cluster.md` bước 7 trỏ đến: đây là **bước 1 của phần Post-Deploy này**. Thực hiện sau khi log group `/aws/eks/ridenow-prod/fargate` tồn tại (Create the resources, bước 1) và sau khi pod execution role có inline policy `fargate-log-router-logs` (`01-iam.md`).
+### 1. Apply Fargate Log Router
 
-Manifest tạo namespace `aws-observability` (label `aws-observability: enabled`) và ConfigMap `aws-logging`. Router chỉ đọc ConfigMap khi pod khởi động, do đó các pods đang chạy cần restart (bước 2).
+{{% notice info %}}
+Đây là **log router step** mà `06-eks-cluster.md` bước 7 đề cập. Thực hiện sau khi:
+- Log group `/aws/eks/ridenow-prod/fargate` đã tồn tại
+- Pod execution role có inline policy `fargate-log-router-logs`
+{{% /notice %}}
 
 ```bash
 kubectl apply -f iac/k8s/01-aws-logging.yaml
@@ -400,18 +604,32 @@ kubectl get configmap aws-logging -n aws-observability
 kubectl get namespace aws-observability --show-labels
 ```
 
-Kết quả mong đợi: `namespace/aws-observability created` và `configmap/aws-logging created` (hoặc `unchanged` nếu chạy lại). `kubectl get configmap` liệt kê `aws-logging` với `DATA` `2`. Namespace hiển thị `Active` và label `aws-observability=enabled`.
+**Kết quả mong đợi:**
+- `namespace/aws-observability created`
+- `configmap/aws-logging created`
+- ConfigMap `DATA` = `2`
+- Namespace `Active` với label `aws-observability=enabled`
 
-### 2. Restart các services
+---
 
-Restart tất cả deployment trong `ridenow` để mỗi pod mới khởi động với log router hoạt động. Mỗi lần restart thay thế pods từng cái một, do đó các services vẫn available.
+### 2. Restart Services
+
+Restart tất cả deployments để pods mới khởi động với log router hoạt động:
 
 ```bash
 kubectl rollout restart deploy -n ridenow
 kubectl get deploy -n ridenow -o name | xargs -n1 kubectl rollout status -n ridenow --timeout=600s
 ```
 
-Kết quả mong đợi: `deployment.apps/<name> restarted` cho mỗi deployment, sau đó `deployment "<name>" successfully rolled out` cho từng deployment. Fargate khởi động một microVM mới cho mỗi pod, do đó quá trình này mất vài phút. Sau đó kiểm tra log streams tồn tại:
+**Kết quả mong đợi:**
+- `deployment.apps/<name> restarted` cho mỗi deployment
+- `deployment "<name>" successfully rolled out` cho từng deployment
+
+{{% notice note %}}
+Fargate khởi động microVM mới cho mỗi pod, quá trình này mất vài phút
+{{% /notice %}}
+
+Kiểm tra log streams:
 
 ```bash
 aws logs describe-log-streams --log-group-name /aws/eks/ridenow-prod/fargate \
@@ -419,84 +637,108 @@ aws logs describe-log-streams --log-group-name /aws/eks/ridenow-prod/fargate \
   --query 'logStreams[].logStreamName' --output text
 ```
 
-Kết quả mong đợi: tên streams bắt đầu bằng `fargate-kube.var.log.containers.` và chứa tên services, ví dụ `trip-service`. Kết quả trống sau 3 phút có nghĩa là router không thể ghi: kiểm tra inline policy với `aws iam get-role-policy --role-name ridenow-prod-eks-fargate-pod-execution-role --policy-name fargate-log-router-logs` và đọc **Create the resources** bước 1.
+**Kết quả mong đợi:** Tên streams bắt đầu bằng `fargate-kube.var.log.containers.` và chứa tên services
 
-### 3. Xác nhận SNS subscription
+---
 
-Bỏ qua bước này nếu `ALARM_EMAIL` trống.
+### 3. Xác nhận SNS Subscription
 
-1. Mở email từ `AWS Notifications` với subject `AWS Notification - Subscription Confirmation`. Kiểm tra thư mục spam nếu không tìm thấy.
-2. Chọn **Confirm subscription**. Trình duyệt hiển thị `Subscription confirmed!`.
+{{% notice warning %}}
+Bỏ qua nếu `ALARM_EMAIL` trống
+{{% /notice %}}
+
+1. Mở email từ `AWS Notifications` với subject:  
+   `AWS Notification - Subscription Confirmation`
+
+2. Chọn **Confirm subscription**
+
+3. Trình duyệt hiển thị: `Subscription confirmed!`
+
+Kiểm tra:
 
 ```bash
 aws sns list-subscriptions-by-topic --topic-arn "$TOPIC_ARN" \
   --query 'Subscriptions[].[Protocol,Endpoint,SubscriptionArn]' --output text
 ```
 
-Kết quả mong đợi: một hàng `email  <your address>  arn:aws:sns:...:ridenow-prod-alarms:<uuid>`. Giá trị `PendingConfirmation` ở cột cuối cùng có nghĩa là email chưa được xác nhận. Verify bước 4 kiểm tra lại trạng thái.
+**Kết quả mong đợi:** `email  <your-address>  arn:aws:sns:...:ridenow-prod-alarms:<uuid>`
 
-### 4. Tìm logs của một request theo trace id
+---
 
-Các services trả về X-Ray trace id trong response header `X-Trace-Id`, và ghi cùng id đó trong mọi dòng log dưới dạng `trace_id=<id>` (`09-xray-tracing.md`). Gửi một booking và đọc header:
+### 4. Test Query: Tìm Logs theo Trace ID
+
+Gửi booking request và lấy trace ID:
 
 ```bash
 ALB_DNS=$(kubectl get ingress ridenow -n ridenow -o jsonpath='{.status.loadBalancer.ingress[0].hostname}')
 BASE="http://$ALB_DNS"
 RUN=$(date +%s)
+
 RIDER_ID=$(curl -s -X POST "$BASE/api/users" -H 'Content-Type: application/json' \
-  -d "{\"cognitoSub\":\"logs-$RUN\",\"email\":\"logs.$RUN@test.com\",\"fullName\":\"Logs $RUN\"}" | jq -r .id)
+  -d "{\"cognitoSub\":\"logs-$RUN\",\"email\":\"logs.$RUN@test.com\",\"fullName\":\"Logs $RUN\"}" \
+  | jq -r .id)
+
 curl -s -D - -o /dev/null -X POST "$BASE/api/trips" -H 'Content-Type: application/json' \
   -d "{\"passengerId\":\"$RIDER_ID\",\"rideType\":\"CAR\",\"pickupLat\":10.7769,\"pickupLng\":106.7009,\"destinationLat\":10.8231,\"destinationLng\":106.6297,\"paymentMethod\":\"SIMULATED_CARD\"}" \
   | grep -iE '^(HTTP|x-trace-id)'
 ```
 
-Kết quả mong đợi: `HTTP/1.1 201` và một dòng như `x-trace-id: 1-6650a1b2-3c4d5e6f7a8b9c0d1e2f3a4b`. Sao chép giá trị sau `x-trace-id:`. `503` ở trip đầu tiên sau deploy là payment cold start; gửi lại request.
+**Kết quả mong đợi:**
+- `HTTP/1.1 201`
+- `x-trace-id: 1-6650a1b2-3c4d5e6f7a8b9c0d1e2f3a4b`
 
-Sau đó, trong console:
+Sao chép trace ID và test query:
 
-1. Truy cập **CloudWatch -> Logs -> Logs Insights -> Queries** (tab **Saved queries**) và mở thư mục `ridenow-prod`. Chọn `ridenow-prod/by-trace-id` và **Apply** (hoặc **Load**). Log group `/aws/eks/ridenow-prod/fargate` được chọn.
-2. Trong query, thay `1-REPLACE-ME` bằng trace id của bạn.
-3. Đặt time range thành **Last 30 minutes** và chọn **Run query**. Logs đến CloudWatch trong khoảng một phút, do đó chờ một phút và chạy lại nếu kết quả trống.
+1. **CloudWatch** → **Logs** → **Logs Insights** → **Queries**
+2. Mở `ridenow-prod/by-trace-id` → **Apply**
+3. Thay `1-REPLACE-ME` bằng trace ID của bạn
+4. Time range: **Last 30 minutes** → **Run query**
 
-Kết quả mong đợi: các dòng được sắp xếp, tất cả có cùng giá trị `trace_id=`, từ các services này (theo call path trong code):
+**Kết quả mong đợi:** Logs từ:
+- `trip-service` (luôn luôn)
+- `matching-service` (thường có, đến sau vài giây)
+- `payment-service` (không đảm bảo, chỉ khi có warning/error)
+- `notification-worker` (không đảm bảo)
 
-- `trip-service`: luôn luôn. Nó xử lý request và ghi log `Published event type=trip.requested ...` sau khi trip được lưu.
-- `matching-service`: bình thường. Nó đọc `trip.requested` từ queue của mình và tiếp tục cùng trace (`09-xray-tracing.md`), do đó các dòng của nó xuất hiện khi nó xử lý event và publish event của riêng nó, ví dụ `Published event type=...`. Chúng có thể đến vài giây sau request, do đó chạy lại query nếu chúng bị thiếu.
-- `payment-service`: không đảm bảo. `trip-service` gọi nó đồng bộ và trace bao gồm call đó trong X-Ray, nhưng authorization thành công không ghi dòng INFO trong `payment-service` và không publish event. Các dòng của nó chỉ xuất hiện cho warnings và errors.
-- `notification-worker`: không đảm bảo. Nó chỉ ghi log ở INFO trong các trường hợp như event không có recipient.
+---
 
-Kết quả chỉ có dòng `trip-service` là bình thường. Sử dụng X-Ray trace (`09-xray-tracing.md`) để xem `payment-service` và queue hops. Nếu cột `service` trống, sử dụng fallback trong **Create the resources**, bước 6.
+### 5. Test Alarm: DLQ Path
 
-### 5. Test alarm: DLQ path
+Kiểm tra toàn bộ chuỗi: alarm → SNS → email
 
-Bước này kiểm tra toàn bộ chuỗi: alarm, SNS topic, email. Nó gửi một message vô hại đến dead-letter queue của notifications, chờ alarm và purge queue sau đó. Thực hiện khi không có message thật trong DLQ đó.
+{{% notice warning %}}
+Thực hiện khi không có message thật trong DLQ
+{{% /notice %}}
+
+Kiểm tra DLQ trống:
 
 ```bash
 DLQ_URL=$(aws sqs get-queue-url --queue-name ridenow-prod-notifications-dlq --query QueueUrl --output text)
 aws sqs get-queue-attributes --queue-url "$DLQ_URL" \
-  --attribute-names ApproximateNumberOfMessages --query 'Attributes' --output json
+  --attribute-names ApproximateNumberOfMessages --query 'Attributes.ApproximateNumberOfMessages' --output text
 ```
 
-Kết quả mong đợi: `"ApproximateNumberOfMessages": "0"`. Nếu không phải `0`, dừng lại: một message thật đang chờ và alarm đã, hoặc sắp, ở trạng thái ALARM. Đọc nó trước (`aws sqs receive-message --queue-url "$DLQ_URL"`) và không purge nó.
+**Kết quả mong đợi:** `0`
 
 Gửi test message:
 
 ```bash
-aws sqs send-message --queue-url "$DLQ_URL" --message-body '{"test":"cloudwatch-guide alarm test"}'
+aws sqs send-message --queue-url "$DLQ_URL" \
+  --message-body '{"test":"cloudwatch-guide alarm test"}'
 ```
 
-Kết quả mong đợi: JSON với `MessageId` và `MD5OfMessageBody`.
-
-Chờ 2 đến 4 phút, sau đó đọc trạng thái alarm:
+Chờ 2-4 phút, kiểm tra alarm state:
 
 ```bash
 aws cloudwatch describe-alarms --alarm-names ridenow-prod-notifications-dlq-depth \
   --query 'MetricAlarms[0].StateValue' --output text
 ```
 
-Kết quả mong đợi: `ALARM`. Nó ở `OK` hoặc `INSUFFICIENT_DATA` trong vài phút đầu, do đó lặp lại lệnh mỗi phút. Alarm sử dụng period 60 giây với một datapoint, và SQS metric được publish với độ trễ một hoặc hai phút. Trong khoảng 5 phút, bạn cũng nhận được email `ALARM: "ridenow-prod-notifications-dlq-depth" in Asia Pacific (Singapore)` tại địa chỉ `ALARM_EMAIL` của bạn (bỏ qua phần này nếu nó trống). Dashboard widget **Alarm status** hiển thị alarm màu đỏ.
+**Kết quả mong đợi:** `ALARM`
 
-Purge DLQ sau đó, để alarm trở về `OK` và queue sạch:
+Bạn sẽ nhận email: `ALARM: "ridenow-prod-notifications-dlq-depth" in Asia Pacific (Singapore)`
+
+Purge DLQ để alarm về `OK`:
 
 ```bash
 aws sqs purge-queue --queue-url "$DLQ_URL"
@@ -505,15 +747,20 @@ aws cloudwatch describe-alarms --alarm-names ridenow-prod-notifications-dlq-dept
   --query 'MetricAlarms[0].StateValue' --output text
 ```
 
-Kết quả mong đợi: `purge-queue` không in gì. Sau vài phút, trạng thái là `OK`, và email thứ hai `OK: "ridenow-prod-notifications-dlq-depth" ...` đến. SQS cho phép một purge mỗi queue mỗi 60 giây, và purge có thể mất đến 60 giây. Nếu trạng thái vẫn là `ALARM`, chờ và chạy lại lệnh cuối.
+**Kết quả mong đợi:** 
+- State: `OK`
+- Email thứ 2: `OK: "ridenow-prod-notifications-dlq-depth" ...`
 
-### 6. Tìm failed logins trong control-plane logs
+---
 
-EKS authenticator log ghi lại mỗi request mà API server từ chối vì IAM identity không được ánh xạ. Chạy failed-authentication query trên control-plane log group `/aws/eks/ridenow-prod/cluster`:
+### 6. Query Control-Plane Logs
 
-1. Truy cập **CloudWatch -> Logs -> Logs Insights**.
-2. Tại mục **Select log group(s)**, chọn `/aws/eks/ridenow-prod/cluster`.
-3. Đặt time range thành **Last 24 hours**, dán query bên dưới và chọn **Run query**.
+Tìm failed authentication trong `/aws/eks/ridenow-prod/cluster`:
+
+1. **CloudWatch** → **Logs** → **Logs Insights**
+2. **Select log group:** `/aws/eks/ridenow-prod/cluster`
+3. Time range: **Last 24 hours**
+4. Dán query:
 
 ```
 fields @timestamp, @logStream, @message
@@ -523,94 +770,150 @@ fields @timestamp, @logStream, @message
 | limit 50
 ```
 
-Kết quả mong đợi: không có hàng nào trên cluster healthy, hoặc vài hàng với `level=warning` và message như `access denied`, một hàng cho mỗi sign-in bị từ chối, với tên stream bắt đầu bằng `authenticator-`. Nếu kết quả trống và bạn muốn xem query hoạt động, chạy `kubectl get ns` với IAM identity không được ánh xạ trong cluster (hoặc sau khi `aws sts get-caller-identity` hiển thị role khác), chờ một đến hai phút và chạy lại query. Query không trả về hàng nào trong **mọi** control-plane stream (thử xóa dòng `filter` thứ hai) có nghĩa là năm log types không bật: kiểm tra **EKS -> Clusters** -> `ridenow-prod` -> tab **Observability** -> **Control plane logging**.
+5. **Run query**
+
+**Kết quả mong đợi:** 
+- Không có hàng (cluster healthy)
+- Hoặc vài hàng `level=warning` với `access denied` (IAM không được map)
+
+---
 
 ## Verify
 
-Chạy các lệnh này trong WSL. Mỗi kết quả là điều kiện để bước được xem là tốt.
-
-### 1. Log groups
+### 1. Kiểm tra Log Groups
 
 ```bash
 aws logs describe-log-groups --log-group-name-prefix /aws/eks/ridenow-prod/ \
   --query 'logGroups[].[logGroupName,retentionInDays]' --output text
 ```
 
-Kết quả mong đợi: hai hàng, `/aws/eks/ridenow-prod/cluster  14` và `/aws/eks/ridenow-prod/fargate  14`. Giá trị `None` thay vì `14` có nghĩa là retention chưa được đặt: **Actions -> Edit retention setting(s)** trong console.
+**Kết quả mong đợi:**
+```
+/aws/eks/ridenow-prod/cluster  14
+/aws/eks/ridenow-prod/fargate  14
+```
 
-### 2. Alarms
+---
+
+### 2. Kiểm tra Alarms
 
 ```bash
+# Đếm tổng số alarms
 aws cloudwatch describe-alarms --alarm-name-prefix ridenow-prod- \
   --query 'length(MetricAlarms)' --output text
+
+# Đếm ALB alarm
 aws cloudwatch describe-alarms --alarm-name-prefix ridenow-prod-alb- \
   --query 'length(MetricAlarms)' --output text
+
+# Kiểm tra alarms không dùng đúng SNS topic
 aws cloudwatch describe-alarms --alarm-name-prefix ridenow-prod- \
   --query "MetricAlarms[?AlarmActions[0]!='$TOPIC_ARN'].AlarmName" --output text
 ```
 
-Kết quả mong đợi: `21` (3 DLQ, 3 queue age, 1 SNS, 12 database, 1 Valkey và 1 ALB), sau đó `1` cho ALB alarm, sau đó một dòng trống: mỗi alarm gửi đến `ridenow-prod-alarms`. Số đếm là `20` và số thứ hai là `0` nếu bạn để ALB alarm cho sau. Các trạng thái là `OK` hoặc `INSUFFICIENT_DATA` ngay sau khi tạo, không phải `ALARM`; kiểm tra bằng `aws cloudwatch describe-alarms --alarm-name-prefix ridenow-prod- --state-value ALARM --query 'MetricAlarms[].AlarmName' --output text`, lệnh này không nên in gì.
+**Kết quả mong đợi:**
+- `21` (tổng số alarms)
+- `1` (ALB alarm)
+- _(dòng trống - tất cả alarms dùng đúng topic)_
 
-### 3. Dashboard
+---
+
+### 3. Kiểm tra Dashboard
 
 ```bash
 aws cloudwatch get-dashboard --dashboard-name ridenow-prod \
   --query 'DashboardName' --output text
+
 aws cloudwatch get-dashboard --dashboard-name ridenow-prod \
   --query 'DashboardBody' --output text | jq '.widgets | length'
 ```
 
-Kết quả mong đợi: `ridenow-prod`, sau đó `7` với mọi switch bật (1 alarm status, 2 messaging, 1 RDS CPU, 1 Valkey memory, 1 ALB 5xx và 1 error widget). Số này thấp hơn 2, 1 hoặc 1 cho mỗi phần tắt. Lỗi `ResourceNotFound` có nghĩa là tên dashboard sai.
+**Kết quả mong đợi:**
+- `ridenow-prod`
+- `7` (với mọi feature bật)
 
-### 4. Subscription
+---
+
+### 4. Kiểm tra Subscription
 
 ```bash
 aws sns list-subscriptions-by-topic --topic-arn "$TOPIC_ARN" \
   --query 'Subscriptions[].SubscriptionArn' --output text
+
 aws sns get-subscription-attributes \
-  --subscription-arn "$(aws sns list-subscriptions-by-topic --topic-arn "$TOPIC_ARN" --query 'Subscriptions[0].SubscriptionArn' --output text)" \
+  --subscription-arn "$(aws sns list-subscriptions-by-topic --topic-arn "$TOPIC_ARN" \
+    --query 'Subscriptions[0].SubscriptionArn' --output text)" \
   --query 'Attributes.[PendingConfirmation,Protocol,Endpoint]' --output text
 ```
 
-Kết quả mong đợi: một ARN kết thúc bằng `:ridenow-prod-alarms:<uuid>`, sau đó `false  email  <your address>`. `PendingConfirmation` `false` có nghĩa là trạng thái là **Confirmed**. Trong console, **Amazon SNS -> Subscriptions** hiển thị **Status** `Confirmed`. Bỏ qua bước này nếu `ALARM_EMAIL` trống: lệnh đầu tiên sẽ không in gì.
+**Kết quả mong đợi:** `false  email  <your-address>`
+
+---
 
 ## Lưu ý về chi phí
 
-Không có gì trong hướng dẫn này miễn phí ngoại trừ những gì CloudWatch free tier bao gồm. Kiểm tra giá hiện tại trên [trang CloudWatch pricing](https://aws.amazon.com/cloudwatch/pricing/) trước khi để tài nguyên chạy, vì giá thay đổi và khác nhau theo region. Mỗi mục dưới đây là những gì bạn phải trả, không phải một số tiền.
+{{% notice warning %}}
+CloudWatch không miễn phí ngoài free tier. Kiểm tra [CloudWatch Pricing](https://aws.amazon.com/cloudwatch/pricing/) trước khi để tài nguyên chạy lâu dài.
+{{% /notice %}}
 
-| Item | What is billed | In this guide |
+| Item | Cách tính phí | Trong workshop này |
 |---|---|---|
-| Log ingestion | Per GB of log data sent to CloudWatch Logs | All seven services write to `/aws/eks/ridenow-prod/fargate`. A chatty service raises this most. The EKS audit log in `/aws/eks/ridenow-prod/cluster` is often the largest of the control-plane streams. |
-| Log storage | Per GB per month of stored data | Stops growing when the retention period starts to delete old data: both groups use `LogRetentionDays` (14 days). Without retention, storage would grow for ever. |
-| Logs Insights queries | Per GB of data scanned | Each run of a query, and each time the dashboard loads the **ERROR count per service** widget, scans the pod log group. Keep the time range short. |
-| Dashboards | Per dashboard per month, beyond the free three, prorated by the hour | One dashboard (`ridenow-prod`) fits in the free three. A fourth dashboard in the account is billed. |
-| Alarms | Per alarm metric per month, beyond the free ten, prorated by the hour | See below. |
-| Alarm topic | SNS requests and email deliveries | Negligible at alarm volumes. |
+| **Log ingestion** | Per GB | 7 services ghi vào `/aws/eks/ridenow-prod/fargate` + EKS audit logs |
+| **Log storage** | Per GB/month | Dừng tăng sau 14 ngày (nhờ retention) |
+| **Logs Insights queries** | Per GB scanned | Mỗi lần chạy query + dashboard ERROR widget |
+| **Dashboards** | Per dashboard/month | 1 dashboard (nằm trong 3 dashboards miễn phí) |
+| **Alarms** | Per alarm metric/month | 22 alarm metrics - 10 miễn phí = **12 metrics tính phí** |
+| **SNS** | Per request/delivery | Negligible |
 
-**Số lượng alarm, với metric math.** Một metric alarm được tính phí cho mỗi metric trong expression của nó, tối đa 10 với metric math, không phải một lần cho mỗi alarm. 21 alarms chứa 22 alarm metrics: 20 alarms với một metric mỗi cái, cộng Valkey alarm (`MAX` của hai nodes) với hai metrics. Do đó 12 alarm metrics được tính phí sau 10 miễn phí.
+### Giải thích alarm pricing
 
-**Retention dừng tăng trưởng storage.** Retention không giảm chi phí ingestion. Nó chỉ giới hạn thời gian lưu trữ dữ liệu, do đó chi phí storage ngừng tăng sau `LogRetentionDays` và ở gần tốc độ ingestion nhân 14 ngày. Để giữ ít hơn, giảm `LogRetentionDays` trong `iac/params/prod.json` (stack 06 cho cluster group, stack 09 cho pod group) hoặc chỉnh sửa retention của mỗi group trong console.
+- **Metric math alarm:** Tính phí theo số metrics trong expression (max 10), không phải 1 alarm = 1 phí
+- **21 alarms = 22 metrics:** 20 alarms đơn + 1 Valkey alarm (2 metrics)
+- **12 metrics tính phí** sau 10 miễn phí
+
+### Giảm chi phí
+
+- **Giảm retention:** Chỉnh `LogRetentionDays` trong `iac/params/prod.json` (không giảm ingestion cost)
+- **Giới hạn query time range:** Càng ngắn càng ít data scanned
+- **Xóa tài nguyên không dùng:** Theo hướng dẫn Teardown
+
+---
 
 ## Teardown
 
-Xóa tài nguyên của hướng dẫn này trước các tài nguyên mà chúng giám sát. Các bước khớp với các hàng **A1** đến **A4** và **10a** của bảng Teardown trong [README.md](./README.md). Thứ tự quan trọng ở hai nơi: alarms trước topic mà chúng thông báo, và control-plane log group sau cluster.
+Xóa tài nguyên theo thứ tự (tham khảo bảng Teardown trong [README.md](./README.md)):
 
-| Hàng README | Tài nguyên | Cách thực hiện |
+| Bước | Tài nguyên | Cách xóa |
 |---|---|---|
-| A1 | Dashboard `ridenow-prod` | **CloudWatch -> Dashboards** -> tick `ridenow-prod` -> **Delete dashboard**. |
-| A2 | 21 alarms `ridenow-prod-*` | **CloudWatch -> Alarms -> All alarms**, tìm kiếm `ridenow-prod-`, chọn tất cả, **Actions -> Delete**. Xóa chúng trước topic. |
-| A3 | Email subscription và topic `ridenow-prod-alarms` | **Amazon SNS -> Subscriptions**, xóa subscription. Sau đó **Topics** -> `ridenow-prod-alarms` -> **Delete**. |
-| A4 | Saved queries `ridenow-prod/by-trace-id` và `ridenow-prod/errors-by-service`, sau đó pod log group `/aws/eks/ridenow-prod/fargate` | **CloudWatch -> Logs Insights -> Queries**, mở từng cái trong thư mục `ridenow-prod`, **Actions -> Delete**. Sau đó **CloudWatch -> Logs -> Log management**, tick group, **Actions -> Delete log group(s)**. Router ngừng ghi khi group bị xóa, và việc xóa nó dừng chi phí lưu trữ pod log. |
-| 10a | Control-plane log group `/aws/eks/ridenow-prod/cluster` | Cùng vị trí với A4, sau khi cluster bị xóa (README bước 10). Nếu xóa sớm hơn, EKS tạo lại nó không có retention trong khi logging đang bật. |
+| **A1** | Dashboard `ridenow-prod` | CloudWatch → Dashboards → tick dashboard → **Delete dashboard** |
+| **A2** | 21 alarms `ridenow-prod-*` | CloudWatch → Alarms → tìm `ridenow-prod-` → chọn tất cả → **Actions → Delete** |
+| **A3** | SNS subscription + topic | SNS → Subscriptions → xóa subscription → Topics → xóa `ridenow-prod-alarms` |
+| **A4** | Saved queries + pod log group | Logs Insights → Queries → xóa 2 queries → Logs → xóa `/aws/eks/ridenow-prod/fargate` |
+| **10a** | Control-plane log group | Xóa `/aws/eks/ridenow-prod/cluster` **sau khi cluster bị xóa** |
 
-Kiểm tra không còn gì:
+{{% notice danger %}}
+**Thứ tự quan trọng:**
+- Xóa alarms **trước** SNS topic
+- Xóa control-plane log group **sau** khi xóa cluster
+{{% /notice %}}
+
+### Verify teardown
 
 ```bash
-aws cloudwatch describe-alarms --alarm-name-prefix ridenow-prod- --query 'length(MetricAlarms)' --output text
-aws cloudwatch list-dashboards --dashboard-name-prefix ridenow-prod --query 'length(DashboardEntries)' --output text
-aws logs describe-log-groups --log-group-name-prefix /aws/eks/ridenow-prod/ --query 'length(logGroups)' --output text
+aws cloudwatch describe-alarms --alarm-name-prefix ridenow-prod- \
+  --query 'length(MetricAlarms)' --output text
+  
+aws cloudwatch list-dashboards --dashboard-name-prefix ridenow-prod \
+  --query 'length(DashboardEntries)' --output text
+  
+aws logs describe-log-groups --log-group-name-prefix /aws/eks/ridenow-prod/ \
+  --query 'length(logGroups)' --output text
 ```
 
-Kết quả mong đợi: `0`, `0`, `0`.
+**Kết quả mong đợi:** `0  0  0`
 
-Với CloudFormation stacks (`iac/scripts/teardown.sh`), thứ tự đã được tích hợp: stack `09-observability` được xóa đầu tiên và loại bỏ pod log group, tất cả alarms, dashboard, topic và saved queries. Control-plane log group được xóa với stack `06-eks-cluster`.
+{{% notice info %}}
+**CloudFormation users:** Thứ tự đã tích hợp sẵn trong `iac/scripts/teardown.sh`:
+- Stack `09-observability` xóa trước (pod log group, alarms, dashboard, SNS)
+- Stack `06-eks-cluster` xóa sau (control-plane log group)
+{{% /notice %}}
