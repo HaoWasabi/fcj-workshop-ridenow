@@ -6,8 +6,6 @@ chapter: false
 pre: " <b> 4.2. </b> "
 ---
 
-# Summary Report: "AWS Cloud & AI Day 2026: HCMC Watch Party"
-
 **Date:** Saturday, September 29, 2026 | 8:00 AM - 5:00 PM GMT+7  
 **Location:** AWS Office, Ho Chi Minh City
 

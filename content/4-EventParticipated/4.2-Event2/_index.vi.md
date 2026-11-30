@@ -6,8 +6,6 @@ chapter: false
 pre: " <b> 4.2. </b> "
 ---
 
-# Bài Thu hoạch: "AWS Cloud & AI Day 2026: HCMC Watch Party"
-
 **Thời gian:** Thứ Bảy, 29 tháng 09, 2026 | 8:00 - 17:00 GMT+7  
 **Địa điểm:** Văn phòng AWS TP. Hồ Chí Minh
 
