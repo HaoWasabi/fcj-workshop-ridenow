@@ -29,3 +29,14 @@ pre: " <b> 4. </b> "
 &emsp;**Địa điểm:** Tầng 26, Tòa nhà Bitexco, 02 Hải Triều, Phường Sài Gòn, TP. Hồ Chí Minh
 
 &emsp;**Vai trò:** Người tham dự
+
+---
+
+### [Event 3](4.3-Event3/)  
+&emsp;**Tên sự kiện:** AWS Student Community Day Vietnam 2026
+
+&emsp;**Thời gian:** 09:00, ngày 21/11/2026
+
+&emsp;**Địa điểm:** Tầng 26, Tòa nhà Bitexco, 02 Hải Triều, Phường Sài Gòn, TP. Hồ Chí Minh
+
+&emsp;**Vai trò:** Người tham dự
