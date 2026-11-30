@@ -6,6 +6,8 @@ chapter: false
 pre: " <b> 4.2. </b> "
 ---
 
+**Date:** September 29, 2026
+
 ### Event Objectives
 
 AWS Cloud & AI Day 2026 – HCMC Watch Party served as a bridge between the technology community in Ho Chi Minh City and the main event in Hanoi. Through insightful presentations and interactive discussions, the event provided Cloud & AI Builders with valuable opportunities to expand their technical knowledge, explore emerging technology trends, and exchange practical implementation experiences.

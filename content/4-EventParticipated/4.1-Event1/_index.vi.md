@@ -6,6 +6,8 @@ chapter: false
 pre: " <b> 4.2. </b> "
 ---
 
+**Ngày tổ chức:** 29/09/2026
+
 ### Mục tiêu của sự kiện
 
 AWS Cloud & AI Day 2026 – HCMC Watch Party là sự kiện kết nối cộng đồng công nghệ tại TP. Hồ Chí Minh với chương trình chính diễn ra tại Hà Nội. Thông qua các phiên chia sẻ chuyên sâu và hoạt động thảo luận trực tiếp, sự kiện tạo cơ hội để các Cloud & AI Builders cập nhật kiến thức, tiếp cận những xu hướng công nghệ mới và trao đổi kinh nghiệm triển khai thực tế.

@@ -7,6 +7,8 @@ chapter: false
 pre: " <b> 4.1. </b> "
 ---
 
+**Date:** October 31, 2026
+
 ### Event Objectives
 
 FCAJ Community Day is a community event designed to provide an environment for learning, knowledge sharing, and networking among professionals, students, developers, and cloud computing enthusiasts. Through technical sessions and practical insights shared by experienced speakers, the event aims to achieve the following objectives:
