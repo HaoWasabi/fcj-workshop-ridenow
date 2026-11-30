@@ -6,6 +6,8 @@ chapter: false
 pre: " <b> 4.3. </b> "
 ---
 
+**Ngày tổ chức:** 21/11/2026
+
 ### Mục tiêu của sự kiện
 
 AWS Student Community Day Vietnam 2026 là sự kiện quy mô lớn nhất trong năm dành cho cộng đồng sinh viên đam mê Cloud Computing và Artificial Intelligence tại Việt Nam. Được đồng tổ chức bởi liên minh 4 AWS Student Builder Group từ các trường Đại học HUFLIT, HCMUTE, PTIT và SGU, sự kiện hướng đến mục tiêu xây dựng một cộng đồng sinh viên công nghệ năng động, chủ động học hỏi và phát triển.

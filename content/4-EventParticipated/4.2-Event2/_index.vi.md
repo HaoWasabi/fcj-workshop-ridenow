@@ -6,6 +6,8 @@ chapter: false
 pre: " <b> 4.1. </b> "
 ---
 
+**Ngày tổ chức:** 31/10/2026
+
 ### Mục tiêu của sự kiện
 
 FCAJ Community Day là sự kiện được tổ chức nhằm tạo không gian học hỏi, chia sẻ kiến thức và kết nối giữa các chuyên gia, sinh viên, lập trình viên và những người quan tâm đến công nghệ điện toán đám mây. Thông qua các phiên chia sẻ chuyên đề và kinh nghiệm thực tiễn từ diễn giả, sự kiện hướng đến những mục tiêu sau:

@@ -6,6 +6,8 @@ chapter: false
 pre: " <b> 4.3. </b> "
 ---
 
+**Date:** November 21, 2026
+
 ### Event Objectives
 
 AWS Student Community Day Vietnam 2026 was the largest student-focused technology event of the year, bringing together a passionate community of students interested in Cloud Computing and Artificial Intelligence in Vietnam. Co-organized by an alliance of four AWS Student Builder Groups from HUFLIT, HCMUTE, PTIT, and SGU, the event aimed to build a dynamic student technology community that embraces proactive learning and continuous development.
