@@ -7,11 +7,11 @@ chapter: false
 
 # Báo cáo thực tập
 ### Thông tin sinh viên:
-&emsp; **Họ và tên:** Trương Gia Hào
+&emsp; **Họ và tên:** Nguyễn Thị Phương Anh
 
-&emsp; **Số điện thoại:** 0898759914
+&emsp; **Số điện thoại:** 0987092395
 
-&emsp; **Email:** truonggiahao24@gmail.com
+&emsp; **Email:** alixblu3011@gmail.com
 
 &emsp; **Trường:** Đại học Sài Gòn
 
@@ -25,7 +25,7 @@ chapter: false
 
 &emsp; **Thời gian thực tập:** Từ ngày 12/10/2026 đến ngày 05/12/2026
 
-![Ảnh đại diện của Hào](/fcj-workshop-ridenow/images/giahao_avatar.png)
+![Ảnh đại diện của Phương Anh](/fcj-workshop-ridenow/images/phuonganh_avatar.jpg)
 
 ### Nội dung báo cáo
 
