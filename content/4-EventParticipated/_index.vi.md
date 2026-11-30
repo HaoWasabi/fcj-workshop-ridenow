@@ -11,7 +11,7 @@ pre: " <b> 4. </b> "
 # Các sự kiện đã tham gia trong thời gian thực tập 
 
 ### [Event 1](4.1-Event1/)
-&emsp;**Tên sự kiện:** ABC
+&emsp;**Tên sự kiện:** FCAJ Community Day - Tháng 10/2026
 
 &emsp;**Thời gian:** 08:00 - 17:00, ngày 29/09/2026
 
@@ -22,7 +22,7 @@ pre: " <b> 4. </b> "
 ---
 
 ### [Event 2](4.2-Event2/)  
-&emsp;**Tên sự kiện:** ABC
+&emsp;**Tên sự kiện:** AWS Cloud & AI Day 2026: HCMC Watch Party
 
 &emsp;**Thời gian:** 08:30, ngày 02/10/2026
 

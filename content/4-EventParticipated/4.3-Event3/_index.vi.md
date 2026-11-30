@@ -1,5 +1,5 @@
 ---
-title: "Sự kiện 3"
+title: "First Cloud AI Journey Community Day"
 date: 2026-10-31
 weight: 3
 chapter: false
