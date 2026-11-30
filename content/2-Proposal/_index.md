@@ -6,43 +6,58 @@ chapter: false
 pre: "<b>2. </b>"
 ---
 
-# RideNow
-## Deploying a ride-hailing platform on AWS
+# RideNow - Cloud-Native Ride-Sharing System
+
+## Building a Production Infrastructure on Amazon EKS
+
 ### 1. Project Overview
 
-RideNow is a ride-hailing platform made of seven deployable services (user, driver, trip, payment, matching, notification, and a realtime gateway) and a single-page web frontend. The services keep one database each and exchange events through a message topic and queues.
+RideNow is a cloud-native ride-sharing backend system built as a monorepo of **Spring Boot Microservices**. Passengers request trips, drivers accept and complete them. The system consists of seven independent services: `user-service`, `driver-service`, `trip-service`, `payment-service`, `matching-service`, `notification-worker`, and `realtime-gateway`. The business logic is intentionally simple; the focus of the project is the engineering underneath: concurrency handling, distributed messaging via SNS/SQS, real-time data with Valkey (Redis protocol), and the deployment path to **Amazon EKS**.
 
-Over eight weeks of internship, our team wanted to do one concrete thing: put RideNow on AWS in a way anyone can repeat. So this proposal covers the infrastructure only, meaning how to run RideNow on Amazon Web Services in one production environment (`prod`) in the Singapore Region (`ap-southeast-1`). The environment is built by hand, one service console at a time, following the step-by-step guides in `guides/cloudformation/`. The read-only templates in `iac/stacks/` and the values in `iac/params/prod.json` define every name and setting.
-
-- **Environment:** `prod`, region `ap-southeast-1`
-- **Project duration:** 8 weeks, from 19 October to 11 December 2026 (my internship period)
-- **Team:** 5 members. Phương Anh (team lead, cloud architecture and all infrastructure), Thuận, Đào, Hào and Nhi (services and workshop pages).
-- **Company and mentor:** [OWNER: fill in the company and mentor names]
+This proposal presents a solution for deploying RideNow on Amazon Web Services (AWS) in the **Production** environment (`prod`) in the **Asia Pacific (Singapore) - `ap-southeast-1`** Region. The solution builds infrastructure across eight layers (Identity, Network, Images, Data, Messaging & Cache, Compute, Ingress, Frontend), meeting requirements for security, scalability, asynchronous inter-service communication, and consistent redeployability.
 
 ---
 
 ### 2. Problem Statement
 
 #### Current State
-RideNow already runs as a complete local system (`docker compose up --build`): six PostgreSQL containers, one Valkey container, LocalStack for SNS and SQS, and the seven services. Moving it to the cloud is a configuration swap at each boundary, because the service boundaries do not change. What is missing is a repeatable, secure cloud environment to run it in.
+
+Before this proposal, RideNow was primarily developed and validated in a local environment and had not been operated on AWS infrastructure at a Production level. Specifically:
+
+- **Local environment:** The entire system runs with `docker compose` using local substitutes (a PostgreSQL container, a Valkey container, LocalStack for SNS/SQS).
+- **No Production infrastructure:** VPC networking, IAM permissions, managed databases, queues, and caches on AWS have not been set up in a consistent, coordinated way.
+- **Not deployed on managed Kubernetes:** The services have not been packaged, stored in ECR, or operated on Amazon EKS, and there is no Ingress layer to route user traffic into the system.
 
 #### Objectives
-- Run every service as a container on **Amazon EKS with AWS Fargate**, with no node groups to manage.
-- Store one **Amazon RDS for PostgreSQL** instance per data-owning service (six in total), Multi-AZ, in private subnets.
-- Carry domain events over **Amazon SNS** and **Amazon SQS**, with a dead-letter queue on every queue.
-- Hold live driver state, the GEO index, Pub/Sub and a location stream in **Amazon ElastiCache for Valkey**.
-- Keep database credentials in **AWS Secrets Manager** and encrypt data with **AWS KMS**. Give each workload only the IAM permissions it needs (IRSA).
-- Publish one internet-facing entry: an **Application Load Balancer** created by the AWS Load Balancer Controller, behind **Amazon CloudFront** with the SPA stored in a private **Amazon S3** bucket.
+
+This proposal targets the following technical goals:
+
+- Build AWS infrastructure across eight layers, with each layer configured and verified independently.
+- Apply the **Least Privilege** principle to IAM and protect sensitive information with Secrets Manager and KMS.
+- Separate public and private network zones: databases and workloads reside in Private Subnets; inbound traffic enters through the Application Load Balancer.
+- Deploy services as containers on Amazon EKS, with each service owning its own database.
+- Asynchronous communication via SNS/SQS (with dead-letter queues) and real-time data via ElastiCache for Valkey.
+- Maintain the **Local-first** principle: the same application code runs locally and on AWS, with only environment variables changed.
+- Host the frontend on Amazon S3 + CloudFront; clean up all resources after completion to control costs.
 
 #### Solution
-- Build the network first (two public and two private subnets across two Availability Zones, one NAT gateway per zone), then IAM, ECR, data, messaging and the EKS cluster. The data, messaging and cluster layers depend only on IAM and network, so they can be built in any order.
-- Push seven service images to Amazon ECR, then deploy them on Fargate.
-- Create the frontend last, once the Ingress has an ALB address. CloudFront routes `/api/*` and `/live*` to that ALB and serves the SPA from S3.
+
+- Design the AWS infrastructure architecture for the `prod` environment.
+- Set up Identity, Network, Images (Amazon ECR), and Data (RDS PostgreSQL, Secrets Manager, KMS).
+- Set up Messaging & Cache (SNS, SQS, ElastiCache for Valkey).
+- Deploy services to Amazon EKS (combined with AWS Fargate) and configure Ingress with ALB + AWS Load Balancer Controller.
+- Distribute the frontend via S3 + CloudFront.
+- Run end-to-end tests and complete deployment documentation for each phase.
 
 #### Return on Investment
-- **Repeatable:** every resource, name and setting is written down in the guides and templates, so the environment can be rebuilt or torn down on demand.
-- **Least privilege:** each service has its own IRSA role limited to its own queue and the shared topic. Data tiers stay private.
-- **Cost control:** a documented teardown order removes every billed resource when the environment is not needed.
+
+Standardising the infrastructure delivers concrete value:
+
+- **Service isolation and independence:** The database-per-service model and event-driven communication allow each service to develop, deploy, and scale independently.
+- **Better fault tolerance:** SQS with dead-letter queues, retry mechanisms, and idempotent processing ensure the system does not lose events when a component fails.
+- **Better security and control:** Least Privilege IAM, credentials stored in Secrets Manager, data protected by KMS, and databases not directly exposed to the internet.
+- **Reduced server management overhead:** EKS combined with Fargate lets the team focus on workload configuration rather than managing EC2 instances.
+- **Consistent deployments:** The same image and per-environment configuration makes the system behave identically on a laptop, in Docker Compose, and on EKS.
 
 ---
 
@@ -50,102 +65,139 @@ RideNow already runs as a complete local system (`docker compose up --build`): s
 
 #### Overall Architecture
 
-```text
-Browser --> CloudFront --> S3 (private SPA bucket)
-               |
-               +-- /api/*, /live* --> ALB --> EKS on Fargate (7 services)
-                                                 |-- RDS PostgreSQL x6 (private subnets)
-                                                 |-- ElastiCache for Valkey
-                                                 +-- SNS topic --> SQS queues x3 (+ DLQs)
-```
+![Architecture Diagram 1](/fcj-workshop-ridenow/images/5-Workshop/5.1-Workshop-overview/architecture-01.jpg)
 
-[OWNER: add an architecture diagram image if required]
+The infrastructure architecture is divided into eight layers:
 
-#### Service Connection Architecture
+- **Identity:** AWS IAM Roles and Policies manage access control following Least Privilege.
+- **Network:** Amazon VPC, Public/Private Subnets, NAT Gateway, and Security Groups separate the public zone from the internal zone.
+- **Images:** Each service is packaged as a Docker image and stored in its own ECR Repository.
+- **Data:** Amazon RDS PostgreSQL stores relational data; Secrets Manager stores credentials; KMS manages encryption keys.
+- **Messaging & Cache:** SNS publishes events, SQS (with dead-letter queues) distributes events to each consumer, and ElastiCache for Valkey serves real-time data.
+- **Compute:** Amazon EKS combined with AWS Fargate runs and orchestrates the containers.
+- **Ingress:** Application Load Balancer and AWS Load Balancer Controller route inbound traffic to the services.
+- **Frontend:** Amazon S3 stores static files, Amazon CloudFront distributes content to users.
 
-The rule is: if the caller needs the answer to continue, it calls over HTTP. If something merely happened and others react later, an event is published.
+#### Deployment Architecture on Amazon EKS
 
-| Interaction | Mode |
-| --- | --- |
-| Driver creation validates the user (driver to user) | Synchronous HTTP |
-| Trip request authorizes the fare (trip to payment) | Synchronous HTTP |
-| Trip request to nearby-driver matching | Event `trip.requested` through SNS to the matching queue |
-| Trip completion or cancellation to payment capture or release | Events `trip.completed` and `trip.cancelled` through SNS to the payment queue |
-| Every event to the notification inbox | SNS to the notifications queue (no filter) |
-| Live driver position to the passenger | Valkey Pub/Sub to the realtime gateway, then SSE through the ALB `/live` path |
-| Driver location to the matching index | Valkey Stream read through a consumer group |
+![Architecture Diagram 2](/fcj-workshop-ridenow/images/5-Workshop/5.1-Workshop-overview/architecture-02.jpg)
 
-Messaging resources: the SNS topic `ridenow-prod-events`, the queues `ridenow-prod-matching`, `ridenow-prod-payment` and `ridenow-prod-notifications`, each with a dead-letter queue (`maxReceiveCount` 5), and three subscriptions with raw message delivery.
+- Users access the system through the Internet Gateway and the Application Load Balancer (ALB), which routes traffic into services in the `app` namespace of the EKS Cluster.
+- Each service (User, Driver, Trip, Payment) runs as a container and connects only to its own Amazon RDS database, placed in a Private Subnet.
+- Services communicate asynchronously via Amazon SQS: Trip Service puts messages on the queue; Payment Service reads from it to process payments.
+- Payment Service calls the external Payment Provider through the NAT Gateway and Internet Gateway.
 
 #### Architecture Components
 
-| Layer | AWS Service | Role in the system |
+| AWS Service | Service Type | Role & Function in the System |
 | --- | --- | --- |
-| Identity | **AWS IAM** | Two EKS roles (`ridenow-prod-eks-cluster-role`, `ridenow-prod-eks-fargate-pod-execution-role`), five customer managed policies, and six IRSA roles for the add-ons and services. |
-| Network | **Amazon VPC** | VPC `10.30.0.0/16`, two public and two private subnets, one internet gateway, two NAT gateways, and the security groups `ridenow-prod-cluster-sg` and `ridenow-prod-db-sg`. |
-| Registry | **Amazon ECR** | Seven repositories (`ridenow/<service>`), scan on push, at most 50 images, untagged images expire after 14 days. |
-| Data | **Amazon RDS for PostgreSQL, AWS Secrets Manager, AWS KMS** | Six `ridenow-prod-<service>-db` instances (`db.t4g.micro`, 20 GB, Multi-AZ, 30-day backups), encrypted with `alias/ridenow-prod-rds`, with RDS-managed master secrets. |
-| Messaging | **Amazon SNS, Amazon SQS** | One topic, three queues, three dead-letter queues, three subscriptions and queue policies that admit only the topic. |
-| Cache | **Amazon ElastiCache for Valkey** | Replication group `ridenow-prod-redis` (`cache.t4g.small`) with its subnet group and `ridenow-prod-redis-sg`. |
-| Compute | **Amazon EKS on AWS Fargate** | Cluster `ridenow-prod` on Kubernetes 1.31 with the Fargate profiles `ridenow-prod-system`, `ridenow-prod-app` and `ridenow-prod-observability`. |
-| Ingress | **Elastic Load Balancing (ALB)** | Application Load Balancer created from the `ridenow` Ingress by the AWS Load Balancer Controller. Five API paths plus `/live`. |
-| Frontend | **Amazon S3, Amazon CloudFront** | Private bucket, origin access control `ridenow-prod-frontend-oac`, function `ridenow-prod-spa-rewrite`, and the distribution `RideNow prod frontend`. An optional GitHub OIDC role `ridenow-prod-frontend-deploy` publishes the site. |
+| **AWS IAM** | Identity & Access Management | Manages Roles and Policies; grants minimum required permissions to each service. |
+| **Amazon VPC** | Networking | Provides a virtual private network with Public/Private Subnets, Route Tables, Internet Gateway, NAT Gateway, and Security Groups. |
+| **Amazon ECR** | Container Registry | Stores Docker images for each service; supports versioning and vulnerability scanning. |
+| **Amazon RDS PostgreSQL** | Relational Database | AWS-managed relational database; each service owns its own database instance. |
+| **AWS Secrets Manager** | Secrets Management | Stores sensitive information such as database connection credentials. |
+| **AWS KMS** | Key Management | Manages encryption keys to protect data at rest. |
+| **Amazon SNS** | Pub/Sub Messaging | Publishes domain events; each consumer subscribes independently and filters by event type. |
+| **Amazon SQS** | Message Queue | Dedicated queue per consumer, with a dead-letter queue for failed messages. |
+| **Amazon ElastiCache for Valkey** | In-memory Cache | Stores driver location, GEO index, Pub/Sub channels, location Stream, and driver profile cache-aside. |
+| **Amazon EKS** | Container Orchestration | AWS-managed Kubernetes service; deploys and orchestrates services as containers. |
+| **AWS Fargate** | Serverless Compute | Runs containers without directly managing EC2 instances. |
+| **Application Load Balancer** | Load Balancing | Receives HTTP/HTTPS requests and distributes them to services; managed by the AWS Load Balancer Controller. |
+| **Amazon S3** | Object Storage | Stores static frontend files (HTML, CSS, JavaScript). |
+| **Amazon CloudFront** | Content Delivery Network (CDN) | Distributes frontend content from S3 to users through global points of presence. |
+| **AWS CloudFormation** | Infrastructure as Code | Deploys infrastructure via templates, supporting repeatable and consistent provisioning. |
+
+#### AWS Well-Architected Framework
+
+| Pillar | Applied Solution |
+| --- | --- |
+| Operational Excellence | CloudFormation (Infrastructure as Code), Flyway schema management, environment-variable-driven configuration, Local-first principle |
+| Security | IAM Least Privilege, Secrets Manager, KMS, Private Subnets, Security Groups |
+| Reliability | SQS + dead-letter queues, retry, idempotent processing, optimistic locking for trip acceptance, consumer group for the location Stream |
+| Performance Efficiency | ElastiCache for Valkey (GEO, cache-aside), asynchronous matching, CloudFront for the frontend |
+| Cost Optimization | AWS Fargate (no server management), resource cleanup after the workshop is complete |
+| Sustainability | On-demand workloads with Fargate, releasing unused resources after testing |
 
 ---
 
 ### 4. Timeline & Milestones
 
-The build follows the creation order of the guides. The dates below are my own plan for the eight weeks.
-
-| Step | Work items | Schedule |
-| :--- | :--- | :--- |
-| **1. Identity and network** | IAM roles and policies; VPC, subnets, NAT gateways, route tables, security groups. | Weeks 1 to 4 (19/10 to 13/11) |
-| **2. Registry, data, messaging, cluster** | ECR repositories and image push; KMS, RDS and Secrets Manager; SNS, SQS and Valkey; EKS cluster and Fargate profiles. These four can run in any order after step 1. | Weeks 4 to 6 (09/11 to 27/11) |
-| **3. Add-ons and services** | Pod network access rules, OIDC provider, IRSA roles; AWS Load Balancer Controller and External Secrets; deploy the seven services. | Week 6 (23/11 to 27/11) |
-| **4. Frontend** | S3, CloudFront, optional deploy role; first publish of the site. Done last, after the Ingress has an ALB address. | Week 7 (30/11 to 04/12) |
-| **5. Verification and teardown** | Run the smoke test and the guide checks; delete resources in reverse dependency order when finished. | Weeks 7 and 8 (02/12 to 11/12) |
+| Phase | Key Work Items |
+| --- | --- |
+| **Phase 1: Research & Design** | - Study the microservices architecture of RideNow, the SNS/SQS event flow, and the role of Valkey.<br>- Design the AWS infrastructure architecture and data flow diagrams. |
+| **Phase 2: Local Run & Validation** | - Run the full system with `docker compose` (services, databases, Valkey, LocalStack).<br>- Run the local end-to-end test suite to confirm the system works correctly. |
+| **Phase 3: Foundation & Infrastructure** | - Set up IAM and VPC (Public/Private Subnets, NAT Gateway, Security Groups).<br>- Create ECR Repositories and push Docker images.<br>- Provision RDS PostgreSQL, Secrets Manager, and KMS. |
+| **Phase 4: Messaging & Cache** | - Create the SNS topic, SQS queues, subscriptions, and dead-letter queues.<br>- Set up ElastiCache for Valkey. |
+| **Phase 5: EKS & Ingress** | - Create the EKS Cluster and configure Fargate.<br>- Deploy services using Kubernetes manifests.<br>- Configure the ALB and AWS Load Balancer Controller. |
+| **Phase 6: Frontend, Testing & Completion** | - Host the frontend on S3 + CloudFront.<br>- Run comprehensive end-to-end tests.<br>- Clean up resources and complete deployment documentation. |
 
 ---
 
 ### 5. Estimated Budget
 
-These services bill by the hour from the moment they are created, so the biggest saving is simply to delete everything when we stop working. The figures below are my own estimates from public on-demand prices in Singapore, rounded, and should be checked in the AWS Pricing Calculator.
+> *Estimates are based on AWS on-demand public pricing for Region `ap-southeast-1`, November 2026.*
 
-| Cost driver | Configuration |
-| --- | --- |
-| **EKS control plane** | One cluster, `ridenow-prod`. |
-| **NAT gateways** | Two, one per Availability Zone, plus their Elastic IPs. |
-| **Amazon RDS for PostgreSQL** | Six Multi-AZ `db.t4g.micro` instances with 20 GB storage and 30-day backups. |
-| **Amazon ElastiCache for Valkey** | One replication group on `cache.t4g.small`. |
-| **AWS Fargate** | Pods in the system, app and observability profiles. |
-| **Application Load Balancer** | One ALB created by the Ingress. |
-| **Other services** | SNS, SQS, ECR storage, Secrets Manager, KMS keys, S3 and CloudFront, charged by use. |
+System costs are driven primarily by hourly-billed resources: Amazon EKS, NAT Gateway, Application Load Balancer, RDS PostgreSQL, and ElastiCache for Valkey. The budget therefore depends heavily on how long resources are kept running.
 
-| Figure | Value |
-| --- | --- |
-| Cost if everything ran 24/7 | about USD 0.87 per hour, or about USD 630 per month |
-| Budget limit | USD 150, which leaves some room for a few full rebuilds |
-| Estimated cost for the whole internship | about USD 120, since the environment runs only while we build and test (roughly 100 hours) |
+| Service | Configuration per Current Architecture | Unit Price | Monthly Cost (720h) | ~60h Workshop Cost |
+| --- | --- | --- | --- | --- |
+| Amazon EKS | 1 cluster, standard support | $0.10/h | $72.00 | $6.00 |
+| AWS Fargate | 7 pods × 0.25 vCPU + 0.5 GB RAM | ~$0.013/h/pod | $65.52 | $5.46 |
+| Amazon RDS PostgreSQL | 6 × `db.t4g.micro` Multi-AZ, 20 GiB gp3 | $0.050/h × 6 | $216.00 | $18.00 |
+| NAT Gateway | 1 gateway | $0.045/h | $32.40 | $2.70 |
+| Application Load Balancer | 1 ALB | ~$0.008/h + LCU | $5.76 | $0.48 |
+| Amazon ElastiCache for Valkey | 1 × `cache.t4g.small` | ~$0.034/h | $24.48 | $2.04 |
+| Public IPv4 | ~5 addresses (NAT EIP, ALB…) | $0.008/IP/h × 5 | $28.80 | $2.40 |
+| Amazon SNS and Amazon SQS | 1 topic, 3 queues + DLQs | Pay per use | ~$1.00 | ~$0.10 |
+| Amazon S3 and CloudFront | Frontend storage and distribution | Pay per use | ~$1.00 | ~$0.10 |
+| Amazon ECR, Secrets Manager, and KMS | 7 repos, 6 secrets, 1 KMS key | ~$0.40/secret/month | ~$2.90 | ~$2.90 |
+| **Total estimate** | | | **~$449.86** | **~$40.18** |
+
+**Three resources to delete immediately after the workshop to stop charges:**
+1. **RDS** – accounts for ~48% of total cost; delete right after the Verify step
+2. **EKS cluster** – delete workloads first, then the cluster
+3. **NAT Gateway** – delete before deleting the VPC
+
+Planned cost optimisation measures:
+
+- Complete the workshop in a single session and perform the **resource cleanup** step at the end to avoid unexpected charges.
+- Closely monitor the main cost drivers: EKS, NAT Gateway, ALB, RDS, and ElastiCache.
+- Keep only the resources needed; delete or stop unused resources after testing.
+- Use CloudFront to reduce load on the frontend origin.
 
 ---
 
 ### 6. Risk Assessment
 
-| Identified risk | Likelihood | Impact | Mitigation |
-| --- | --- | --- | --- |
-| **Hourly charges left running** | Medium | High | Follow the teardown order. Delete the Ingress ALB before the VPC. |
-| **Wrong creation order** | High | Medium | Create the add-ons resources before installing the Load Balancer Controller and External Secrets. Create the frontend last. |
-| **Database credentials exposed** | Low | High | RDS-managed secrets in Secrets Manager, delivered through External Secrets and IRSA. Databases stay in private subnets. |
-| **Open edge** | Medium | Medium | The ALB is HTTP on port 80 with no WAF and no source restriction. `docs/ARCHITECTURE.md` lists TLS, WAF and authentication as blockers before production use. |
-| **Event loss or duplicates** | Low | Medium | Dead-letter queues on every queue, idempotent consumers, and events published after commit. |
+#### Risk Matrix
+
+| Risk | Likelihood | Impact |
+| --- | --- | --- |
+| AWS costs exceeding forecast (EKS, NAT Gateway, ALB, RDS, ElastiCache) | Medium | Medium |
+| Pod or container failures | Medium | Medium |
+| Database incident | Low | High |
+| Sensitive information exposure | Low | Very High |
+| Event loss or duplicate processing between services | Medium | High |
+| Sudden traffic spike | Medium | Medium |
+| Network or IAM misconfiguration preventing service connectivity | Medium | Medium |
+| Errors during a new version deployment | Medium | Medium |
+
+#### Contingency and Response Plans
+
+- When costs increase unexpectedly, identify the service responsible and stop or adjust unnecessary resources.
+- When a pod or service fails, check pod logs, ALB health check status, and Kubernetes configuration before rolling back or deploying a fix.
+- For failed events, inspect the dead-letter queue; processing operations are designed to be idempotent, so they can be safely replayed.
+- In the event of a data incident, prioritise data protection, assess the impact, and restore following the backup/restore procedure.
+- When signs of credential exposure are detected, revoke or rotate the secret and review related IAM permissions.
 
 ---
 
 ### 7. Expected Outcomes
 
-- **A running `prod` environment** in `ap-southeast-1`: six databases, one topic with three queues and their dead-letter queues, one Valkey group, one EKS cluster with three Fargate profiles, seven images in ECR, an ALB, and the S3 and CloudFront frontend.
-- **A repeatable record:** every resource name and setting is documented in the guides, and the workshop chapter walks through them one console at a time.
-- **A clean exit:** a teardown order that removes every billed resource.
+After completing the deployment, the system is expected to achieve the following:
+
+- **Technical improvement:** RideNow's Production infrastructure is fully built across eight layers on AWS; services operate on Amazon EKS, communicate asynchronously via SNS/SQS, and handle real-time data via Valkey; the full flow of trip booking, matching, payment, notification, and location tracking works end-to-end.
+- **Long-term value:** A reusable infrastructure foundation and deployment process for other microservices systems on AWS; a basis for adding features, increasing the number of services, or improving observability and automation in the future.
 
 ---
 
@@ -153,6 +205,8 @@ These services bill by the hour from the moment they are created, so the biggest
 
 [1]: [AWS Well-Architected Framework](https://aws.amazon.com/architecture/well-architected/)
 
-[2]: [Amazon EKS Documentation](https://docs.aws.amazon.com/eks/)
+[2]: [The First Cloud Journey](https://cloudjourney.awsfcaj.com/)
 
-[3]: [AWS Secrets Manager Developer Guide](https://docs.aws.amazon.com/secretsmanager/)
+[3]: [AWS Documentation](https://docs.aws.amazon.com/)
+
+[4]: [RideNow - Project Source Code](https://github.com/alixblu/RideNow)
