@@ -1,9 +1,9 @@
 ---
 title : "Dọn dẹp tài nguyên"
 date : 2024-01-01
-weight : 11
+weight : 12
 chapter : false
-pre : " <b> 5.11. </b> "
+pre : " <b> 5.12. </b> "
 ---
 
 Trang này xóa mọi thứ bạn đã dựng ở 5.3 đến 5.10 để chi phí tính theo giờ dừng lại. Làm từ trên xuống: xóa trước những gì chạy bên trong cluster, rồi xóa các tài nguyên AWS theo thứ tự ngược với thứ tự bạn đã tạo.

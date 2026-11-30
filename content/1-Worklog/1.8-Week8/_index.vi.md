@@ -1,7 +1,7 @@
 ---
 title: "Worklog Tuần 8"
-date: 2026-12-07
-weight: 8
+date: 2026-11-30
+weight: 9
 chapter: false
 pre: " <b> 1.8. </b> "
 ---
@@ -17,7 +17,7 @@ pre: " <b> 1.8. </b> "
 | 2 | - Review các trang do Nhi, Hào, Thuận và Đào viết và góp ý. <br> - Tự viết các trang tổng quan, chuẩn bị và dọn dẹp. <br> - Nhận sơ đồ kiến trúc cuối cùng từ Hào. | 07/12/2026 | 07/12/2026 | |
 | 3 | - Sửa theo góp ý, đưa mọi trang về một template và một cách đặt tên. <br> - Chạy script kiểm tra nội dung và sửa mọi lỗi nó liệt kê. | 08/12/2026 | 08/12/2026 | |
 | 4 | - Làm theo toàn bộ workshop trên một tài khoản test sạch, từng bước một. <br> - Ghi lại mọi bước gây khó hiểu và viết lại. | 09/12/2026 | 09/12/2026 | |
-| 5 | - Hoàn thành proposal và worklog. <br> - Xóa toàn bộ tài nguyên AWS và kiểm tra hóa đơn lần cuối. | 10/12/2026 | 10/12/2026 | |
+| 5 | - Hoàn thành proposal và worklog. <br> - Xóa toàn bộ tài nguyên AWS và kiểm tra hóa đơn lần cuối. | 10/12/2026 | 10/12/2026 | [AWS Billing and Cost Management](https://docs.aws.amazon.com/cost-management/latest/userguide/what-is-costmanagement.html) |
 | 6 | - Kiểm tra lần cuối việc build site. <br> - Họp nhìn lại cùng team: điều gì ổn, điều gì sẽ đổi. | 11/12/2026 | 11/12/2026 | |
 
 ### Kết quả tuần 8:

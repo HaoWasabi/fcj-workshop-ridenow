@@ -6,11 +6,11 @@ chapter: false
 pre: " <b> 3. </b> "
 ---
 
-###  [Blog 1 - ABC](3.1-Blog1/)
-This blog introduces ... 
+###  [Blog 1 - Amazon ElastiCache for Valkey - More than just a cache: How to use it and when?](3.1-Blog1/)
+This blog introduces Amazon ElastiCache for Valkey and shares practical experience from using it in the RideNow ride-hailing system. It focuses on Valkey's five role (cache-aside, temporary data storage, GEO, Pub/Sub, and Streams), how it differs from SQS and SNS, and the principles for deciding when to use a cache and when not to.
 
-###  [Blog 2 - ABC](3.2-Blog2/)
-This blog introduces ... 
+### [Blog 2 - Why Should Databases Be Placed in Private Subnets and Port 5432 Not Be Exposed to the Internet?](3.2-Blog2/)
+This blog shares practical experience in securing PostgreSQL databases when deploying microservices on AWS. It focuses on the roles of Private Subnets and Security Groups, the benefits of referencing Security Groups instead of IP addresses, and how to apply the principles of Least Privilege and Defense in Depth to prevent unauthorized database access.
 
 ###  [Blog 3 - ABC](3.3-Blog3/)
 This blog introduces ... 
