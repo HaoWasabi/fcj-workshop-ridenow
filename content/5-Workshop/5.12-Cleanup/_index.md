@@ -3,7 +3,7 @@ title : "Clean up"
 date : 2024-01-01
 weight : 12
 chapter : false
-pre : " <b> 5.11. </b> "
+pre : " <b> 5.12. </b> "
 ---
 
 This page deletes everything you built in 5.3 to 5.10, so the hourly charges stop. Work from the top: delete what runs inside the cluster first, then delete the AWS resources in the reverse of the order you created them.
