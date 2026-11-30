@@ -5,7 +5,7 @@ weight: 2
 chapter: false
 pre: " <b> 3.2. </b> "
 ---
-# Vì sao Database nên nằm trong Private Subnet và không mở port 5432 ra Internet?
+## Vì sao Database nên nằm trong Private Subnet và không mở port 5432 ra Internet?
 
 Khi thực hành triển khai hệ thống Microservices trên AWS, mình tìm hiểu cách bảo vệ PostgreSQL bằng **VPC, Private Subnet và Security Group**.
 

@@ -6,7 +6,7 @@ chapter: false
 pre: " <b> 3.2. </b> "
 ---
 
-# Why Should a Database Be Placed in a Private Subnet Instead of Exposing Port 5432 to the Internet?
+## Why Should a Database Be Placed in a Private Subnet Instead of Exposing Port 5432 to the Internet?
 
 While practicing the deployment of a Microservices system on AWS, I learned how to protect PostgreSQL using **VPC, Private Subnet, and Security Group**.
 

@@ -6,7 +6,7 @@ chapter: false
 pre: " <b> 3.1. </b> "
 ---
 
-# Amazon ElastiCache for Valkey - More Than Just a Cache: How to Use It and When
+## Amazon ElastiCache for Valkey - More Than Just a Cache: How to Use It and When
 
 If someone asked you, "What is Redis used for?", most of us would probably answer:
 
