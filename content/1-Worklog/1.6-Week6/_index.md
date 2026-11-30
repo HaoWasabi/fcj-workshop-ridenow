@@ -14,9 +14,9 @@ pre: " <b> 1.6. </b> "
 
 | Day | Task | Start Date | Completion Date | Reference Material |
 | :-: | :--- | :----------: | :-------------: | :--- |
-| 2 | - Create the cluster, its KMS key and the three Fargate profiles. <br> - Connect with kubectl and look at what runs by default. | 23/11/2026 | 23/11/2026 | [Amazon EKS](https://docs.aws.amazon.com/eks/latest/userguide/what-is-eks.html) |
-| 3 | - Patch CoreDNS to run on Fargate. <br> - Create the OIDC provider and the IAM roles for service accounts (IRSA). | 24/11/2026 | 24/11/2026 | [IAM roles for service accounts](https://docs.aws.amazon.com/eks/latest/userguide/iam-roles-for-service-accounts.html) |
-| 4 | - Install the AWS Load Balancer Controller and External Secrets with Helm. <br> - Open the database and cache ports to the pods. | 25/11/2026 | 25/11/2026 | [AWS Load Balancer Controller](https://kubernetes-sigs.github.io/aws-load-balancer-controller/) |
+| 2 | - Create the cluster, its KMS key for encrypting secrets and the three Fargate profiles. <br> - Connect to the cluster and check what runs by default. | 23/11/2026 | 23/11/2026 | [Amazon EKS](https://docs.aws.amazon.com/eks/latest/userguide/what-is-eks.html) |
+| 3 | - Patch the cluster's internal DNS service to run on Fargate. <br> - Create the IAM OIDC identity provider and the IAM roles for service accounts in the ridenow namespace. | 24/11/2026 | 24/11/2026 | [IAM roles for service accounts](https://docs.aws.amazon.com/eks/latest/userguide/iam-roles-for-service-accounts.html) |
+| 4 | - Install the controller that provisions an Application Load Balancer from the cluster. <br> - Install the operator that syncs Secrets Manager values into the cluster. <br> - Open the security group rules for the database port 5432 and the cache port 6379. | 25/11/2026 | 25/11/2026 | [Application Load Balancer](https://docs.aws.amazon.com/elasticloadbalancing/latest/application/introduction.html) |
 | 5 | - Deploy the seven services with their manifests and check the pods. <br> - Fix the pods that stayed Pending or crashed. | 26/11/2026 | 26/11/2026 | |
 | 6 | - Create the Ingress, wait for the ALB and run the API test against it. <br> - Write down every command that worked, in order. | 27/11/2026 | 27/11/2026 | |
 
@@ -26,10 +26,10 @@ pre: " <b> 1.6. </b> "
 <br>&emsp;&emsp;○ Cluster created. The control plane takes about ten minutes and I stared at the screen for most of it.
 
 &emsp;◉ Tuesday:
-<br>&emsp;&emsp;○ CoreDNS stayed Pending until I patched it for Fargate. This took me half a day to find.
+<br>&emsp;&emsp;○ The cluster's internal DNS service stayed Pending until I patched it for Fargate. This took me half a day to find.
 
 &emsp;◉ Wednesday:
-<br>&emsp;&emsp;○ Controller and secrets operator running. I learned that the order of steps matters: the IAM roles must exist before the installs.
+<br>&emsp;&emsp;○ The load balancer controller and the secrets operator are running. I learned that the IAM roles must exist before installing the operators.
 
 &emsp;◉ Thursday:
 <br>&emsp;&emsp;○ Pods could not read their database secrets at first. The cause was a missing security group rule and a wrong service account name.
