@@ -1,6 +1,6 @@
 ---
-title: "Chia sẻ, đóng góp ý kiến"
-date: 2024-01-01
+title: "Chia sẻ và đóng góp ý kiến"
+date: 2026-11-30
 weight: 7
 chapter: false
 pre: " <b> 7. </b> "
@@ -8,36 +8,36 @@ pre: " <b> 7. </b> "
 
 ### Đánh giá chung
 
-**1. Môi trường làm việc**  
-Môi trường làm việc rất thân thiện và cởi mở. Các thành viên trong FCAJ luôn sẵn sàng hỗ trợ khi mình gặp khó khăn, kể cả ngoài giờ làm việc. Không gian làm việc gọn gàng, thoải mái, giúp mình tập trung tốt hơn. Tuy nhiên, mình nghĩ có thể bổ sung thêm một số buổi giao lưu hoặc team bonding để mọi người hiểu nhau hơn.
+**1. Môi trường làm việc**
 
-**2. Sự hỗ trợ của mentor / team admin**  
-Mentor hướng dẫn rất chi tiết, giải thích rõ ràng khi mình chưa hiểu và luôn khuyến khích mình đặt câu hỏi. Team admin hỗ trợ các thủ tục, tài liệu và tạo điều kiện để mình làm việc thuận lợi. Mình đánh giá cao việc mentor cho phép mình thử và tự xử lý vấn đề thay vì chỉ đưa đáp án.
+Làm RideNow cho mình một mục tiêu cụ thể để học AWS. Nhóm chọn làm hệ thống gọi xe; mình phụ trách phần cloud, còn các bạn làm các service. Cả nhóm cần thống nhất cách các service giao tiếp trước khi triển khai.
 
-**3. Sự phù hợp giữa công việc và chuyên ngành học**  
-Công việc mình được giao phù hợp với kiến thức mình đã học ở trường, đồng thời mở rộng thêm những mảng mới mà mình chưa từng được tiếp cận. Nhờ vậy, mình vừa củng cố kiến thức nền tảng, vừa học thêm kỹ năng thực tế.
+**2. Sự hỗ trợ của mentor / team admin**
 
-**4. Cơ hội học hỏi & phát triển kỹ năng**  
-Trong quá trình thực tập, mình học được nhiều kỹ năng mới như sử dụng công cụ quản lý dự án, kỹ năng làm việc nhóm, và cả cách giao tiếp chuyên nghiệp trong môi trường công ty. Mentor cũng chia sẻ nhiều kinh nghiệm thực tế giúp mình định hướng tốt hơn cho sự nghiệp.
+Lộ trình học cho mình điểm bắt đầu, còn các buổi trao đổi với mentor giúp mình xem lại kế hoạch. Mình vẫn phải tự đọc tài liệu AWS và tìm hiểu chi tiết, nhất là khi thiết lập những service chưa từng dùng.
 
-**5. Văn hóa & tinh thần đồng đội**  
-Văn hóa công ty rất tích cực: mọi người tôn trọng lẫn nhau, làm việc nghiêm túc nhưng vẫn vui vẻ. Khi có dự án gấp, mọi người cùng nhau cố gắng, hỗ trợ không phân biệt vị trí. Điều này giúp mình cảm thấy mình là một phần của tập thể, dù chỉ là thực tập sinh.
+**3. Mức độ phù hợp với ngành học**
 
-**6. Chính sách / phúc lợi cho thực tập sinh**  
-Công ty có hỗ trợ phụ cấp thực tập và tạo điều kiện về thời gian linh hoạt khi cần thiết. Ngoài ra, việc được tham gia các buổi đào tạo nội bộ là một điểm cộng lớn.
+RideNow kết nối kiến thức backend và cơ sở dữ liệu ở trường với việc triển khai trên AWS. Mình không chỉ nghĩ đến chuyện API chạy được trên máy: khi chạy trên EKS, các service còn cần image, mạng, kết nối database và quyền phù hợp.
 
+**4. Cơ hội học hỏi và phát triển kỹ năng**
 
-### Cảm nhận cá nhân sau quá trình thực tập
+CloudFormation template đầu tiên của mình bị lỗi do thiếu dependency và sai policy ARN. Đọc stack events giúp mình tìm ra vấn đề. Sau đó, việc đưa cluster chạy trên Fargate cho mình thấy có nhiều phần cấu hình cần làm trước khi ứng dụng có thể hoạt động.
 
-Em cảm thấy chương trình đã có lộ trình học rõ ràng và sự hỗ trợ tận tình từ đội ngũ mentor. Đã có rất nhiều các buổi chia sẻ từ Cloud Engineer, Solution Architect đang làm việc tại doanh nghiệp mang lại rất nhiều kiến thức, kinh nghiệm cho các bạn sinh viên trao dồi.
+**5. Văn hóa và tinh thần làm việc nhóm**
 
-Sau thời gian tham gia Bootcamp FCAJ, em  đã học hỏi được nhiều bài học quý giá từ kiến thức chuyên môn cho đến những kỹ năng mềm không kém phần quan trọng như làm việc nhóm, quản lý tiến độ, tìm kiếm tài liệu kỹ thuật, trình bày ý tưởng và giải quyết vấn đề. Những trải nghiệm này giúp em tự tin hơn khi chuẩn bị bước vào môi trường làm việc sau khi tốt nghiệp.
+Mỗi người làm một phần của RideNow nên cả nhóm cần những quy ước chung. Việc thống nhất tên tài nguyên và contract giữa các service giúp kết nối các phần lại và giải thích trong workshop dễ hơn. Tuy vậy, khi làm trưởng nhóm mình vẫn gặp khó khăn trong việc sắp xếp timeline thực tế.
 
+**6. Chính sách và quyền lợi thực tập**
 
-Em sẵn sàng giới thiệu Bootcamp FCAJ khi các bạn sinh viên quan tâm đến Cloud Computing, DevOps hoặc AI, vì FCAJ là môi trường học tập chất lượng, nội dung thực tiễn , và có sự hỗ trợ tích cực từ cộng đồng.
+Tài liệu AWS và dự án cho mình cơ hội thực hành với các service thay vì chỉ đọc lý thuyết. Mình cũng học cách chú ý đến chi phí: chẳng hạn, ban đầu mình đã đánh giá thấp chi phí theo giờ của NAT gateway.
 
-Trong thời gian tới, em mong muốn tiếp tục tham gia các chương trình chuyên sâu của FCAJ về AWS Solution Architecture, DevOps trên AWS để nâng cao kiến thức và kỹ năng. Em cũng hy vọng có cơ hội đồng hành cùng cộng đồng FCAJ trong các hoạt động học thuật và dự án thực tế.
+### Cảm nhận sau kỳ thực tập
 
-Cuối cùng, em xin chân thành cảm ơn các anh chị mentor, Team Admin và Ban tổ chức Bootcamp First Cloud AI Journey đã luôn hướng dẫn, hỗ trợ và đồng hành cùng em trong suốt quá trình thực tập. Trải nghiệm này đã giúp em phát triển thêm về kiến thức chuyên môn, kỹ năng làm việc và tư duy giải quyết vấn đề.
+Phần mình gặp khó khăn nhất là lập kế hoạch. Timeline của mình chưa phải lúc nào cũng thực tế nên tiến độ công việc chưa được suôn sẻ. Lần sau mình muốn chia việc nhỏ hơn, dành thời gian cho vấn đề phát sinh và trao đổi tiến độ với team thường xuyên hơn.
 
-Đặc biệt, em xin gửi lời cảm ơn chân thành đến Anh Nguyễn Gia Hưng - Giám đốc Kiến trúc Giải pháp (Head of Solutions Architecture / SA Director) tại AWS Việt Nam, người đã xây dựng và dẫn dắt cộng đồng FCAJ, nơi em có cơ hội được học hỏi, phát triển bản thân và tiếp cận nhiều công nghệ mới. Những định hướng, kinh nghiệm thực tiễn và sự hỗ trợ của anh đã giúp em nhìn rõ hơn những điểm cần cải thiện của bản thân, từ đó nỗ lực học hỏi và hoàn thiện bản thân hơn mỗi ngày.
+Mình nghĩ thêm các ví dụ về cách chia mốc dự án và theo dõi tiến độ sẽ hữu ích cho những bạn mới làm trưởng nhóm. Thảo luận thêm về lựa chọn kiến trúc và các lỗi thường gặp khi triển khai cũng sẽ giúp người học liên hệ bài học với dự án của mình.
+
+Mình muốn tiếp tục tìm hiểu về DevOps và phát triển backend. Cụ thể, mình muốn làm quen hơn với việc triển khai, vận hành các service và cải thiện cách lập kế hoạch khi làm việc nhóm.
+
+Cảm ơn các anh chị mentor, ban tổ chức và các bạn trong nhóm đã hỗ trợ mình trong suốt bootcamp.

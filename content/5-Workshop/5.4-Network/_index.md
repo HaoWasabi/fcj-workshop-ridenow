@@ -1,5 +1,5 @@
 ---
-title : "Networking"
+title : "Networking: VPC, Subnets, NAT and Security Groups"
 date : 2024-01-01
 weight : 4
 chapter : false

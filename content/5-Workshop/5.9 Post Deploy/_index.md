@@ -1,5 +1,5 @@
 ---
-title : "Post Deploy"
+title : "Post Deploy: Cluster Add-ons, Secrets and Workloads"
 date : 2024-01-01
 weight : 9
 chapter : false

@@ -1,5 +1,5 @@
 ---
-title : "Frontend"
+title : "Frontend: S3 and CloudFront"
 date : 2024-01-01
 weight : 10
 chapter : false
@@ -7,72 +7,6 @@ pre : " <b> 5.10. </b> "
 ---
 
 This page publishes the web app. It creates a private S3 bucket, a CloudFront distribution that serves the site and sends `/api/*` and `/live*` to the load balancer, and an optional IAM role that GitHub Actions uses to publish. Do this page last, after the `ridenow` Ingress has an ALB address (5.8) and the seven workloads run (5.9). The distribution needs that ALB address as its API origin.
-
-## Set variables
-
-Run this block in a new shell. It repeats the shared variables from 5.2 and looks up the ALB address of the `ridenow` Ingress from 5.8:
-
-```bash
-ACCOUNT_ID=$(aws sts get-caller-identity --query Account --output text)
-AWS_REGION=$(aws configure get region)
-export AWS_DEFAULT_REGION="$AWS_REGION"
-ENV=prod
-
-[ -n "$ACCOUNT_ID" ] || echo "STOP: ACCOUNT_ID is empty. Check your AWS credentials."
-[ -n "$AWS_REGION" ] || echo "STOP: AWS_REGION is empty. Set a default region for your AWS CLI profile."
-
-BUCKET="ridenow-${ENV}-frontend-${ACCOUNT_ID}-${AWS_REGION}"
-
-ALB_DNS_NAME=$(kubectl get ingress ridenow -n ridenow -o jsonpath='{.status.loadBalancer.ingress[0].hostname}')
-[ -n "$ALB_DNS_NAME" ] || echo "STOP: ALB_DNS_NAME is empty. The ridenow Ingress has no ALB address yet. Finish 5.8 first."
-
-echo "ACCOUNT_ID=$ACCOUNT_ID"
-echo "AWS_REGION=$AWS_REGION"
-echo "ENV=$ENV"
-echo "BUCKET=$BUCKET"
-echo "ALB_DNS_NAME=$ALB_DNS_NAME"
-```
-
-Expected result (the account ID is masked):
-
-```text
-ACCOUNT_ID=123456789012
-AWS_REGION=ap-southeast-1
-ENV=prod
-BUCKET=ridenow-prod-frontend-123456789012-ap-southeast-1
-ALB_DNS_NAME=k8s-ridenow-ridenow-0abc1234.elb.amazonaws.com
-```
-
-If a line starts with `STOP`, fix that problem and run the block again. Do not go on while `ALB_DNS_NAME` is empty, because the distribution cannot reach the API without it.
-
-Two values on this page cannot be looked up by a command, so they are Placeholders:
-
-- `<GITHUB_REPO>` is the owner and name of your GitHub repository, in the form `owner/name`. You need it only if you create the optional deploy role. Copy it from the address bar of your repository on GitHub (the part after `github.com/`), and write it in your notes file.
-- `<APP_ORIGIN>` is the address of the site. It does not exist until you create the distribution. You copy it from the values you record at the end of Create the resources, then paste it into 5.9.
-
-## What it creates
-
-| Template logical ID | AWS resource type | Resolved name |
-|---|---|---|
-| `SiteBucket` | S3 bucket | `ridenow-prod-frontend-<account id>-ap-southeast-1` (your account ID is part of the name) |
-| `SiteBucketPolicy` | S3 bucket policy | on the bucket above |
-| `OriginAccessControl` | CloudFront origin access control | `ridenow-prod-frontend-oac` |
-| `SpaRewriteFunction` | CloudFront function | `ridenow-prod-spa-rewrite` |
-| `Distribution` | CloudFront distribution | comment `RideNow prod frontend` |
-| `DeployRole` | IAM role (optional) | `ridenow-prod-frontend-deploy` |
-
-The bucket stays private. Only the distribution can read it, through the origin access control. The function rewrites paths without a file extension to `/index.html`, so the single-page app router works on reload. The distribution has two origins: the bucket (`site`) and the ALB (`backend`). It sends `/api/*` and `/live*` (server-sent events from `realtime-gateway`) to the ALB and everything else to the bucket.
-
-Create the deploy role only if you want GitHub Actions to publish the site. If you publish from your own machine, skip steps 6 and 7.
-
-## Depends on
-
-5.1 to 5.9. You need these before you start:
-
-| Resource | Name | Created in | Used for |
-|---|---|---|---|
-| Ingress with an ALB address | `ridenow` in namespace `ridenow` | 5.8 and 5.9 | Origin `backend` of the distribution |
-| Running workloads | the seven services of the `ridenow` namespace | 5.9 | Answer `/api/*` and `/live*` |
 
 ## Create the resources
 

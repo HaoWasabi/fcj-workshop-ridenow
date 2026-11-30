@@ -1,5 +1,5 @@
 ---
-title : "OIDC Identity Provider and IAM Roles for Service Accounts"
+title : "OIDC Provider and IAM Roles for Service Accounts (IRSA)"
 date : 2024-01-01
 weight : 2
 chapter : false

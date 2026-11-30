@@ -6,7 +6,7 @@ chapter: false
 pre: " <b> 6. </b> "
 ---
 
-Từ ngày 12/10/2026 đến 05/12/2026, mình thực tập trong chương trình AWS First Cloud Journey tại Công ty TNHH Amazon Web Services Việt Nam. Mình làm trưởng nhóm năm người của dự án RideNow, một ứng dụng gọi xe. Mình viết yêu cầu, cùng team chọn các service AWS, dựng repository và các contract giữa các service, sau đó làm phần container, database và cluster. Hai tuần cuối mình viết các trang tổng quan, chuẩn bị và dọn dẹp của workshop, review bài của các bạn và chạy thử toàn bộ workshop trên một tài khoản sạch.
+Trong chương trình First Cloud AI Journey Workforce Bootcamp, mình làm trưởng nhóm năm người của dự án RideNow, một ứng dụng gọi xe. Mình viết yêu cầu, cùng team chọn các service AWS, dựng repository và các contract giữa các service, sau đó làm phần container, database và cluster. Mình cũng cùng các bạn viết tài liệu workshop.
 
 Trước đây mình chỉ dùng AWS trên console, từng service một. Giờ mình đọc được template, giải thích được vì sao một service nằm trong kiến trúc và biết nó tốn bao nhiêu nếu để chạy quên. Làm trưởng nhóm cho mình một bài học khác: việc chưa xong cho đến khi người khác làm tiếp được mà không cần hỏi mình.
 
@@ -29,6 +29,5 @@ Mình tự đánh giá theo các tiêu chí dưới đây.
 
 ### Cần cải thiện
 
-* Ghi lại các quyết định sớm hơn. Có vài lần mình chỉ viết tài liệu sau khi bạn trong nhóm đã hỏi đến lần thứ hai.
-* Khi có lỗi, mình hay thử lại cùng một cách sửa. Mình muốn chậm lại, đọc lỗi và log trước, đoán nguyên nhân rồi mới sửa.
-* Nói ra vấn đề sớm hơn, nhất là khi mình bị trễ. Là trưởng nhóm, đôi lúc mình tự chạy bù thay vì chia lại việc.
+* Mình chưa giỏi lập kế hoạch và sắp xếp timeline nên công việc chưa phải lúc nào cũng diễn ra suôn sẻ. Lần sau mình muốn chia việc nhỏ hơn, dành thêm thời gian cho những vấn đề phát sinh và trao đổi tiến độ với team thường xuyên hơn.
+* Mình cũng muốn thông báo sớm hơn khi kế hoạch thay đổi để cả nhóm cùng điều chỉnh.

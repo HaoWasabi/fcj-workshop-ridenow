@@ -1,5 +1,5 @@
 ---
-title : "Frontend"
+title : "Frontend: S3 và CloudFront"
 date : 2024-01-01
 weight : 10
 chapter : false
@@ -7,72 +7,6 @@ pre : " <b> 5.10. </b> "
 ---
 
 Trang này xuất bản ứng dụng web. Trang tạo một bucket S3 riêng tư, một distribution CloudFront phục vụ website và chuyển `/api/*` cùng `/live*` tới load balancer, và một IAM role tùy chọn để GitHub Actions dùng khi xuất bản. Hãy làm trang này sau cùng, sau khi Ingress `ridenow` đã có địa chỉ ALB (5.8) và bảy workload đang chạy (5.9). Distribution cần địa chỉ ALB đó làm API origin.
-
-## Set variables
-
-Chạy khối lệnh này trong một shell mới. Khối lệnh lặp lại các biến dùng chung từ 5.2 và tra địa chỉ ALB của Ingress `ridenow` từ 5.8:
-
-```bash
-ACCOUNT_ID=$(aws sts get-caller-identity --query Account --output text)
-AWS_REGION=$(aws configure get region)
-export AWS_DEFAULT_REGION="$AWS_REGION"
-ENV=prod
-
-[ -n "$ACCOUNT_ID" ] || echo "STOP: ACCOUNT_ID is empty. Check your AWS credentials."
-[ -n "$AWS_REGION" ] || echo "STOP: AWS_REGION is empty. Set a default region for your AWS CLI profile."
-
-BUCKET="ridenow-${ENV}-frontend-${ACCOUNT_ID}-${AWS_REGION}"
-
-ALB_DNS_NAME=$(kubectl get ingress ridenow -n ridenow -o jsonpath='{.status.loadBalancer.ingress[0].hostname}')
-[ -n "$ALB_DNS_NAME" ] || echo "STOP: ALB_DNS_NAME is empty. The ridenow Ingress has no ALB address yet. Finish 5.8 first."
-
-echo "ACCOUNT_ID=$ACCOUNT_ID"
-echo "AWS_REGION=$AWS_REGION"
-echo "ENV=$ENV"
-echo "BUCKET=$BUCKET"
-echo "ALB_DNS_NAME=$ALB_DNS_NAME"
-```
-
-Kết quả mong đợi (ID tài khoản đã được che):
-
-```text
-ACCOUNT_ID=123456789012
-AWS_REGION=ap-southeast-1
-ENV=prod
-BUCKET=ridenow-prod-frontend-123456789012-ap-southeast-1
-ALB_DNS_NAME=k8s-ridenow-ridenow-0abc1234.elb.amazonaws.com
-```
-
-Nếu một dòng bắt đầu bằng `STOP`, hãy sửa lỗi đó rồi chạy lại khối lệnh. Đừng làm tiếp khi `ALB_DNS_NAME` còn trống, vì distribution không thể gọi tới API nếu thiếu giá trị này.
-
-Hai giá trị trên trang này không lệnh nào tra được, nên chúng là Placeholder:
-
-- `<GITHUB_REPO>` là chủ sở hữu và tên repository GitHub của bạn, theo dạng `owner/name`. Bạn chỉ cần giá trị này nếu tạo deploy role tùy chọn. Hãy sao chép giá trị từ thanh địa chỉ của repository trên GitHub (phần sau `github.com/`) và ghi vào tệp ghi chú.
-- `<APP_ORIGIN>` là địa chỉ của website. Giá trị này chưa tồn tại cho đến khi bạn tạo distribution. Bạn sao chép nó từ các giá trị cần ghi lại ở cuối phần Create the resources, rồi dán vào 5.9.
-
-## What it creates
-
-| Template logical ID | AWS resource type | Resolved name |
-|---|---|---|
-| `SiteBucket` | S3 bucket | `ridenow-prod-frontend-<account id>-ap-southeast-1` (ID tài khoản của bạn nằm trong tên) |
-| `SiteBucketPolicy` | S3 bucket policy | trên bucket ở trên |
-| `OriginAccessControl` | CloudFront origin access control | `ridenow-prod-frontend-oac` |
-| `SpaRewriteFunction` | CloudFront function | `ridenow-prod-spa-rewrite` |
-| `Distribution` | CloudFront distribution | comment `RideNow prod frontend` |
-| `DeployRole` | IAM role (tùy chọn) | `ridenow-prod-frontend-deploy` |
-
-Bucket luôn riêng tư. Chỉ distribution đọc được bucket, thông qua origin access control. Function viết lại các đường dẫn không có phần mở rộng tệp thành `/index.html`, để router của single-page app hoạt động khi tải lại trang. Distribution có hai origin: bucket (`site`) và ALB (`backend`). Distribution chuyển `/api/*` và `/live*` (server-sent events từ `realtime-gateway`) tới ALB, và mọi đường dẫn còn lại tới bucket.
-
-Chỉ tạo deploy role nếu bạn muốn GitHub Actions xuất bản website. Nếu bạn xuất bản từ máy của mình, hãy bỏ qua bước 6 và 7.
-
-## Depends on
-
-5.1 đến 5.9. Bạn cần những thứ sau trước khi bắt đầu:
-
-| Resource | Name | Created in | Used for |
-|---|---|---|---|
-| Ingress có địa chỉ ALB | `ridenow` trong namespace `ridenow` | 5.8 và 5.9 | Origin `backend` của distribution |
-| Workload đang chạy | bảy service của namespace `ridenow` | 5.9 | Trả lời `/api/*` và `/live*` |
 
 ## Create the resources
 

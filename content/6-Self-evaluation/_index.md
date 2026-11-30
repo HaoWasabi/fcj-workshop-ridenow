@@ -6,7 +6,7 @@ chapter: false
 pre: " <b> 6. </b> "
 ---
 
-From 12/10/2026 to 05/12/2026 I did my internship in the AWS First Cloud Journey program at Amazon Web Services Vietnam Co., Ltd. I led a team of five on RideNow, a ride-hailing project. I wrote the requirements, helped choose the AWS services, set up the repository and the contracts between services, and then worked on the container, database and cluster setup. In the last two weeks I wrote the overview, prerequisite and cleanup pages of the workshop, reviewed my teammates' pages, and tested the whole workshop on a clean account.
+During the First Cloud AI Journey Workforce Bootcamp, I led a team of five on RideNow, a ride-hailing project. I wrote the requirements, helped choose AWS services, set up the repository and contracts between services, and worked on the container, database and cluster setup. I also worked with the team on the workshop documentation.
 
 Before this I had only used AWS from the console, one service at a time. Now I can read a template, explain why a service is in the architecture, and tell what it costs when it is left running. Being the lead taught me a different lesson: the work is not done until someone else can pick it up without asking me.
 
@@ -29,6 +29,5 @@ I rated myself on the criteria below.
 
 ### Needs Improvement
 
-* Write down decisions earlier. A few times I only documented something after a teammate had asked me about it twice.
-* When something breaks, I tend to retry the same fix. I want to slow down, read the error and logs first, and form a guess before changing anything.
-* Say problems out loud sooner, especially when I am behind. As a lead I sometimes tried to catch up alone instead of redistributing the work.
+* Planning and timelines were difficult for me, and the work did not always flow smoothly. Next time, I want to break the work into smaller tasks, allow more time for unexpected problems, and check progress with the team more often.
+* I also want to communicate changes to the plan earlier, so the team can adjust together.

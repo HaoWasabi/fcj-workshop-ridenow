@@ -1,7 +1,7 @@
 ---
-title : "EKS Deployment"
+title : "EKS Cluster on Fargate"
 date : 2024-01-01
 weight : 8
 chapter : false
-pre : " <b> 5.8.1. </b> "
+pre : " <b> 5.8. </b> "
 ---
