@@ -1,6 +1,6 @@
 ---
 title: "Week 7 Worklog"
-date: 2026-11-30
+date: 2026-11-23
 weight: 7
 chapter: false
 pre: " <b> 1.7. </b> "
@@ -14,11 +14,11 @@ pre: " <b> 1.7. </b> "
 
 | Day | Task | Start Date | Completion Date | Reference Material |
 | :-: | :--- | :----------: | :-------------: | :--- |
-| 2 | - Create the private S3 bucket, origin access control and CloudFront distribution. <br> - Route `/api/*` and `/live*` to the load balancer. | 30/11/2026 | 30/11/2026 | [Amazon CloudFront](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/Introduction.html) |
-| 3 | - Set up the publish workflow with an IAM OIDC identity provider and a trust policy scoped to the prod environment. <br> - Configure the role so publishing needs no access keys. <br> - Test a publish and a rollback. | 01/12/2026 | 01/12/2026 | [IAM OIDC identity providers](https://docs.aws.amazon.com/IAM/latest/UserGuide/id_roles_providers_create_oidc.html) |
-| 4 | - Write the teardown order and test it on a full environment. <br> - Rebuild everything from scratch to prove the steps are repeatable. | 02/12/2026 | 02/12/2026 | |
-| 5 | - Write the eight console guides, one per layer, from my CloudFormation templates. <br> - Hand out the guides: Nhi takes IAM, network and ECR, Hào takes data, Thuận takes messaging, Đào takes the EKS cluster and add-ons. | 03/12/2026 | 03/12/2026 | [AWS CloudFormation](https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/Welcome.html) |
-| 6 | - Write a checking script for the guides so mistakes show up early. <br> - Answer the first questions from teammates who started their pages. | 04/12/2026 | 04/12/2026 | |
+| 2 | - Create the private S3 bucket, origin access control and CloudFront distribution. <br> - Route `/api/*` and `/live*` to the load balancer. | 23/11/2026 | 23/11/2026 | [Amazon CloudFront](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/Introduction.html) |
+| 3 | - Set up the publish workflow with an IAM OIDC identity provider and a trust policy scoped to the prod environment. <br> - Configure the role so publishing needs no access keys. <br> - Test a publish and a rollback. | 24/11/2026 | 24/11/2026 | [IAM OIDC identity providers](https://docs.aws.amazon.com/IAM/latest/UserGuide/id_roles_providers_create_oidc.html) |
+| 4 | - Write the teardown order and test it on a full environment. <br> - Rebuild everything from scratch to prove the steps are repeatable. | 25/11/2026 | 25/11/2026 | |
+| 5 | - Write the eight console guides, one per layer, from my CloudFormation templates. <br> - Hand out the guides: Nhi takes IAM, network and ECR, Hào takes data, Thuận takes messaging, Đào takes the EKS cluster and add-ons. | 26/11/2026 | 26/11/2026 | [AWS CloudFormation](https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/Welcome.html) |
+| 6 | - Write a checking script for the guides so mistakes show up early. <br> - Answer the first questions from teammates who started their pages. | 27/11/2026 | 27/11/2026 | |
 
 ### Week 7 Achievements:
 
