@@ -50,3 +50,5 @@ Private Subnet giúp phân tách mạng, còn Security Group kiểm soát các k
 Dĩ nhiên, Security Group không thay thế việc xác thực PostgreSQL, mã hóa kết nối và các biện pháp bảo mật khác.
 
 ![AWS RDS trong Private Subnet](/fcj-workshop-ridenow/images/3-BlogsPosted/3.2-Blog2/subnet.png)
+### Link bài viết
+[Vì sao Database nên nằm trong Private Subnet và không mở port 5432 ra Internet?](https://www.facebook.com/groups/awsstudygroupfcj/posts/2353494158748876/)

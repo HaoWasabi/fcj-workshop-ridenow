@@ -14,11 +14,11 @@ pre: " <b> 1.8. </b> "
 
 | Day | Task | Start Date | Completion Date | Reference Material |
 | :-: | :--- | :----------: | :-------------: | :--- |
-| 2 | - Review the pages written by Nhi, Hào, Thuận and Đào and give comments. <br> - Write the overview, prerequisites and cleanup pages myself. <br> - Collect the final architecture diagram from Hào. | 07/12/2026 | 07/12/2026 | |
-| 3 | - Fix the comments and make all pages follow one template and one naming style. <br> - Run the content check script and fix every problem it lists. | 08/12/2026 | 08/12/2026 | |
-| 4 | - Follow the whole workshop in a clean test account, step by step. <br> - Note every step that confused me and rewrite it. | 09/12/2026 | 09/12/2026 | |
-| 5 | - Finish the proposal and the worklog. <br> - Delete all the AWS resources and check the bill one more time. | 10/12/2026 | 10/12/2026 | [AWS Billing and Cost Management](https://docs.aws.amazon.com/cost-management/latest/userguide/what-is-costmanagement.html) |
-| 6 | - Final check of the site build. <br> - Retrospective with the team: what worked, what we would change. | 11/12/2026 | 11/12/2026 | |
+| 2 | - Review the pages written by Nhi, Hào, Thuận and Đào and give comments. <br> - Write the overview, prerequisites and cleanup pages myself. <br> - Collect the final architecture diagram from Hào. | 30/11/2026 | 30/11/2026 | |
+| 3 | - Fix the comments and make all pages follow one template and one naming style. <br> - Run the content check script and fix every problem it lists. | 01/12/2026 | 01/12/2026 | |
+| 4 | - Follow the whole workshop in a clean test account, step by step. <br> - Note every step that confused me and rewrite it. | 02/12/2026 | 02/12/2026 | |
+| 5 | - Finish the proposal and the worklog. <br> - Delete all the AWS resources and check the bill one more time. | 03/12/2026 | 03/12/2026 | [AWS Billing and Cost Management](https://docs.aws.amazon.com/cost-management/latest/userguide/what-is-costmanagement.html) |
+| 6 | - Final check of the site build. <br> - Retrospective with the team: what worked, what we would change. | 04/12/2026 | 04/12/2026 | |
 
 ### Week 8 Achievements:
 

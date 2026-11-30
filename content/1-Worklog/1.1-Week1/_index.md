@@ -1,6 +1,6 @@
 ---
 title: "Week 1 Worklog"
-date: 2026-10-19
+date: 2026-10-12
 weight: 1
 chapter: false
 pre: " <b> 1.1. </b> "
@@ -15,11 +15,11 @@ pre: " <b> 1.1. </b> "
 
 | Day | Task | Start Date | Completion Date | Reference Material |
 | :-: | :--- | :----------: | :-------------: | :--- |
-| 2 | - First meeting with the mentors and the other four members (Thuận, Đào, Hào, Nhi). <br> - Go through the internship rules, the schedule up to 11/12 and how we report progress. <br> - Create the shared group chat and the team repository. | 19/10/2026 | 19/10/2026 | [FCJ - Explore AWS Services](https://cloudjourney.awsstudygroup.com/1-explore/) |
-| 3 | - Create my AWS account, turn on MFA for the root user and make an admin IAM user for daily work. <br> - Set up AWS Budgets and a billing alarm. <br> - Read about Regions and Availability Zones. | 20/10/2026 | 20/10/2026 | [Create Your First AWS Account](https://000001.awsstudygroup.com/) |
-| 4 | - Learn the basics of VPC: subnets, route tables, internet gateway, NAT gateway. <br> - Click through a first VPC in the console to see how the pieces connect. | 21/10/2026 | 21/10/2026 | [Amazon VPC User Guide](https://docs.aws.amazon.com/vpc/latest/userguide/what-is-amazon-vpc.html) |
-| 5 | - Learn IAM properly: users, roles, policies, and why a role is better than an access key. <br> - Each member writes down two or three project ideas. | 22/10/2026 | 22/10/2026 | [IAM User Guide](https://docs.aws.amazon.com/IAM/latest/UserGuide/introduction.html) |
-| 6 | - Team brainstorm: compare the ideas by "can we finish it in eight weeks" and "does it use enough AWS services". <br> - Agree on a ride-hailing platform and name it RideNow. <br> - Agree that I will lead the project and own the cloud side. | 23/10/2026 | 23/10/2026 | |
+| 2 | - First meeting with the mentors and the other four members (Thuận, Đào, Hào, Nhi). <br> - Go through the internship rules, the schedule up to 05/12 and how we report progress. <br> - Create the shared group chat and the team repository. | 12/10/2026 | 12/10/2026 | [FCJ - Explore AWS Services](https://cloudjourney.awsstudygroup.com/1-explore/) |
+| 3 | - Create my AWS account, turn on MFA for the root user and make an admin IAM user for daily work. <br> - Set up AWS Budgets and a billing alarm. <br> - Read about Regions and Availability Zones. | 13/10/2026 | 13/10/2026 | [Create Your First AWS Account](https://000001.awsstudygroup.com/) |
+| 4 | - Learn the basics of VPC: subnets, route tables, internet gateway, NAT gateway. <br> - Click through a first VPC in the console to see how the pieces connect. | 14/10/2026 | 14/10/2026 | [Amazon VPC User Guide](https://docs.aws.amazon.com/vpc/latest/userguide/what-is-amazon-vpc.html) |
+| 5 | - Learn IAM properly: users, roles, policies, and why a role is better than an access key. <br> - Each member writes down two or three project ideas. | 15/10/2026 | 15/10/2026 | [IAM User Guide](https://docs.aws.amazon.com/IAM/latest/UserGuide/introduction.html) |
+| 6 | - Team brainstorm: compare the ideas by "can we finish it in eight weeks" and "does it use enough AWS services". <br> - Agree on a ride-hailing platform and name it RideNow. <br> - Agree that I will lead the project and own the cloud side. | 16/10/2026 | 16/10/2026 | |
 
 ### Week 1 Achievements:
 

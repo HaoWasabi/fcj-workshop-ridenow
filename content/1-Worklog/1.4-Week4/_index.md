@@ -1,6 +1,6 @@
 ---
 title: "Week 4 Worklog"
-date: 2026-11-09
+date: 2026-11-02
 weight: 4
 chapter: false
 pre: " <b> 1.4. </b> "
@@ -15,11 +15,11 @@ pre: " <b> 1.4. </b> "
 
 | Day | Task | Start Date | Completion Date | Reference Material |
 | :-: | :--- | :----------: | :-------------: | :--- |
-| 2 | - Check each Dockerfile with the teammates so images stay small and run as a normal user. <br> - Build all seven images locally. | 09/11/2026 | 09/11/2026 | [Dockerfile best practices](https://docs.docker.com/develop/develop-images/dockerfile_best-practices/) |
-| 3 | - Design the network: one VPC, two public and two private subnets across two Availability Zones, a NAT gateway per zone. <br> - Write the security group rules for the cluster and the databases. | 10/11/2026 | 10/11/2026 | [VPC and subnets](https://docs.aws.amazon.com/vpc/latest/userguide/configure-subnets.html) |
-| 4 | - Write the first CloudFormation templates: network and IAM roles for the cluster. <br> - Deploy them in the real account and fix the errors. | 11/11/2026 | 11/11/2026 | [CloudFormation User Guide](https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/Welcome.html) |
-| 5 | - Write the ECR template with seven repositories, scan on push and a lifecycle rule. <br> - Push the first images. | 12/11/2026 | 12/11/2026 | [Amazon ECR](https://docs.aws.amazon.com/AmazonECR/latest/userguide/what-is-ecr.html) |
-| 6 | - Agree on naming rules so every resource is called `ridenow-prod-...`. <br> - Weekly check-in with the mentor and update the plan. | 13/11/2026 | 13/11/2026 | |
+| 2 | - Check each Dockerfile with the teammates so images stay small and run as a normal user. <br> - Build all seven images locally. | 02/11/2026 | 02/11/2026 | [Dockerfile best practices](https://docs.docker.com/develop/develop-images/dockerfile_best-practices/) |
+| 3 | - Design the network: one VPC, two public and two private subnets across two Availability Zones, a NAT gateway per zone. <br> - Write the security group rules for the cluster and the databases. | 03/11/2026 | 03/11/2026 | [VPC and subnets](https://docs.aws.amazon.com/vpc/latest/userguide/configure-subnets.html) |
+| 4 | - Write the first CloudFormation templates: network and IAM roles for the cluster. <br> - Deploy them in the real account and fix the errors. | 04/11/2026 | 04/11/2026 | [CloudFormation User Guide](https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/Welcome.html) |
+| 5 | - Write the ECR template with seven repositories, scan on push and a lifecycle rule. <br> - Push the first images. | 05/11/2026 | 05/11/2026 | [Amazon ECR](https://docs.aws.amazon.com/AmazonECR/latest/userguide/what-is-ecr.html) |
+| 6 | - Agree on naming rules so every resource is called `ridenow-prod-...`. <br> - Weekly check-in with the mentor and update the plan. | 06/11/2026 | 06/11/2026 | |
 
 ### Week 4 Achievements:
 

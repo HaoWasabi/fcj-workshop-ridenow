@@ -1,12 +1,12 @@
 ---
 title: "Worklog"
-date: 2026-10-19
+date: 2026-10-12
 weight: 1
 chapter: false
 pre: " <b> 1. </b> "
 ---
 
-From 19 October to 11 December 2026 I, Phuong Anh, did my internship in the AWS First Cloud Journey program, as the leader of the five-person RideNow team. Below is how the eight weeks went. This is my own worklog: it covers what I planned, designed, built and wrote, not the work of my teammates.
+From 12 October to 5 December 2026 I, Phuong Anh, did my internship in the AWS First Cloud Journey program, as the leader of the five-person RideNow team. Below is how the eight weeks went. This is my own worklog: it covers what I planned, designed, built and wrote, not the work of my teammates.
 
 **Week 1:** [Settling in, AWS basics and picking the idea](1.1-week1/)
 
