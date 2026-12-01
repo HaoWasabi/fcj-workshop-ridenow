@@ -13,5 +13,5 @@ Blog giới thiệu Amazon ElastiCache for Valkey và chia sẻ những trải n
 Blog chia sẻ kinh nghiệm bảo mật cơ sở dữ liệu PostgreSQL khi triển khai hệ thống Microservices trên AWS. Nội dung tập trung vào vai trò của Private Subnet và Security Group, lợi ích của việc tham chiếu Security Group thay vì địa chỉ IP, cùng cách áp dụng nguyên tắc Least Privilege và bảo mật nhiều lớp để hạn chế truy cập trái phép vào Database.
 
 
-###  [Blog 3 - ABC](3.3-Blog3/)
-This blog introduces ... 
+###  [Blog 3 - IaC đã giúp mình vượt qua NỖI SỢ THAY ĐỔI](3.3-Blog3/)
+Bài blog này không đơn thuần chia sẻ về công nghệ, mà kể về sự trưởng thành trong tư duy của một người làm kỹ thuật. CloudFormation là công cụ, và cũng là chìa khóa giúp tác giả vượt qua nỗi sợ đổi mới của bản thân và từ bỏ thói quen cấu hình thủ công khi đối mặt với thử thách triển khai nhiều hạ tầng dự án.

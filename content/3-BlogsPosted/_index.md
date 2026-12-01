@@ -12,5 +12,5 @@ This blog introduces Amazon ElastiCache for Valkey and shares practical experien
 ### [Blog 2 - Why Should Databases Be Placed in Private Subnets and Port 5432 Not Be Exposed to the Internet?](3.2-Blog2/)
 This blog shares practical experience in securing PostgreSQL databases when deploying microservices on AWS. It focuses on the roles of Private Subnets and Security Groups, the benefits of referencing Security Groups instead of IP addresses, and how to apply the principles of Least Privilege and Defense in Depth to prevent unauthorized database access.
 
-###  [Blog 3 - ABC](3.3-Blog3/)
-This blog introduces ... 
+###  [Blog 3 - How IaC Helped Me Overcome My FEAR OF CHANGE](3.3-Blog3/)
+This blog post goes beyond a simple discussion of technology; it chronicles the evolution in the mindset of a technical professional. CloudFormation serves as both a tool and a key, enabling the author to overcome a personal fear of innovation and break away from the habit of manual configuration when faced with the challenge of deploying infrastructure across multiple projects.
