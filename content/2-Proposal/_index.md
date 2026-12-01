@@ -65,7 +65,7 @@ Standardising the infrastructure delivers concrete value:
 
 #### Overall Architecture
 
-![Architecture Diagram 1](/fcj-workshop-ridenow/images/5-Workshop/5.1-Workshop-overview/architecture-01.jpg)
+![Architecture Diagram 1](/fcj-workshop-ridenow/images/5-Workshop/5.1-Workshop-overview/aws_architecture-01.jpg)
 
 The infrastructure architecture is divided into eight layers:
 
@@ -80,7 +80,7 @@ The infrastructure architecture is divided into eight layers:
 
 #### Deployment Architecture on Amazon EKS
 
-![Architecture Diagram 2](/fcj-workshop-ridenow/images/5-Workshop/5.1-Workshop-overview/architecture-02.jpg)
+![Architecture Diagram 2](/fcj-workshop-ridenow/images/5-Workshop/5.1-Workshop-overview/aws_architecture-02.jpg)
 
 - Users access the system through the Internet Gateway and the Application Load Balancer (ALB), which routes traffic into services in the `app` namespace of the EKS Cluster.
 - Each service (User, Driver, Trip, Payment) runs as a container and connects only to its own Amazon RDS database, placed in a Private Subnet.
