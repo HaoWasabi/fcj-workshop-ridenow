@@ -2,9 +2,9 @@
 ---
 title: "FCAJ Community Day"
 date: 2026-10-31
-weight: 1
+weight: 2
 chapter: false
-pre: " <b> 4.1. </b> "
+pre: " <b> 4.2. </b> "
 ---
 
 **Date:** October 31, 2026

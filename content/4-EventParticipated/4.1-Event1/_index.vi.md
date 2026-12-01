@@ -1,9 +1,9 @@
 ---
 title: "AWS Cloud & AI Day 2026: HCMC Watch Party"
 date: 2026-09-29
-weight: 2
+weight: 1
 chapter: false
-pre: " <b> 4.2. </b> "
+pre: " <b> 4.1. </b> "
 ---
 
 **Ngày tổ chức:** 29/09/2026

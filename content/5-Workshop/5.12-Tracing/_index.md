@@ -34,76 +34,6 @@ This setup has three benefits:
 
 > **Cost:** X-Ray charges by the number of traces recorded and queried, and has a monthly free tier. The two ADOT Collector pods on Fargate are charged per vCPU and memory per hour. Delete them by following [5.13](../5.13-Cleanup/) when you no longer need them.
 
-## Set up variables
-
-**1.** Open a new Bash shell in the root of the RideNow repository and run the block below. It reassigns the shared variables and looks up the values created in the previous sections:
-
-```bash
-ACCOUNT_ID=$(aws sts get-caller-identity --query Account --output text)
-AWS_REGION=$(aws configure get region)
-export AWS_DEFAULT_REGION="$AWS_REGION"
-ENV=prod
-CLUSTER_NAME=ridenow-prod
-ADOT_COLLECTOR_TAG=v0.51.0
-
-[ -n "$ACCOUNT_ID" ] || echo "STOP: ACCOUNT_ID is empty. Check your AWS credentials."
-[ -n "$AWS_REGION" ] || echo "STOP: AWS_REGION is empty. Set a default region for your AWS CLI profile."
-
-OIDC_ID=$(aws eks describe-cluster --name "$CLUSTER_NAME" --query 'cluster.identity.oidc.issuer' --output text 2>/dev/null | sed 's|.*/||')
-[ -n "$OIDC_ID" ] && [ "$OIDC_ID" != "None" ] || echo "STOP: OIDC_ID is empty. Create the EKS cluster and the OIDC provider first (5.8)."
-
-ALB_DNS=$(kubectl get ingress ridenow -n ridenow -o jsonpath='{.status.loadBalancer.ingress[0].hostname}' 2>/dev/null)
-[ -n "$ALB_DNS" ] || echo "STOP: ALB_DNS is empty. Deploy the services and the Ingress first (5.9)."
-
-echo "ACCOUNT_ID=$ACCOUNT_ID"
-echo "AWS_REGION=$AWS_REGION"
-echo "CLUSTER_NAME=$CLUSTER_NAME"
-echo "OIDC_ID=$OIDC_ID"
-echo "ALB_DNS=$ALB_DNS"
-```
-
-Expected result (IDs are masked):
-
-```text
-ACCOUNT_ID=123456789012
-AWS_REGION=ap-southeast-1
-CLUSTER_NAME=ridenow-prod
-OIDC_ID=2D9B8186C99CE2FB...
-ALB_DNS=k8s-ridenow-ridenow-xxxxxxxxxx-1234567890.ap-southeast-1.elb.amazonaws.com
-```
-
-`ADOT_COLLECTOR_TAG` is the image version of the ADOT Collector on Amazon ECR Public. If any line starts with `STOP`, complete the section it mentions and run the block again.
-
-**2.** The second block looks up the role that we will create in step 2. **Do not run it now.** We will come back and run it at the start of step 3.
-
-```bash
-ADOT_COLLECTOR_ROLE_ARN=$(aws iam get-role --role-name "${CLUSTER_NAME}-adot-collector" --query Role.Arn --output text 2>/dev/null)
-[ -n "$ADOT_COLLECTOR_ROLE_ARN" ] || echo "STOP: ADOT_COLLECTOR_ROLE_ARN is empty. Create the role in step 2 first."
-echo "ADOT_COLLECTOR_ROLE_ARN=$ADOT_COLLECTOR_ROLE_ARN"
-```
-
-Expected result:
-
-```text
-ADOT_COLLECTOR_ROLE_ARN=arn:aws:iam::123456789012:role/ridenow-prod-adot-collector
-```
-
-## Resources created
-
-After this section, your account and cluster have the following additional resources:
-
-| Where | Resource | Name |
-|---|---|---|
-| IAM | Customer managed policy | `ridenow-prod-adot-collector-xray` |
-| IAM | Role (IRSA) | `ridenow-prod-adot-collector` |
-| Kubernetes `ridenow` | ServiceAccount | `adot-collector` |
-| Kubernetes `ridenow` | ConfigMap | `adot-collector-config` |
-| Kubernetes `ridenow` | Deployment (2 replicas) | `adot-collector` |
-| Kubernetes `ridenow` | Service (ClusterIP, ports 4317 and 4318) | `adot-collector` |
-| Kubernetes `ridenow` | PodDisruptionBudget | `adot-collector` |
-
-This section does not rebuild any image or service. The seven services deployed in 5.9 already contain the OpenTelemetry agent; they only lack a Collector to receive the traces. X-Ray also does not need to be created in advance: it accepts traces as soon as the Collector sends the first one.
-
 ## Prerequisites
 
 | Resource | Name | Created in |
@@ -207,7 +137,7 @@ This role uses **IRSA** (IAM Roles for Service Accounts): only a pod that runs w
 **2.** Fill in the **Select trusted entity** section:
 
 - **Trusted entity type**: `Web identity`
-- **Identity provider**: `oidc.eks.ap-southeast-1.amazonaws.com/id/<OIDC_ID>` (the `OIDC_ID` value printed in the Set up variables section)
+- **Identity provider**: `oidc.eks.ap-southeast-1.amazonaws.com/id/<OIDC_ID>` (the OIDC ID of your cluster from 5.8)
 - **Audience**: `sts.amazonaws.com`
 
 ![IAM](/fcj-workshop-ridenow/images/5-Workshop/5.12-Tracing/5.12-create-iam-role-for-adot.png)
@@ -255,7 +185,7 @@ The default trust policy created by the console only checks `aud`, which means a
 
 The ADOT Collector receives spans from the seven services over OTLP, batches them, and sends them to X-Ray using the role created in step 2. The Collector image comes from Amazon ECR Public, so you do not need to build anything.
 
-**1.** Run the second block of the Set up variables section to get `ADOT_COLLECTOR_ROLE_ARN`.
+**1.** Open the role `ridenow-prod-adot-collector` in the IAM console, copy its ARN, and set it as `ADOT_COLLECTOR_ROLE_ARN`.
 
 **2.** Apply the Collector manifest:
 
