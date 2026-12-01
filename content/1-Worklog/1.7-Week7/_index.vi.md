@@ -1,6 +1,6 @@
 ---
 title: "Worklog Tuần 7"
-date: 2026-11-30
+date: 2026-11-23
 weight: 7
 chapter: false
 pre: " <b> 1.7. </b> "
@@ -14,11 +14,11 @@ pre: " <b> 1.7. </b> "
 
 | Thứ | Công việc | Ngày bắt đầu | Ngày hoàn thành | Tài liệu tham khảo |
 | :-: | :--- | :----------: | :-------------: | :--- |
-| 2 | - Tạo S3 bucket riêng tư, origin access control và CloudFront distribution. <br> - Định tuyến `/api/*` và `/live*` tới load balancer. | 30/11/2026 | 30/11/2026 | [Amazon CloudFront](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/Introduction.html) |
-| 3 | - Thiết lập quy trình publish với nhà cung cấp danh tính OIDC của IAM và trust policy giới hạn ở môi trường prod. <br> - Cấu hình role để publish không cần access key. <br> - Thử publish và rollback. | 01/12/2026 | 01/12/2026 | [IAM OIDC identity providers](https://docs.aws.amazon.com/IAM/latest/UserGuide/id_roles_providers_create_oidc.html) |
-| 4 | - Viết thứ tự xóa tài nguyên và thử trên một môi trường đầy đủ. <br> - Dựng lại toàn bộ từ đầu để chứng minh các bước lặp lại được. | 02/12/2026 | 02/12/2026 | |
-| 5 | - Viết tám guide trên console, mỗi tầng một guide, từ các template CloudFormation của mình. <br> - Giao guide: Nhi lo IAM, network và ECR, Hào lo data, Thuận lo messaging, Đào lo EKS cluster và add-ons. | 03/12/2026 | 03/12/2026 | [AWS CloudFormation](https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/Welcome.html) |
-| 6 | - Viết script kiểm tra guide để lỗi lộ ra sớm. <br> - Trả lời những câu hỏi đầu tiên của các bạn khi bắt đầu viết trang của mình. | 04/12/2026 | 04/12/2026 | |
+| 2 | - Tạo S3 bucket riêng tư, origin access control và CloudFront distribution. <br> - Định tuyến `/api/*` và `/live*` tới load balancer. | 23/11/2026 | 23/11/2026 | [Amazon CloudFront](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/Introduction.html) |
+| 3 | - Thiết lập quy trình publish với nhà cung cấp danh tính OIDC của IAM và trust policy giới hạn ở môi trường prod. <br> - Cấu hình role để publish không cần access key. <br> - Thử publish và rollback. | 24/11/2026 | 24/11/2026 | [IAM OIDC identity providers](https://docs.aws.amazon.com/IAM/latest/UserGuide/id_roles_providers_create_oidc.html) |
+| 4 | - Viết thứ tự xóa tài nguyên và thử trên một môi trường đầy đủ. <br> - Dựng lại toàn bộ từ đầu để chứng minh các bước lặp lại được. | 25/11/2026 | 25/11/2026 | |
+| 5 | - Viết tám guide trên console, mỗi tầng một guide, từ các template CloudFormation của mình. <br> - Giao guide: Nhi lo IAM, network và ECR, Hào lo data, Thuận lo messaging, Đào lo EKS cluster và add-ons. | 26/11/2026 | 26/11/2026 | [AWS CloudFormation](https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/Welcome.html) |
+| 6 | - Viết script kiểm tra guide để lỗi lộ ra sớm. <br> - Trả lời những câu hỏi đầu tiên của các bạn khi bắt đầu viết trang của mình. | 27/11/2026 | 27/11/2026 | |
 
 ### Kết quả tuần 7:
 

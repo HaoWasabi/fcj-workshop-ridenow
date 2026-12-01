@@ -1,156 +1,110 @@
 ---
-title : "Dọn dẹp tài nguyên"
+title : "Dọn dẹp: Xóa toàn bộ tài nguyên RideNow"
 date : 2024-01-01
 weight : 13
 chapter : false
 pre : " <b> 5.13. </b> "
 ---
 
-Trang này xóa mọi thứ bạn đã dựng ở 5.3 đến 5.10 để chi phí tính theo giờ dừng lại. Làm từ trên xuống: xóa trước những gì chạy bên trong cluster, rồi xóa các tài nguyên AWS theo thứ tự ngược với thứ tự bạn đã tạo.
+Trong phần này, chúng ta xóa mọi thứ đã dựng ở 5.3 đến 5.11 để chi phí tính theo giờ dừng lại. Chúng ta làm theo **thứ tự ngược với lúc tạo**: một tài nguyên chỉ xóa được khi mọi thứ đang dùng nó đã bị xóa.
 
-## Set variables
+Mở AWS console và chọn region **Asia Pacific (Singapore)** `ap-southeast-1` ở góc trên bên phải.
 
-Chạy khối lệnh này trong một shell mới. Nó đặt account, Region, tên cluster và VPC ID mà các bước kiểm tra trên trang này dùng:
+> **Cảnh báo:** Ingress của EKS đã tạo một **Application Load Balancer** trong VPC. Nếu không xóa nó (bước 2), VPC và các NAT gateway sẽ không xóa được và vẫn tiếp tục tính phí.
 
-```bash
-ACCOUNT_ID=$(aws sts get-caller-identity --query Account --output text)
-AWS_REGION=$(aws configure get region)
-export AWS_DEFAULT_REGION="$AWS_REGION"
-ENV=prod
-CLUSTER_NAME=ridenow-prod
-VPC_ID=$(aws ec2 describe-vpcs --filters "Name=tag:Name,Values=${CLUSTER_NAME}-vpc" --query 'Vpcs[0].VpcId' --output text)
+## Xóa các tài nguyên
 
-[ -n "$ACCOUNT_ID" ] || echo "STOP: ACCOUNT_ID is empty. Check your AWS credentials."
-[ -n "$AWS_REGION" ] || echo "STOP: AWS_REGION is empty. Set a default region for your AWS CLI profile."
+### 1. CloudWatch (5.11)
 
-echo "ACCOUNT_ID=$ACCOUNT_ID"
-echo "AWS_REGION=$AWS_REGION"
-echo "ENV=$ENV"
-echo "CLUSTER_NAME=$CLUSTER_NAME"
-echo "VPC_ID=$VPC_ID"
-```
+- **CloudWatch > Alarms**: chọn tất cả alarm `ridenow-prod-*`, rồi **Actions > Delete**.
+- **CloudWatch > Dashboards**: xóa dashboard của RideNow.
+- **CloudWatch > Logs Insights > Saved queries**: xóa hai saved query.
+- **SNS > Topics**: xóa `ridenow-prod-alarms` cùng email subscription của nó.
+- **CloudWatch > Log groups**: xóa các log group trong `/aws/eks/ridenow-prod/` (tùy chọn, log tốn rất ít phí).
 
-Kết quả mong đợi (account ID và VPC ID đã được che):
+### 2. EKS và load balancer (5.8, 5.9)
 
-```text
-ACCOUNT_ID=123456789012
-AWS_REGION=ap-southeast-1
-ENV=prod
-CLUSTER_NAME=ridenow-prod
-VPC_ID=vpc-0abc...
-```
+**1.** Mở **EKS > Clusters > `ridenow-prod` > Compute** và xóa ba Fargate profile **từng cái một**, chờ mỗi cái xóa xong: `ridenow-prod-observability`, `ridenow-prod-app`, `ridenow-prod-system`.
 
-Nếu một dòng bắt đầu bằng `STOP`, hãy sửa lỗi đó rồi chạy lại khối lệnh. Nếu `VPC_ID` in ra `None`, mạng đã bị xóa và bạn có thể bỏ qua bước kiểm tra load balancer.
+**2.** Quay lại **Clusters**, chọn `ridenow-prod` rồi chọn **Delete**. Toàn bộ pod, Ingress và các add-on Helm bị xóa cùng cluster.
 
-## What gets deleted
+**3.** Mở **EC2 > Load Balancers** và xóa load balancer do Ingress tạo (có tag `elbv2.k8s.aws/cluster = ridenow-prod`).
 
-| Nhóm | Những gì bị xóa | Tạo ở |
-|---|---|---|
-| Trong cluster | Ingress, bảy workload, pod security group policy, External Secrets, các Helm release, các namespace | 5.8, 5.9 |
-| Tài nguyên AWS | Frontend, IAM role, security group rule, EKS, KMS key, Valkey, SNS, SQS, RDS, ECR, mạng, IAM | 5.3 đến 5.10 |
+**4.** Mở **EC2 > Target Groups** và xóa các target group có tên bắt đầu bằng `k8s-`.
 
-## Delete the in-cluster resources
+**5.** Mở **EC2 > Security Groups** và xóa các group có tên bắt đầu bằng `k8s-` (do load balancer controller tạo).
 
-> **Cảnh báo.** Hãy làm bước này trước khi xóa bất cứ thứ gì trong console. Ingress tạo ra một Application Load Balancer. Load balancer này giữ các network interface trong subnet của VPC, nên không thể xóa VPC khi nó còn tồn tại. Xóa Ingress là cách để xóa load balancer.
+> Nếu `kubectl` vẫn dùng được, bạn có thể chạy `kubectl delete ingress --all -n ridenow` trước bước 2. Khi đó controller sẽ tự xóa load balancer.
 
-Chạy các lệnh sau từ thư mục gốc của repository:
+### 3. IAM cho EKS (5.8, 5.9)
 
-```bash
-# Run from the repository root.
-kubectl delete -f iac/k8s/30-ingress.yaml --ignore-not-found
-for F in 26-realtime-gateway 25-notification-worker 24-matching-service \
-         22-trip-service 21-driver-service 20-user-service 23-payment-service; do
-  kubectl delete -f "iac/k8s/$F.yaml" --ignore-not-found
-done
-kubectl delete securitygrouppolicy --all -n ridenow --ignore-not-found
-kubectl delete -f iac/k8s/10-external-secrets.yaml --ignore-not-found
-kubectl delete namespace ridenow aws-observability --ignore-not-found
-helm uninstall external-secrets -n external-secrets
-helm uninstall aws-load-balancer-controller -n kube-system
-kubectl delete namespace external-secrets --ignore-not-found
-```
+- **IAM > Roles**: xóa sáu IRSA role `ridenow-prod-alb-controller`, `ridenow-prod-external-secrets`, `ridenow-prod-trip-service`, `ridenow-prod-payment-service`, `ridenow-prod-matching-service`, `ridenow-prod-notification-worker`.
+- **IAM > Identity providers**: xóa OIDC provider của cluster.
+- **IAM > Policies**: xóa `AWSLoadBalancerControllerIAMPolicy`.
+- **KMS > Customer managed keys**: chọn key có alias `ridenow-prod-eks-secrets`, rồi **Key actions > Schedule key deletion** (tối thiểu 7 ngày).
 
-Chờ đến khi load balancer biến mất. Lệnh kiểm tra này liệt kê các load balancer trong VPC:
+### 4. Frontend (5.10)
 
-```bash
-aws elbv2 describe-load-balancers \
-  --query "LoadBalancers[?VpcId=='${VPC_ID}'].[LoadBalancerName,State.Code]" --output text
-```
+**1.** **CloudFront > Distributions**: chọn `RideNow prod frontend`, chọn **Disable**, chờ đến khi **Last modified** hiện ngày, rồi chọn **Delete**.
 
-Kết quả mong đợi: không có output. Nếu load balancer vẫn còn trong danh sách, hãy chờ một phút rồi chạy lại. Trong EC2 console, mở **Load Balancers** và xác nhận không còn load balancer nào có tag `elbv2.k8s.aws/cluster = ridenow-prod`.
+**2.** **CloudFront > Functions**: xóa `ridenow-prod-spa-rewrite`. **CloudFront > Origin access**: xóa `ridenow-prod-frontend-oac`.
 
-Nếu bạn dựng các layer bằng CloudFormation template thay vì console, lệnh này in ra kế hoạch xóa stack (chạy thử, không xóa gì). Thêm `--apply` để xóa stack, rồi chạy bước kiểm tra ở cuối trang này:
+**3.** **S3 > Buckets**: chọn `ridenow-prod-frontend-<account id>-<region>`, chọn **Empty**, rồi **Delete**.
 
-```bash
-bash iac/scripts/teardown.sh "$ENV"
-```
+**4.** **IAM > Roles**: xóa `ridenow-prod-frontend-deploy` (chỉ khi bạn đã tạo).
 
-## Delete the AWS resources in the console
+### 5. Messaging và cache (5.7)
 
-> **Cảnh báo.** Hãy xóa load balancer do Ingress tạo ra trước (phần trên). Nếu nó còn tồn tại, bước 21 sẽ lỗi vì phụ thuộc và VPC cùng các NAT gateway vẫn còn.
+- **ElastiCache > Valkey caches**: xóa `ridenow-prod-redis`. Sau đó mở **Subnet groups** và xóa subnet group của Valkey.
+- **SNS > Subscriptions**: xóa ba subscription. Sau đó **Topics**: xóa `ridenow-prod-events`.
+- **SQS > Queues**: xóa `ridenow-prod-matching`, `ridenow-prod-payment`, `ridenow-prod-notifications`, rồi ba DLQ của chúng.
 
-Xóa theo thứ tự trong bảng, từ trên xuống dưới. Một tài nguyên chỉ được xóa sau khi mọi thứ đang dùng nó đã bị xóa. Thứ tự này ngược với thứ tự bạn đã tạo, từ 5.10 xuống 5.3.
+### 6. Database (5.6)
 
-| Bước | Trang | Service console | Xóa | Ghi chú |
-|------|-------|-----------------|-----|---------|
-| 1 | 5.10 | CloudFront > **Distributions** | Distribution `RideNow prod frontend` | **Disable** distribution và chờ đến khi **Last modified** hiện ngày, rồi **Delete**. Sau đó mở **Functions** và xóa function SPA rewrite `ridenow-prod-spa-rewrite`. Sau đó mở **Origin access** và xóa `ridenow-prod-frontend-oac`. |
-| 2 | 5.10 | S3 > **Buckets** | `ridenow-prod-frontend-<account id>-<region>` | **Empty** bucket (mọi version và delete marker), rồi **Delete**. |
-| 3 | 5.10 | IAM > **Roles** | `ridenow-prod-frontend-deploy` (chỉ khi bạn đã tạo) | Xóa inline policy của role trước, rồi xóa role. |
-| 4 | 5.8 | EC2 > **Security Groups** | Sáu nhóm `ridenow-prod-<service>-service-sg` | Trước tiên gỡ sáu inbound rule tương ứng khỏi `ridenow-prod-db-sg`, rồi xóa các nhóm. |
-| 5 | 5.9 | EC2 > **Security Groups** | Hai inbound rule cho phép pod truy cập | Trên `ridenow-prod-db-sg` (cổng 5432) và `ridenow-prod-redis-sg` (cổng 6379), xóa các rule có source là security group của EKS cluster. |
-| 6 | 5.9 | IAM > **Roles** | Sáu IRSA role: `ridenow-prod-alb-controller`, `ridenow-prod-external-secrets`, `ridenow-prod-trip-service`, `ridenow-prod-payment-service`, `ridenow-prod-matching-service`, `ridenow-prod-notification-worker` | Gỡ hoặc xóa các policy của chúng trước. |
-| 7 | 5.9 | IAM > **Identity providers** | OIDC provider của cluster | Xóa sau bước 6. |
-| 8 | 5.9 | IAM > **Policies** | `AWSLoadBalancerControllerIAMPolicy` | Xóa sau khi policy đã được gỡ khỏi role ở bước 6. |
-| 9 | 5.8 | EKS > **Clusters** > `ridenow-prod` > **Compute** | Ba Fargate profile | Xóa từng profile một, theo thứ tự: `ridenow-prod-observability`, `ridenow-prod-app`, `ridenow-prod-system`. Chờ mỗi lần xóa hoàn tất. |
-| 10 | 5.8 | EKS > **Clusters** | `ridenow-prod` | Xóa sau khi các profile đã bị xóa. |
-| 11 | 5.8 | KMS > **Customer managed keys** | Key có alias `ridenow-prod-eks-secrets` | **Schedule key deletion** (tối thiểu 7 ngày). |
-| 12 | 5.7 | ElastiCache > **Valkey caches** | `ridenow-prod-redis` | Xóa. Sau đó mở **Subnet groups** và xóa subnet group của Valkey. Rồi trong EC2 xóa `ridenow-prod-redis-sg`. |
-| 13 | 5.7 | SNS > **Subscriptions**, rồi **Topics** | Ba subscription, rồi `ridenow-prod-events` | |
-| 14 | 5.7 | SQS > **Queues** | `ridenow-prod-matching`, `ridenow-prod-payment`, `ridenow-prod-notifications` và ba DLQ của chúng | Xóa từng queue trước DLQ của nó. |
-| 15 | 5.6 | RDS > **Databases** | Sáu instance `ridenow-prod-<service>-db` | Tạo final snapshot khi được hỏi. Deletion protection đang tắt. Secret master-user trong Secrets Manager bị xóa cùng instance. |
-| 16 | 5.6 | RDS > **Subnet groups** | DB subnet group | Xóa sau khi cả sáu instance đã bị xóa. |
-| 17 | 5.6 | KMS > **Customer managed keys** | Key có alias `ridenow-prod-rds` | **Schedule key deletion**. |
-| 18 | 5.5 | ECR > **Repositories** | Bảy repository `ridenow/<service>` | Xóa cùng với các image. |
-| 19 | 5.4 | EC2 > **Security Groups** | `ridenow-prod-db-sg`, rồi `ridenow-prod-cluster-sg` | Xóa sau khi các tài nguyên RDS, Valkey và EKS dùng chúng đã bị xóa. |
-| 20 | 5.4 | VPC > **NAT gateways** | Cả hai NAT gateway | Chờ đến khi hiện **Deleted**. Sau đó mở VPC > **Elastic IPs** và **Release** cả hai địa chỉ. |
-| 21 | 5.4 | VPC > **Route tables**, **Subnets**, **Internet gateways**, **Your VPCs** | Các route table, bốn subnet, internet gateway (**Detach**, rồi xóa), rồi `ridenow-prod-vpc` | Xóa theo đúng thứ tự này. |
-| 22 | 5.3 | IAM > **Roles**, **Policies** | Hai EKS role, rồi app-access policy và bốn messaging policy | Xóa cuối cùng: không còn gì dùng các tài nguyên của 5.3. |
-| 23 | 5.8 | CloudWatch > **Log groups** | `/aws/eks/ridenow/fargate` và log group của cluster | Tùy chọn. |
+**1.** **RDS > Databases**: xóa sáu instance `ridenow-prod-<service>-db`. Bỏ qua final snapshot nếu bạn không cần.
 
-Nếu console từ chối xóa và báo lỗi phụ thuộc, thông báo sẽ nêu tên tài nguyên đang dùng nó. Hãy xóa tài nguyên đó trước.
+**2.** Sau khi cả sáu instance đã bị xóa, mở **RDS > Subnet groups** và xóa DB subnet group.
 
-## Check that everything is gone
+**3.** **KMS > Customer managed keys**: đặt lịch xóa key có alias `ridenow-prod-rds`.
 
-Chạy khối lệnh này. Nó liệt kê mọi tài nguyên RideNow còn tồn tại:
+### 7. Container image (5.5)
 
-```bash
-left() {
-  local OUT
-  OUT=$(aws "$@" --output text 2>/dev/null)
-  [ -n "$OUT" ] && [ "$OUT" != "None" ] && echo "  $OUT"
-}
+**ECR > Repositories**: chọn bảy repository `ridenow/<service>` rồi chọn **Delete** (image bị xóa cùng repository).
 
-echo "Still present:"
-left eks list-clusters --query "clusters[?@=='${CLUSTER_NAME}']"
-left rds describe-db-instances --query "DBInstances[?starts_with(DBInstanceIdentifier, '${CLUSTER_NAME}-')].DBInstanceIdentifier"
-left elasticache describe-replication-groups --query "ReplicationGroups[?starts_with(ReplicationGroupId, '${CLUSTER_NAME}-')].ReplicationGroupId"
-left sns list-topics --query "Topics[?contains(TopicArn, ':${CLUSTER_NAME}-')].TopicArn"
-left sqs list-queues --queue-name-prefix "${CLUSTER_NAME}-" --query 'QueueUrls'
-left elbv2 describe-load-balancers --query "LoadBalancers[?VpcId=='${VPC_ID}'].LoadBalancerArn"
-left ec2 describe-nat-gateways --filter "Name=tag:Name,Values=${CLUSTER_NAME}-*" "Name=state,Values=pending,available" --query 'NatGateways[].NatGatewayId'
-left ec2 describe-vpcs --filters "Name=tag:Name,Values=${CLUSTER_NAME}-vpc" --query 'Vpcs[].VpcId'
-left ecr describe-repositories --query "repositories[?starts_with(repositoryName, 'ridenow/')].repositoryName"
-left iam list-roles --query "Roles[?starts_with(RoleName, '${CLUSTER_NAME}-')].RoleName"
-left cloudfront list-distributions --query "DistributionList.Items[?Comment=='RideNow ${ENV} frontend'].Id"
-left s3api list-buckets --query "Buckets[?starts_with(Name, '${CLUSTER_NAME}-frontend-')].Name"
-echo "Done."
-```
+### 8. Mạng (5.4)
 
-Kết quả mong đợi:
+Xóa theo thứ tự sau:
 
-```text
-Still present:
-Done.
-```
+**1.** **EC2 > Security Groups**: xóa sáu group `ridenow-prod-<service>-service-sg`, `ridenow-prod-redis-sg`, rồi `ridenow-prod-db-sg` và `ridenow-prod-cluster-sg`. Nếu một group còn được rule của group khác tham chiếu, hãy xóa rule đó trước.
 
-Danh sách rỗng nghĩa là không còn gì để trả phí. Các KMS key đang chờ xóa không được liệt kê và không tốn phí sau khi bạn đặt lịch xóa.
+**2.** **VPC > NAT gateways**: xóa cả hai gateway và chờ đến khi hiện **Deleted**. Sau đó mở **Elastic IPs** và **Release** cả hai địa chỉ.
+
+**3.** **VPC > Route tables**: xóa route table public và hai route table private.
+
+**4.** **VPC > Subnets**: xóa bốn subnet.
+
+**5.** **VPC > Internet gateways**: **Detach** gateway khỏi VPC, rồi xóa nó.
+
+**6.** **VPC > Your VPCs**: xóa `ridenow-prod-vpc`.
+
+### 9. Định danh (5.3)
+
+**IAM > Roles**: xóa hai EKS role (cluster và Fargate pod execution). **IAM > Policies**: xóa app-access policy và bốn messaging policy.
+
+> Nếu việc xóa báo lỗi phụ thuộc, thông báo sẽ nêu tên tài nguyên đang dùng nó. Hãy xóa tài nguyên đó trước.
+
+## Kiểm tra
+
+Mở từng console dưới đây và xác nhận danh sách không còn tài nguyên RideNow:
+
+| Console | Cần kiểm tra |
+|---|---|
+| EKS > Clusters | Không còn `ridenow-prod` |
+| EC2 > Load Balancers | Không còn load balancer |
+| VPC > NAT gateways, Elastic IPs | Không còn NAT gateway, không còn địa chỉ chưa gắn |
+| VPC > Your VPCs | Không còn `ridenow-prod-vpc` |
+| RDS > Databases | Không còn instance `ridenow-prod-*` |
+| ElastiCache > Valkey caches | Không còn `ridenow-prod-redis` |
+| CloudFront, S3 | Không còn distribution hoặc bucket của RideNow |
+
+KMS key đã đặt lịch xóa vẫn hiện trong 7 ngày và không tốn phí sau khi đặt lịch. Để chắc chắn, hãy mở **Billing > Bills** vào ngày hôm sau và xác nhận không có khoản phí mới.

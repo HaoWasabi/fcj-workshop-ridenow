@@ -1,6 +1,6 @@
 ---
 title: "Week 2 Worklog"
-date: 2026-10-26
+date: 2026-10-19
 weight: 2
 chapter: false
 pre: " <b> 1.2. </b> "
@@ -15,11 +15,11 @@ pre: " <b> 1.2. </b> "
 
 | Day | Task | Start Date | Completion Date | Reference Material |
 | :-: | :--- | :----------: | :-------------: | :--- |
-| 2 | - Write the first list of what riders, drivers and admins need to do. <br> - Cut it down to a version we can build in the time we have. | 26/10/2026 | 26/10/2026 | |
-| 3 | - Split the system into seven services: user, driver, trip, payment, matching, notification and a realtime gateway. <br> - Decide that each service owns its own database. | 27/10/2026 | 27/10/2026 | [Microservices on AWS](https://docs.aws.amazon.com/whitepapers/latest/microservices-on-aws/microservices-on-aws.html) |
-| 4 | - Work out which calls must be synchronous HTTP and which things should be events. <br> - Write the simple rule we use for it and the list of events. | 28/10/2026 | 28/10/2026 | [Amazon SNS](https://docs.aws.amazon.com/sns/latest/dg/welcome.html) <br> [Amazon SQS](https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/welcome.html) |
-| 5 | - Compare ways to run containers (EC2, Fargate, EKS) and pick EKS on Fargate. <br> - Draw the first architecture diagram with VPC, private subnets, RDS, a cache and a load balancer. | 29/10/2026 | 29/10/2026 | [Amazon EKS on AWS Fargate](https://docs.aws.amazon.com/eks/latest/userguide/fargate.html) |
-| 6 | - Split the work: teammates build the services, and I take the cloud side and lead. <br> - Write the plan for the eight weeks and review it with the mentor. | 30/10/2026 | 30/10/2026 | |
+| 2 | - Write the first list of what riders, drivers and admins need to do. <br> - Cut it down to a version we can build in the time we have. | 19/10/2026 | 19/10/2026 | |
+| 3 | - Split the system into seven services: user, driver, trip, payment, matching, notification and a realtime gateway. <br> - Decide that each service owns its own database. | 20/10/2026 | 20/10/2026 | [Microservices on AWS](https://docs.aws.amazon.com/whitepapers/latest/microservices-on-aws/microservices-on-aws.html) |
+| 4 | - Work out which calls must be synchronous HTTP and which things should be events. <br> - Write the simple rule we use for it and the list of events. | 21/10/2026 | 21/10/2026 | [Amazon SNS](https://docs.aws.amazon.com/sns/latest/dg/welcome.html) <br> [Amazon SQS](https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/welcome.html) |
+| 5 | - Compare ways to run containers (EC2, Fargate, EKS) and pick EKS on Fargate. <br> - Draw the first architecture diagram with VPC, private subnets, RDS, a cache and a load balancer. | 22/10/2026 | 22/10/2026 | [Amazon EKS on AWS Fargate](https://docs.aws.amazon.com/eks/latest/userguide/fargate.html) |
+| 6 | - Split the work: teammates build the services, and I take the cloud side and lead. <br> - Write the plan for the eight weeks and review it with the mentor. | 23/10/2026 | 23/10/2026 | |
 
 ### Week 2 Achievements:
 

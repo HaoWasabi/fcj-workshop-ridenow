@@ -1,6 +1,6 @@
 
 ---
-title : "Preparation Steps"
+title : "Preparation: Tools, AWS CLI and Shared Variables"
 date : 2024-01-01
 weight : 2
 chapter : false

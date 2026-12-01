@@ -1,6 +1,6 @@
 ---
 title: "Week 3 Worklog"
-date: 2026-11-02
+date: 2026-10-26
 weight: 3
 chapter: false
 pre: " <b> 1.3. </b> "
@@ -14,11 +14,11 @@ pre: " <b> 1.3. </b> "
 
 | Day | Task | Start Date | Completion Date | Reference Material |
 | :-: | :--- | :----------: | :-------------: | :--- |
-| 2 | - Set up the repository layout, branch rules and the pull request habit. <br> - Write a short guide on how each service should be structured. | 02/11/2026 | 02/11/2026 | |
-| 3 | - Write the API contract for each service so the frontend and the other services know what to expect. <br> - Define the event names and what each event carries. | 03/11/2026 | 03/11/2026 | |
-| 4 | - Draw the database schema for each service and write it down in one DBML file. <br> - Review the schemas with each teammate. | 04/11/2026 | 04/11/2026 | [DBML](https://dbml.dbdiagram.io/docs/) |
-| 5 | - Write the Docker Compose setup: PostgreSQL per service, Valkey, and LocalStack to fake SNS and SQS. <br> - Help teammates get their service to start in a container. | 05/11/2026 | 05/11/2026 | [Docker Compose](https://docs.docker.com/compose/) <br> [LocalStack](https://docs.localstack.cloud/) |
-| 6 | - Review the first pull requests. <br> - Run the whole system locally for the first time and note what broke. | 06/11/2026 | 06/11/2026 | |
+| 2 | - Set up the repository layout, branch rules and the pull request habit. <br> - Write a short guide on how each service should be structured. | 26/10/2026 | 26/10/2026 | |
+| 3 | - Write the API contract for each service so the frontend and the other services know what to expect. <br> - Define the event names and what each event carries. | 27/10/2026 | 27/10/2026 | |
+| 4 | - Draw the database schema for each service and write it down in one DBML file. <br> - Review the schemas with each teammate. | 28/10/2026 | 28/10/2026 | [DBML](https://dbml.dbdiagram.io/docs/) |
+| 5 | - Write the Docker Compose setup: PostgreSQL per service, Valkey, and LocalStack to fake SNS and SQS. <br> - Help teammates get their service to start in a container. | 29/10/2026 | 29/10/2026 | [Docker Compose](https://docs.docker.com/compose/) <br> [LocalStack](https://docs.localstack.cloud/) |
+| 6 | - Review the first pull requests. <br> - Run the whole system locally for the first time and note what broke. | 30/10/2026 | 30/10/2026 | |
 
 ### Week 3 Achievements:
 

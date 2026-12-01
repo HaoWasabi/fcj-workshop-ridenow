@@ -6,7 +6,7 @@ chapter: false
 pre: " <b> 3.1. </b> "
 ---
 
-# Amazon ElastiCache for Valkey - Không chỉ là cache: dùng thế nào và khi nào nên dùng?
+## Amazon ElastiCache for Valkey - Không chỉ là cache: dùng thế nào và khi nào nên dùng?
 
 Nếu được hỏi "Redis dùng để làm gì?", có lẽ phần lớn chúng ta sẽ trả lời:
 

@@ -1,124 +1,181 @@
 ---
-title: "FCAJ Community Day - October 2026"
-date: 2026-10-31
-weight: 1
+title: "AWS Cloud & AI Day 2026: HCMC Watch Party"
+date: 2026-09-29
+weight: 2
 chapter: false
-pre: " <b> 4.1. </b> "
+pre: " <b> 4.2. </b> "
 ---
 
-# Takeaways: "FCAJ Community Day"
-
-**Time:** Saturday, October 31, 2026 | 9:00 AM - 12:00 PM GMT+7  
-**Location:** Bitexco Financial Tower, Ho Chi Minh City
+**Date:** September 29, 2026
 
 ### Event Objectives
 
-FCAJ Community Day is an AWS community event focused on sharing practical experiences, in-depth knowledge, and cloud computing technology trends. The event bridges experts, students, and AWS technology enthusiasts, aiming to:
+AWS Cloud & AI Day 2026 – HCMC Watch Party served as a bridge between the technology community in Ho Chi Minh City and the main event in Hanoi. Through insightful presentations and interactive discussions, the event provided Cloud & AI Builders with valuable opportunities to expand their technical knowledge, explore emerging technology trends, and exchange practical implementation experiences.
 
-- Learn from real-world cases of building large-scale systems
-- Update knowledge about new AWS services like Lambda Web Functions
-- Gain deeper understanding of asynchronous architecture with Amazon SQS
-- Explore career development paths in the cloud field
-- Connect with the AWS community in Vietnam
+The key objectives of the event included:
 
-### Highlighted Content
+- Gaining insights into Cloud and AI development strategies from AWS leaders and industry experts through the keynote sessions in Hanoi.
+- Exploring emerging Agentic AI trends and their potential applications in real-world business scenarios.
+- Developing a deeper understanding of modern data foundations to support the development of AI-powered solutions.
+- Exploring strategies for modernizing applications and infrastructure on the cloud.
+- Exchanging practical experiences and discussing technical challenges with Solution Architects, Developers, and the AWS Builder community.
+- Expanding professional networks, sharing knowledge, and exploring collaboration opportunities with more than 300 members of the technology community in Ho Chi Minh City.
 
-**1. Lessons Learned from Building Software Factories (9:00 - 9:25)**
-- Real-world lessons from building large-scale "software factories"
-- Common pitfalls to avoid and effective solutions
-- Perspectives from teams who successfully deployed in practice
+### Event Highlights
 
-**2. Education - Preparing Cloud Talent (9:30 - 9:55)**
-- Educators' perspectives on preparing cloud talent for the next generation
-- Skills students need to equip themselves with before entering the industry
-- How to bridge the gap between universities and enterprises
+**1. Keynote from Hanoi – Cloud & AI Strategic Direction**
 
-**3. AWS Lambda Web Functions (10:00 - 10:25)**
-- New Serverless Web architecture with native HTTP support and 128-request multi-concurrency
-- Eliminate adapter overhead and leverage Active CPU Billing to optimize costs
-- Real-world performance comparison between Serverless and Docker on EC2/ECS
+- Attended the live-streamed keynote sessions featuring insights from AWS leaders and industry experts.
+- Gained an understanding of the vision, strategies, and future direction of Cloud and AI technologies in the Vietnamese market.
+- Explored recent innovations, services, and features within the AWS ecosystem.
 
-**4. Amazon SQS: Building Asynchronous Systems (10:30 - 11:00)**
-- Why modern systems need asynchronous processing
-- Using Amazon SQS to decouple and scale architecture
-- Design patterns and practical tips for implementation
+**2. Agentic AI – The Next Generation of Autonomous AI**
 
-**5. My 3-Month AWS Internship Journey (11:00 - 11:25)**
-- 3-month internship experience at AWS
-- Applying AWS services to real-world projects
-- Lessons learned and advice for those about to start internships
+- Explored the fundamental principles and architecture of Agentic AI, including its ability to reason, plan, and execute tasks autonomously.
+- Examined the differences between Agentic AI, Generative AI, and Predictive AI.
+- Discovered practical use cases, including intelligent assistants, workflow automation, and decision-support systems.
+- Learned how Amazon Bedrock, AWS Lambda, and AWS Step Functions can be combined to build AI agent solutions.
+- Examined the challenges involved in transitioning AI solutions from Proof of Concept (PoC) to production environments.
 
-**6. Start & Maintain Consistency with Open Source Contributing (11:30 - 12:00)**
-- How to create your first pull request for open source projects
-- Building consistent contribution habits and maintaining motivation
-- Impact on personal skills and career
+**3. Data Foundation – Building a Modern Data Platform**
 
-### Key Takeaways
+- Gained a deeper understanding of the importance of data foundations in developing effective and reliable AI solutions.
+- Explored Data Lake and Data Warehouse architectures on AWS.
+- Learned best practices for data governance, security, and compliance.
+- Explored approaches to optimizing large-scale data storage, querying, and processing costs using Amazon S3, AWS Glue, and Amazon Athena.
+- Understood the importance of establishing high-quality data foundations to support AI model training and inference.
 
-**1. Serverless Architecture and Optimization**
-- Lambda Web Functions with native HTTP support significantly reduce latency and costs compared to traditional approaches
-- Active CPU Billing allows more accurate cost calculation, only paying for CPU actually used
-- Multi-concurrency (128 requests) changes how serverless applications are designed to handle high traffic
+**4. Cloud Modernization – Strategies for Modernizing IT Infrastructure**
 
-**2. Asynchronous Architecture with SQS**
-- Decoupling system components is key to scaling effectively
-- SQS is not just a message queue but also a tool for building fault-tolerant systems
-- Patterns like fanout, priority queues, and dead-letter queues are very useful in practice
+- Explored approaches to migrating on-premises workloads to the cloud using the 7 Rs migration strategies.
+- Learned how legacy applications can be modernized through container-based and serverless architectures.
+- Examined strategies for optimizing resource utilization, operational costs, and system performance on AWS.
+- Understood the importance of maintaining security and compliance throughout the modernization process.
+- Gained practical insights from real-world implementations and digital transformation experiences shared by Vietnamese enterprises.
 
-**3. Software Factory and Processes**
-- Automation and standardization are the foundation for scaling teams and products
-- Need to balance flexibility and consistency when building processes
-- Fail fast and learn from mistakes is more important than avoiding all risks
+**5. Interactive Discussions – Practical Knowledge and Experience Sharing**
 
-**4. Career Development**
-- Internships and hands-on experience are more important than certifications
-- Open source contribution is the best way to learn and build a portfolio
-- Networking in the community opens up many learning and development opportunities
+- Participated in in-depth discussions about the challenges of deploying AI solutions in production environments.
+- Learned practical approaches to AWS resource management and cost optimization from experienced practitioners.
+- Discussed technical challenges and explored potential solutions with AWS Solution Architects.
+- Exchanged technical knowledge, implementation experiences, and different perspectives with fellow AWS Builders.
+- Expanded learning opportunities through real-world challenges and practical solutions shared during the event.
 
-### Applying to Work
+### Key Learnings
 
-**1. Applying Lambda Web Functions**
-- Re-evaluate existing API Gateway + Lambda to see if they can be migrated to Lambda Web Functions
-- Perform benchmarks to compare performance and cost between approaches
-- Optimize cold starts by leveraging multi-concurrency
+**1. Agentic AI – The Next Evolution of Artificial Intelligence**
 
-**2. Implementing SQS for Asynchronous Processing**
-- Identify suitable use cases: background jobs, order processing, notification sending
-- Design error handling and retry logic with Dead Letter Queues
-- Implement monitoring and alerting for queue depth and processing time
+- Agentic AI extends beyond content generation by enabling AI systems to reason, plan, and autonomously execute tasks to achieve specific objectives.
+- Building an effective AI agent system requires the integration of multiple components, including Large Language Models (LLMs), memory systems, external tools, and orchestration mechanisms.
+- Reliability, hallucination mitigation, cost management, and system monitoring are critical considerations when deploying AI agents in real-world environments.
+- Amazon Bedrock Agents simplifies the development, integration, and deployment of AI agent solutions on AWS.
 
-**3. Improving Development Processes**
-- Apply best practices from Software Factory to CI/CD pipeline
-- Standardize coding conventions and architecture patterns
-- Document lessons learned and share knowledge with team
+**2. Data Foundation – A Critical Enabler of AI Success**
 
-**4. Investing in Continuous Learning**
-- Contribute to AWS open source projects
-- Participate regularly in community events and meetups
-- Mentor junior developers and share practical knowledge
+- Data quality is one of the most important factors influencing the accuracy, reliability, and effectiveness of AI solutions.
+- A modern data foundation should provide scalable storage, flexible data processing capabilities, and robust data governance.
+- Data catalogs and metadata management play essential roles in improving data discoverability, accessibility, and reusability.
+- Real-time data pipelines are becoming increasingly important for AI applications that require continuously updated information.
+
+**3. Cloud Modernization – A Continuous Journey of Improvement**
+
+- Cloud migration is only the beginning of the modernization journey. Long-term value comes from continuous optimization, innovation, and operational improvements.
+- Organizations must balance migration speed, architectural quality, and resource efficiency to ensure long-term sustainability.
+- People, operational processes, and organizational capabilities are just as important as technical solutions.
+- Differences between cloud and on-premises cost models require organizations to rethink resource management, proactively monitor spending, and continuously optimize costs.
+
+**4. Community Learning – Professional Growth Through Knowledge Sharing**
+
+- Learning from real-world implementation experiences helps identify potential risks, avoid common mistakes, and improve problem-solving capabilities.
+- Exposure to diverse perspectives from Solution Architects, Developers, Architects, and Managers contributes to a more comprehensive understanding of technology.
+- Networking creates opportunities for professional collaboration, knowledge exchange, and mutual support throughout career development.
+- Actively sharing knowledge with the community is an effective way to reinforce personal understanding, strengthen technical capabilities, and contribute to the growth of the AWS Builder ecosystem.
+
+### Application to Work
+
+**1. Exploring and Implementing Agentic AI Solutions**
+
+- Identify business processes and repetitive tasks that could benefit from AI-powered automation.
+- Develop Proof of Concept (PoC) solutions using Amazon Bedrock Agents to evaluate their potential for intelligent chatbots and workflow automation.
+- Establish appropriate guardrails, monitoring mechanisms, and reliability assessments before deploying AI agents into production environments.
+- Evaluate Return on Investment (ROI) using multiple criteria, including cost savings, processing time, productivity, and work quality improvements.
+
+**2. Assessing and Improving Data Infrastructure**
+
+- Review existing data architectures, focusing on storage capabilities, processing efficiency, and data governance.
+- Implement data catalogs to improve data discoverability, accessibility, and reusability across different systems.
+- Establish data quality validation and monitoring mechanisms to ensure accuracy, consistency, and reliability.
+- Explore real-time data pipelines based on business requirements and the specific needs of AI applications.
+
+**3. Developing a Cloud Modernization Roadmap**
+
+- Assess existing workloads and identify limitations within on-premises infrastructure and legacy cloud applications.
+- Prioritize modernization initiatives based on business value, technical feasibility, and available implementation resources.
+- Conduct pilot implementations on selected applications to evaluate effectiveness, identify risks, and refine modernization processes.
+- Document implementation experiences and develop reusable architectural patterns and practices for future projects.
+
+**4. Maintaining a Continuous AWS Cost Optimization Strategy**
+
+- Establish a resource tagging strategy to categorize, monitor, and manage AWS costs across different projects and teams.
+- Utilize AWS Cost Explorer and AWS Trusted Advisor to analyze spending, identify underutilized resources, and discover optimization opportunities.
+- Perform regular right-sizing assessments based on actual resource utilization and operational requirements.
+- Consider AWS Savings Plans and Reserved Instances for workloads with stable and predictable usage patterns.
+- Develop a proactive cost management mindset that balances performance, reliability, and investment efficiency.
+
+**5. Strengthening Connections Within the AWS Community**
+
+- Actively participate in AWS User Groups, workshops, meetups, and technology events to stay updated with industry developments.
+- Share accumulated knowledge and practical implementation experiences through technical articles, documentation, and presentations.
+- Explore collaboration opportunities with fellow AWS Builders through practical projects and open-source initiatives.
+- Support and mentor new community members by sharing knowledge and practical experiences.
+- Maintain a commitment to continuous learning, professional development, and meaningful contributions to the AWS community in Vietnam.
 
 ### Event Experience
 
-FCAJ Community Day was a wonderful experience with a professional yet friendly atmosphere. The event was held at Bitexco Financial Tower, one of Saigon's most prestigious locations, creating an ideal environment for learning and networking.
+AWS Cloud & AI Day 2026 – HCMC Watch Party was a memorable and rewarding experience, not only because of the valuable technical knowledge shared throughout the event but also because of the enthusiasm and strong sense of connection within the AWS Builder community in southern Vietnam.
 
-**Highlights:**
-- All speakers had deep practical experience, not just theory
-- Q&A sessions were very lively, with many good and practical questions
-- The AWS community in Vietnam is very dynamic and enthusiastic
-- Had the opportunity to meet and exchange directly with professionals and colleagues
+Hosted at the AWS office in Ho Chi Minh City, the event offered a modern, professional, and welcoming environment that encouraged learning, knowledge sharing, and professional networking.
 
-**Community Connections:**
-After each session, there was time for discussion, networking, and sharing experiences. This was a valuable opportunity to:
-- Learn how other companies are using AWS
-- Get answers to technical challenges being faced
-- Build relationships with industry professionals
-- Discover career opportunities and collaboration
+**Event Experience Highlights:**
 
-The event concluded with a session on Open Source Contributing - a particularly meaningful topic because it's not just about technical skills but also about contributing to the community and personal development. This is also the main message of FCAJ Community Day: **Learn, Share, Grow Together**.
+**High-Quality Event Organization and Livestream Experience**
+
+- The well-prepared presentation and audio systems ensured a smooth experience when following the keynote sessions from Hanoi.
+- The Watch Party format created an engaging experience, allowing participants to feel connected to the main event despite the geographical distance.
+- Professional event organization enabled knowledge-sharing activities and interactive discussions to take place seamlessly.
+
+**Interactive Engagement and In-Depth Discussions**
+
+- Beyond watching the keynote sessions, participants had opportunities to engage in direct discussions on various technology topics.
+- Q&A sessions with AWS Solution Architects helped clarify technical concepts and address real-world implementation challenges.
+- Informal conversations during breaks provided fresh perspectives on system architecture, AI applications, and AWS solution optimization.
+- Community members openly shared their experiences, challenges, and problem-solving approaches from real-world projects.
+
+**Professional Networking Opportunities**
+
+- The event brought together more than 300 Builders, Architects, Developers, and technology leaders, creating a diverse and dynamic networking environment.
+- Participants had opportunities to connect with like-minded professionals who shared a passion for Cloud and AI technologies.
+- Meaningful professional relationships were established, opening opportunities for future collaboration.
+- The event provided valuable insights into how different organizations and engineering teams leverage AWS to solve real-world business challenges.
+
+**Strong AWS Community Spirit**
+
+- The enthusiasm, openness, and willingness of community members to support one another were evident throughout the event.
+- Every question and perspective was respected, encouraging open communication and constructive discussions.
+- A shared passion for technology and continuous learning was reflected in every interaction.
+- The experience strengthened my sense of belonging and motivation to grow within the AWS Builder community in Vietnam.
+
+**Practical Takeaways and Personal Reflections**
+
+What I valued most about the event was not only the technical knowledge delivered through keynote sessions and technical discussions but also the opportunity to learn from the practical experiences of fellow AWS Builders.
+
+Their insights into implementation challenges, lessons learned from mistakes, and effective problem-solving approaches helped broaden my perspective, reinforce my technical understanding, and develop more effective approaches for future projects.
+
+The event also reinforced my belief that professional growth in technology is driven not only by individual effort but also by the collective strength of a supportive community.
+
+Connecting with people who share the same passion for technology and are willing to exchange knowledge and support one another provides strong motivation to continue learning, strengthen my technical capabilities, and explore new opportunities in Cloud and AI.
 
 ### Event Photos
 
-![FCAJ Community Day Group Photo](/fcj-workshop-ridenow/images/4-EventParticipated/4.1-Event1/1.png)
-*Group photo with speakers and participants at FCAJ Community Day - Bitexco Financial Tower, Saigon*
+![AWS Cloud & AI Day Watch Party](/fcj-workshop-ridenow/images/4-EventParticipated/4.2-Event2/1.png)
 
-Thank you to the FCAJ organizing committee and all speakers for bringing such an informative and inspiring morning! 🚀

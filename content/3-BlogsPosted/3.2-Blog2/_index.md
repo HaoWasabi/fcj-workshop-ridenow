@@ -6,7 +6,7 @@ chapter: false
 pre: " <b> 3.2. </b> "
 ---
 
-# Why Should a Database Be Placed in a Private Subnet Instead of Exposing Port 5432 to the Internet?
+## Why Should a Database Be Placed in a Private Subnet Instead of Exposing Port 5432 to the Internet?
 
 While practicing the deployment of a Microservices system on AWS, I learned how to protect PostgreSQL using **VPC, Private Subnet, and Security Group**.
 
@@ -53,3 +53,5 @@ Combining both creates multiple layers of protection for the database.
 Of course, Security Groups do not replace PostgreSQL authentication, connection encryption, or other essential security measures.
 
 ![AWS RDS inside Private Subnet](/fcj-workshop-ridenow/images/3-BlogsPosted/3.2-Blog2/subnet.png)
+### Post link
+[Why Should Databases Be Placed in Private Subnets and Port 5432 Not Be Exposed to the Internet?](https://www.facebook.com/groups/awsstudygroupfcj/posts/2353494158748876/)

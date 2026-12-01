@@ -1,6 +1,6 @@
 ---
 title: "Week 6 Worklog"
-date: 2026-11-23
+date: 2026-11-16
 weight: 6
 chapter: false
 pre: " <b> 1.6. </b> "
@@ -14,11 +14,11 @@ pre: " <b> 1.6. </b> "
 
 | Day | Task | Start Date | Completion Date | Reference Material |
 | :-: | :--- | :----------: | :-------------: | :--- |
-| 2 | - Create the cluster, its KMS key for encrypting secrets and the three Fargate profiles. <br> - Connect to the cluster and check what runs by default. | 23/11/2026 | 23/11/2026 | [Amazon EKS](https://docs.aws.amazon.com/eks/latest/userguide/what-is-eks.html) |
-| 3 | - Patch the cluster's internal DNS service to run on Fargate. <br> - Create the IAM OIDC identity provider and the IAM roles for service accounts in the ridenow namespace. | 24/11/2026 | 24/11/2026 | [IAM roles for service accounts](https://docs.aws.amazon.com/eks/latest/userguide/iam-roles-for-service-accounts.html) |
-| 4 | - Install the controller that provisions an Application Load Balancer from the cluster. <br> - Install the operator that syncs Secrets Manager values into the cluster. <br> - Open the security group rules for the database port 5432 and the cache port 6379. | 25/11/2026 | 25/11/2026 | [Application Load Balancer](https://docs.aws.amazon.com/elasticloadbalancing/latest/application/introduction.html) |
-| 5 | - Deploy the seven services with their manifests and check the pods. <br> - Fix the pods that stayed Pending or crashed. | 26/11/2026 | 26/11/2026 | |
-| 6 | - Create the Ingress, wait for the ALB and run the API test against it. <br> - Write down every command that worked, in order. | 27/11/2026 | 27/11/2026 | |
+| 2 | - Create the cluster, its KMS key for encrypting secrets and the three Fargate profiles. <br> - Connect to the cluster and check what runs by default. | 16/11/2026 | 16/11/2026 | [Amazon EKS](https://docs.aws.amazon.com/eks/latest/userguide/what-is-eks.html) |
+| 3 | - Patch the cluster's internal DNS service to run on Fargate. <br> - Create the IAM OIDC identity provider and the IAM roles for service accounts in the ridenow namespace. | 17/11/2026 | 17/11/2026 | [IAM roles for service accounts](https://docs.aws.amazon.com/eks/latest/userguide/iam-roles-for-service-accounts.html) |
+| 4 | - Install the controller that provisions an Application Load Balancer from the cluster. <br> - Install the operator that syncs Secrets Manager values into the cluster. <br> - Open the security group rules for the database port 5432 and the cache port 6379. | 18/11/2026 | 18/11/2026 | [Application Load Balancer](https://docs.aws.amazon.com/elasticloadbalancing/latest/application/introduction.html) |
+| 5 | - Deploy the seven services with their manifests and check the pods. <br> - Fix the pods that stayed Pending or crashed. | 19/11/2026 | 19/11/2026 | |
+| 6 | - Create the Ingress, wait for the ALB and run the API test against it. <br> - Write down every command that worked, in order. | 20/11/2026 | 20/11/2026 | |
 
 ### Week 6 Achievements:
 

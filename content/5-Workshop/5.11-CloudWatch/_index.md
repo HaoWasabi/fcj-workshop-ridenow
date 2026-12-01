@@ -1,5 +1,5 @@
 ---
-title : "CloudWatch"
+title : "Monitoring: CloudWatch Logs, Alarms and Dashboard"
 date : 2024-01-01
 weight : 11
 chapter : false

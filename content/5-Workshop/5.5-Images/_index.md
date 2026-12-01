@@ -1,5 +1,5 @@
 ---
-title : "Container Image"
+title : "Container Images: ECR Repositories, Lifecycle Rules, Build and Push"
 date : 2024-01-01
 weight : 5
 chapter : false

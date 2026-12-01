@@ -1,6 +1,6 @@
 ---
 title: "Worklog Tuần 2"
-date: 2026-10-26
+date: 2026-10-19
 weight: 2
 chapter: false
 pre: " <b> 1.2. </b> "
@@ -15,11 +15,11 @@ pre: " <b> 1.2. </b> "
 
 | Thứ | Công việc | Ngày bắt đầu | Ngày hoàn thành | Tài liệu tham khảo |
 | :-: | :--- | :----------: | :-------------: | :--- |
-| 2 | - Viết danh sách đầu tiên về những gì hành khách, tài xế và admin cần làm được. <br> - Cắt gọn xuống phiên bản có thể làm kịp trong thời gian cho phép. | 26/10/2026 | 26/10/2026 | |
-| 3 | - Tách hệ thống thành bảy service: user, driver, trip, payment, matching, notification và một realtime gateway. <br> - Quyết định mỗi service sở hữu một database riêng. | 27/10/2026 | 27/10/2026 | [Microservices on AWS](https://docs.aws.amazon.com/whitepapers/latest/microservices-on-aws/microservices-on-aws.html) |
-| 4 | - Xác định cuộc gọi nào phải là HTTP đồng bộ, việc nào nên là sự kiện. <br> - Viết quy tắc đơn giản để áp dụng và danh sách các sự kiện. | 28/10/2026 | 28/10/2026 | [Amazon SNS](https://docs.aws.amazon.com/sns/latest/dg/welcome.html) <br> [Amazon SQS](https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/welcome.html) |
-| 5 | - So sánh các cách chạy container (EC2, Fargate, EKS) và chọn EKS trên Fargate. <br> - Vẽ sơ đồ kiến trúc đầu tiên gồm VPC, private subnet, RDS, cache và load balancer. | 29/10/2026 | 29/10/2026 | [Amazon EKS on AWS Fargate](https://docs.aws.amazon.com/eks/latest/userguide/fargate.html) |
-| 6 | - Chia việc: các bạn viết service, mình phụ trách phần cloud và điều phối. <br> - Viết kế hoạch tám tuần và xem lại cùng mentor. | 30/10/2026 | 30/10/2026 | |
+| 2 | - Viết danh sách đầu tiên về những gì hành khách, tài xế và admin cần làm được. <br> - Cắt gọn xuống phiên bản có thể làm kịp trong thời gian cho phép. | 19/10/2026 | 19/10/2026 | |
+| 3 | - Tách hệ thống thành bảy service: user, driver, trip, payment, matching, notification và một realtime gateway. <br> - Quyết định mỗi service sở hữu một database riêng. | 20/10/2026 | 20/10/2026 | [Microservices on AWS](https://docs.aws.amazon.com/whitepapers/latest/microservices-on-aws/microservices-on-aws.html) |
+| 4 | - Xác định cuộc gọi nào phải là HTTP đồng bộ, việc nào nên là sự kiện. <br> - Viết quy tắc đơn giản để áp dụng và danh sách các sự kiện. | 21/10/2026 | 21/10/2026 | [Amazon SNS](https://docs.aws.amazon.com/sns/latest/dg/welcome.html) <br> [Amazon SQS](https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/welcome.html) |
+| 5 | - So sánh các cách chạy container (EC2, Fargate, EKS) và chọn EKS trên Fargate. <br> - Vẽ sơ đồ kiến trúc đầu tiên gồm VPC, private subnet, RDS, cache và load balancer. | 22/10/2026 | 22/10/2026 | [Amazon EKS on AWS Fargate](https://docs.aws.amazon.com/eks/latest/userguide/fargate.html) |
+| 6 | - Chia việc: các bạn viết service, mình phụ trách phần cloud và điều phối. <br> - Viết kế hoạch tám tuần và xem lại cùng mentor. | 23/10/2026 | 23/10/2026 | |
 
 ### Kết quả tuần 2:
 

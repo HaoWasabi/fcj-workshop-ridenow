@@ -1,5 +1,5 @@
 ---
-title : "CloudWatch"
+title : "Giám sát: CloudWatch Logs, Alarm và Dashboard"
 date : 2024-01-01
 weight : 11
 chapter : false

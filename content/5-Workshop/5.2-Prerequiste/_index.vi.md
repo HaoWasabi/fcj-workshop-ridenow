@@ -1,5 +1,5 @@
 ---
-title : "Các bước chuẩn bị"
+title : "Chuẩn bị: Công cụ, AWS CLI và biến cấu hình dùng chung"
 date : 2024-01-01 
 weight : 2
 chapter : false

@@ -1,5 +1,5 @@
 ---
-title : "Identity and Access Management"
+title : "IAM Roles and Policies"
 date : 2024-01-01 
 weight : 3
 chapter : false

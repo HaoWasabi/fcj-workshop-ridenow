@@ -1,12 +1,12 @@
 ---
 title: "Worklog"
-date: 2026-10-19
+date: 2026-10-12
 weight: 1
 chapter: false
 pre: " <b> 1. </b> "
 ---
 
-Từ ngày 19/10 đến 11/12/2026, mình là Phương Anh thực tập trong chương trình AWS First Cloud Journey, với vai trò trưởng nhóm năm người của dự án RideNow. Dưới đây là tám tuần của mình. Đây là worklog cá nhân: nó ghi những gì mình lên kế hoạch, thiết kế, xây dựng và viết, không phải phần việc của các bạn.
+Từ ngày 12/10 đến 05/12/2026, mình là Phương Anh thực tập trong chương trình AWS First Cloud Journey, với vai trò trưởng nhóm năm người của dự án RideNow. Dưới đây là tám tuần của mình. Đây là worklog cá nhân: nó ghi những gì mình lên kế hoạch, thiết kế, xây dựng và viết, không phải phần việc của các bạn.
 
 **Tuần 1:** [Làm quen, kiến thức AWS cơ bản và chọn ý tưởng](1.1-week1/)
 
