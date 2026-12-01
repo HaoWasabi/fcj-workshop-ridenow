@@ -562,6 +562,3 @@ available	enabled	enabled
 
 Sáu biến đầu đều có giá trị (không có `MISSING`), ba subscription có ARN đầy đủ (không phải `PendingConfirmation`), và Valkey ở trạng thái `available` với Multi-AZ và auto-failover được bật. Nếu thiếu giá trị nào, hãy mở trang console của tài nguyên đó và kiểm tra lại tên.
 
-### Nội dung tiếp theo
-
-- [Computing](../5.8-Compute/)
