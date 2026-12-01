@@ -34,76 +34,6 @@ Cách tổ chức này mang lại ba lợi ích:
 
 > **Chi phí:** X-Ray tính phí theo số trace được ghi và được truy vấn, có free tier mỗi tháng. Hai pod ADOT Collector trên Fargate tính phí theo vCPU và bộ nhớ mỗi giờ. Hãy xoá chúng theo [5.12](../5.13-Cleanup/) khi không dùng nữa.
 
-## Thiết lập biến
-
-**1.** Mở một shell Bash mới ở thư mục gốc của repository RideNow và chạy khối lệnh dưới đây. Khối này gán lại các biến dùng chung và tra cứu những giá trị mà các phần trước đã tạo:
-
-```bash
-ACCOUNT_ID=$(aws sts get-caller-identity --query Account --output text)
-AWS_REGION=$(aws configure get region)
-export AWS_DEFAULT_REGION="$AWS_REGION"
-ENV=prod
-CLUSTER_NAME=ridenow-prod
-ADOT_COLLECTOR_TAG=v0.51.0
-
-[ -n "$ACCOUNT_ID" ] || echo "STOP: ACCOUNT_ID is empty. Check your AWS credentials."
-[ -n "$AWS_REGION" ] || echo "STOP: AWS_REGION is empty. Set a default region for your AWS CLI profile."
-
-OIDC_ID=$(aws eks describe-cluster --name "$CLUSTER_NAME" --query 'cluster.identity.oidc.issuer' --output text 2>/dev/null | sed 's|.*/||')
-[ -n "$OIDC_ID" ] && [ "$OIDC_ID" != "None" ] || echo "STOP: OIDC_ID is empty. Create the EKS cluster and the OIDC provider first (5.8)."
-
-ALB_DNS=$(kubectl get ingress ridenow -n ridenow -o jsonpath='{.status.loadBalancer.ingress[0].hostname}' 2>/dev/null)
-[ -n "$ALB_DNS" ] || echo "STOP: ALB_DNS is empty. Deploy the services and the Ingress first (5.9)."
-
-echo "ACCOUNT_ID=$ACCOUNT_ID"
-echo "AWS_REGION=$AWS_REGION"
-echo "CLUSTER_NAME=$CLUSTER_NAME"
-echo "OIDC_ID=$OIDC_ID"
-echo "ALB_DNS=$ALB_DNS"
-```
-
-Kết quả mong đợi (các ID đã được che):
-
-```text
-ACCOUNT_ID=123456789012
-AWS_REGION=ap-southeast-1
-CLUSTER_NAME=ridenow-prod
-OIDC_ID=2D9B8186C99CE2FB...
-ALB_DNS=k8s-ridenow-ridenow-xxxxxxxxxx-1234567890.ap-southeast-1.elb.amazonaws.com
-```
-
-`ADOT_COLLECTOR_TAG` là phiên bản image của ADOT Collector trên Amazon ECR Public. Nếu có dòng bắt đầu bằng `STOP`, hãy hoàn thành phần được nhắc tới rồi chạy lại.
-
-**2.** Khối lệnh thứ hai tra cứu role mà chúng ta sẽ tạo ở bước 2. **Chưa chạy nó bây giờ.** Chúng ta sẽ quay lại chạy nó ở đầu bước 3.
-
-```bash
-ADOT_COLLECTOR_ROLE_ARN=$(aws iam get-role --role-name "${CLUSTER_NAME}-adot-collector" --query Role.Arn --output text 2>/dev/null)
-[ -n "$ADOT_COLLECTOR_ROLE_ARN" ] || echo "STOP: ADOT_COLLECTOR_ROLE_ARN is empty. Create the role in step 2 first."
-echo "ADOT_COLLECTOR_ROLE_ARN=$ADOT_COLLECTOR_ROLE_ARN"
-```
-
-Kết quả mong đợi:
-
-```text
-ADOT_COLLECTOR_ROLE_ARN=arn:aws:iam::123456789012:role/ridenow-prod-adot-collector
-```
-
-## Tài nguyên được tạo
-
-Sau phần này, tài khoản và cluster của bạn có thêm các tài nguyên sau:
-
-| Nơi tạo | Tài nguyên | Tên |
-|---|---|---|
-| IAM | Customer managed policy | `ridenow-prod-adot-collector-xray` |
-| IAM | Role (IRSA) | `ridenow-prod-adot-collector` |
-| Kubernetes `ridenow` | ServiceAccount | `adot-collector` |
-| Kubernetes `ridenow` | ConfigMap | `adot-collector-config` |
-| Kubernetes `ridenow` | Deployment (2 replica) | `adot-collector` |
-| Kubernetes `ridenow` | Service (ClusterIP, cổng 4317 và 4318) | `adot-collector` |
-| Kubernetes `ridenow` | PodDisruptionBudget | `adot-collector` |
-
-Phần này không tạo lại image hay service. Bảy service đã deploy ở 5.9 đã có sẵn OpenTelemetry agent, chúng chỉ đang thiếu Collector để nhận trace. X-Ray cũng không cần tạo trước: nó tự nhận trace ngay khi Collector gửi lần đầu.
-
 ## Điều kiện tiên quyết
 
 | Tài nguyên | Tên | Tạo ở |
@@ -207,7 +137,7 @@ Role này dùng cơ chế **IRSA** (IAM Roles for Service Accounts): chỉ pod c
 **2.** Điền phần **Select trusted entity**:
 
 - **Trusted entity type**: `Web identity`
-- **Identity provider**: `oidc.eks.ap-southeast-1.amazonaws.com/id/<OIDC_ID>` (giá trị `OIDC_ID` đã in ra ở mục Thiết lập biến)
+- **Identity provider**: `oidc.eks.ap-southeast-1.amazonaws.com/id/<OIDC_ID>` (OIDC ID của cluster ở mục 5.8)
 - **Audience**: `sts.amazonaws.com`
 
 ![IAM](/fcj-workshop-ridenow/images/5-Workshop/5.12-Tracing/5.12-create-iam-role-for-adot.png)
@@ -255,7 +185,7 @@ Trust policy mặc định do console tạo chỉ kiểm tra `aud`, nghĩa là m
 
 ADOT Collector nhận span từ bảy service qua OTLP, gom lại, rồi gửi lên X-Ray bằng role đã tạo ở bước 2. Image của Collector lấy từ Amazon ECR Public, nên bạn không cần build gì.
 
-**1.** Chạy khối lệnh thứ hai của mục Thiết lập biến để lấy `ADOT_COLLECTOR_ROLE_ARN`.
+**1.** Mở role `ridenow-prod-adot-collector` trong IAM console, sao chép ARN của role và gán vào biến `ADOT_COLLECTOR_ROLE_ARN`.
 
 **2.** Áp dụng manifest của Collector:
 
