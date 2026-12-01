@@ -429,6 +429,3 @@ available	enabled	enabled
 
 The first six variables all have a value (no `MISSING`), the three subscriptions have full ARNs (not `PendingConfirmation`), and Valkey is `available` with Multi-AZ and auto-failover turned on. If a value is missing, open the console page of that resource and check the name again.
 
-### What's next
-
-- [Computing](../5.8-Compute/)

@@ -226,3 +226,14 @@ div.notices.info p {
   border-top: 30px solid #fd9827;
   background: #fff2db;
 }
+
+/* Only expand a nested submenu (e.g. 5.8.x) when its own parent is open or active */
+#sidebar ul.topics li.parent ul ul,
+#sidebar ul.topics > li.active ul ul {
+  display: none;
+}
+#sidebar ul.topics li.parent ul li.parent > ul,
+#sidebar ul.topics li.parent ul li.active > ul,
+#sidebar ul.topics > li.active ul li.active > ul {
+  display: block;
+}

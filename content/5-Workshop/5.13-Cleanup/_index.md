@@ -1,9 +1,9 @@
 ---
 title : "Clean Up: Delete All RideNow Resources"
 date : 2024-01-01
-weight : 12
+weight : 13
 chapter : false
-pre : " <b> 5.12. </b> "
+pre : " <b> 5.13. </b> "
 ---
 
 In this section, we delete everything built in 5.3 to 5.11 so that the hourly charges stop. We work in the **reverse order of creation**: a resource can only be deleted after everything that uses it is gone.

@@ -1,9 +1,9 @@
 ---
 title : "Dọn dẹp: Xóa toàn bộ tài nguyên RideNow"
 date : 2024-01-01
-weight : 12
+weight : 13
 chapter : false
-pre : " <b> 5.12. </b> "
+pre : " <b> 5.13. </b> "
 ---
 
 Trong phần này, chúng ta xóa mọi thứ đã dựng ở 5.3 đến 5.11 để chi phí tính theo giờ dừng lại. Chúng ta làm theo **thứ tự ngược với lúc tạo**: một tài nguyên chỉ xóa được khi mọi thứ đang dùng nó đã bị xóa.
