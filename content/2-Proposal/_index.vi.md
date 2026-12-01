@@ -61,7 +61,7 @@ Việc chuẩn hóa hạ tầng mang lại những giá trị thiết thực:
  
 #### Kiến trúc tổng thể
  
-![Sơ đồ kiến trúc 1](/fcj-workshop-ridenow/images/5-Workshop/5.1-Workshop-overview/architecture-01.jpg)
+![Sơ đồ kiến trúc 1](/fcj-workshop-ridenow/images/5-Workshop/5.1-Workshop-overview/aws_architecture-01.jpg)
  
 Kiến trúc hạ tầng được chia thành tám lớp:
  
@@ -75,7 +75,7 @@ Kiến trúc hạ tầng được chia thành tám lớp:
 - **Frontend:** Amazon S3 lưu tập tin tĩnh, Amazon CloudFront phân phối nội dung đến người dùng.
 #### Kiến trúc triển khai trên Amazon EKS
  
-![Sơ đồ kiến trúc 2](/fcj-workshop-ridenow/images/5-Workshop/5.1-Workshop-overview/architecture-02.jpg)
+![Sơ đồ kiến trúc 2](/fcj-workshop-ridenow/images/5-Workshop/5.1-Workshop-overview/aws_architecture-02.jpg)
  
 - Người dùng truy cập hệ thống qua Internet Gateway và Application Load Balancer (ALB), sau đó lưu lượng được định tuyến vào các service trong namespace `app` của EKS Cluster.
 - Mỗi service (User, Driver, Trip, Payment) chạy dưới dạng container và chỉ kết nối đến cơ sở dữ liệu Amazon RDS riêng của mình, đặt trong Private Subnet.

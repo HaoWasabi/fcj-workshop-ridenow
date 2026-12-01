@@ -58,7 +58,7 @@ On the cloud, ElastiCache for Valkey is used for five purposes: storing driver l
 
 ### Overall Architecture
 
-![AWS Architecture 01](/fcj-workshop-ridenow/images/5-Workshop/5.1-Workshop-overview/architecture-01.jpg)
+![AWS Architecture 01](/fcj-workshop-ridenow/images/5-Workshop/5.1-Workshop-overview/aws_architecture-01.jpg)
 
 **Figure 1: Overall infrastructure architecture of the RideNow project**
 
@@ -111,7 +111,7 @@ Amazon S3 stores the static files of the frontend (HTML, CSS, JavaScript). Amazo
 
 Having covered the infrastructure layers, the diagram below shows how they combine to run RideNow on Amazon EKS inside AWS Cloud. The diagram focuses on the four core services: **User**, **Driver**, **Trip**, and **Payment**.
 
-![RideNow Deployment Architecture on Amazon EKS](/fcj-workshop-ridenow/images/5-Workshop/5.1-Workshop-overview/architecture-02.jpg)
+![RideNow Deployment Architecture on Amazon EKS](/fcj-workshop-ridenow/images/5-Workshop/5.1-Workshop-overview/aws_architecture-02.jpg)
 
 **Figure 2: RideNow deployment architecture on Amazon EKS**
 

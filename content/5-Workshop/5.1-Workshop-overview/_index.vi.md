@@ -56,7 +56,7 @@ Trên cloud, em sử dụng ElastiCache for Valkey cho năm mục đích: lưu v
 
 ### Kiến trúc tổng thể
 
-![AWS Architecture 01](/fcj-workshop-ridenow/images/5-Workshop/5.1-Workshop-overview/architecture-01.jpg)
+![AWS Architecture 01](/fcj-workshop-ridenow/images/5-Workshop/5.1-Workshop-overview/aws_architecture-01.jpg)
  
 **Hình 1: Kiến trúc hạ tầng tổng thể của dự án RakiBookery**
  
@@ -110,7 +110,7 @@ Amazon S3 lưu trữ các tập tin tĩnh của frontend (HTML, CSS, JavaScript)
  
 Sau khi đã nắm các lớp hạ tầng, sơ đồ dưới đây cho thấy cách các lớp này kết hợp với nhau để vận hành RideNow trên Amazon EKS bên trong AWS Cloud. Sơ đồ tập trung vào bốn service cốt lõi: **User**, **Driver**, **Trip** và **Payment**.
  
-![Kiến trúc triển khai RideNow trên Amazon EKS](/fcj-workshop-ridenow/images/5-Workshop/5.1-Workshop-overview/architecture-02.jpg)
+![Kiến trúc triển khai RideNow trên Amazon EKS](/fcj-workshop-ridenow/images/5-Workshop/5.1-Workshop-overview/aws_architecture-02.jpg)
  
 **Hình 2: Kiến trúc triển khai RideNow trên Amazon EKS**
  
