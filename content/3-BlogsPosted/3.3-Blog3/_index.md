@@ -35,3 +35,6 @@ Infrastructure as Code did not just change the way I deploy infrastructure. It c
 #AWS #CloudFormation #InfrastructureAsCode #DevOps
 
 ![AWS CloudFormation Meme](/fcj-workshop-ridenow/images/3-BlogsPosted/3.3-Blog3/cloudformation_meme.jpg)
+
+### Link bài viết
+[How IaC Helped Me Overcome My FEAR OF CHANGE](https://www.facebook.com/groups/awsstudygroupfcj/posts/2356609191770706/)
