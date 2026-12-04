@@ -7,11 +7,11 @@ chapter: false
 
 # Báo cáo thực tập
 ### Thông tin sinh viên:
-&emsp; **Họ và tên:** Nguyễn Thị Phương Anh
+&emsp; **Họ và tên:** Trương Gia Hào
 
-&emsp; **Số điện thoại:** 0987092395
+&emsp; **Số điện thoại:** 0898759914
 
-&emsp; **Email:** alixblu3011@gmail.com
+&emsp; **Email:** truonggiahao24@gmail.com
 
 &emsp; **Trường:** Đại học Sài Gòn
 
@@ -23,9 +23,9 @@ chapter: false
 
 &emsp; **Vị trí thực tập:** Workforce Bootcamp - First Cloud AI Journey
 
-&emsp; **Thời gian thực tập:** Từ ngày 12/10/2026 đến ngày 05/12/2026
+&emsp; **Thời gian thực tập:** Từ ngày 12/10/2026 đến ngày 08/12/2026
 
-![Ảnh đại diện của Phương Anh](/fcj-workshop-ridenow/images/phuonganh_avatar.jpg)
+![Ảnh đại diện của Gia Hào](/fcj-workshop-ridenow/images/giahao_avatar.png)
 
 ### Nội dung báo cáo
 

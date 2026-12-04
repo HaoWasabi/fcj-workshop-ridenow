@@ -8,11 +8,11 @@ chapter: false
 # Internship Report
 
 ### Student Information
-&emsp; **Full Name:** Nguyen Thi Phuong Anh
+&emsp; **Full Name:** Truong Gia Hao
 
-&emsp; **Phone Number:** 0987092395
+&emsp; **Phone Number:** 0898759914
 
-&emsp; **Email:** alixblu3011@gmail.com
+&emsp; **Email:** truonggiahao24@gmail.com
 
 &emsp; **University:** Saigon University
 
@@ -24,9 +24,9 @@ chapter: false
 
 &emsp; **Internship Position:** Workforce Bootcamp - First Cloud AI Journey
 
-&emsp; **Internship Duration:** From 12/10/2026 to 05/12/2026
+&emsp; **Internship Duration:** From 12/10/2026 to 08/12/2026
 
-![Phuong Anh's profile picture](/fcj-workshop-ridenow/images/phuonganh_avatar.jpg)
+![Gia Hao's profile picture](/fcj-workshop-ridenow/images/giahao_avatar.png)
 
 ### Report Content
 

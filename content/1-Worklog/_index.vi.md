@@ -6,7 +6,7 @@ chapter: false
 pre: " <b> 1. </b> "
 ---
 
-Từ ngày 12/10 đến 05/12/2026, mình là Phương Anh thực tập trong chương trình AWS First Cloud Journey, với vai trò trưởng nhóm năm người của dự án RideNow. Dưới đây là tám tuần của mình. Đây là worklog cá nhân: nó ghi những gì mình lên kế hoạch, thiết kế, xây dựng và viết, không phải phần việc của các bạn.
+Từ ngày 12/10 đến 08/12/2026, em thực tập trong chương trình AWS First Cloud Journey. Xuyên suốt 8 tuần, em vừa học các dịch vụ AWS nền tảng, vừa áp dụng trực tiếp vào việc xây dựng đồ án.
 
 **Tuần 1:** [Làm quen, kiến thức AWS cơ bản và chọn ý tưởng](1.1-week1/)
 

@@ -6,7 +6,7 @@ chapter: false
 pre: " <b> 1. </b> "
 ---
 
-From 12 October to 5 December 2026 I, Phuong Anh, did my internship in the AWS First Cloud Journey program, as the leader of the five-person RideNow team. Below is how the eight weeks went. This is my own worklog: it covers what I planned, designed, built and wrote, not the work of my teammates.
+From 12 October to 08 December 2026 I did my internship in the AWS First Cloud Journey program. Throughout this period, I learned about core AWS services while simultaneously applying that knowledge to build my project.
 
 **Week 1:** [Settling in, AWS basics and picking the idea](1.1-week1/)
 

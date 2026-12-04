@@ -8,7 +8,7 @@ pre : " <b> 5.7. </b> "
 
 Trong phần này, chúng ta xây dựng lớp **messaging** và **cache** cho môi trường `prod` của RideNow. Đây là nơi các service trao đổi sự kiện chuyến đi với nhau, và là nơi lưu vị trí trực tiếp của tài xế.
 
-## Tổng quan
+## 5.7.1. Tổng quan
 
 Khi một chuyến đi thay đổi trạng thái, `trip-service` không gọi trực tiếp từng service khác. Thay vào đó, nó publish một sự kiện lên **Amazon SNS topic** `ridenow-prod-events`. SNS sao chép sự kiện sang các **Amazon SQS queue**, và mỗi service đọc queue riêng của nó:
 
@@ -28,11 +28,11 @@ Bên cạnh đó, chúng ta tạo một **ElastiCache for Valkey** (tương thí
 
 > **Chi phí:** SNS và SQS gần như miễn phí khi không có traffic. Valkey (hai node `cache.t4g.small`) bắt đầu tính tiền theo giờ ngay khi được tạo. Hãy xoá nó theo [5.11](../5.11-Cleanup/) khi không dùng nữa.
 
-## Tạo các tài nguyên
+## 5.7.2. Tạo các tài nguyên
 
 Mở AWS console và chọn region **Asia Pacific (Singapore)** `ap-southeast-1` ở góc trên bên phải. Hãy làm theo các bước theo đúng thứ tự.
 
-### 1. Tạo SNS topic
+### 5.7.2.1. Tạo SNS topic
 
 **1.** Mở **Amazon SNS**, chọn **Topics** ở menu bên trái, rồi chọn **Create topic**.
 
@@ -53,7 +53,7 @@ Chúng ta chọn `Standard` vì các consumer không cần thứ tự tuyệt đ
 
 ![SNS](/fcj-workshop-ridenow/images/5-Workshop/5.7-Messaging/01-03-sns-topic-created.png)
 
-### 2. Tạo ba dead-letter queue
+### 5.7.2.2. Tạo ba dead-letter queue
 
 Chúng ta tạo DLQ trước, vì khi tạo work queue ở bước 3, mỗi queue phải chọn DLQ của nó từ danh sách có sẵn.
 
@@ -89,7 +89,7 @@ SSE-SQS mã hoá message khi lưu trữ bằng khoá do SQS quản lý, không t
 
 ![DLQ](/fcj-workshop-ridenow/images/5-Workshop/5.7-Messaging/02-05-dlq-list.png)
 
-### 3. Tạo ba work queue
+### 5.7.2.3. Tạo ba work queue
 
 Work queue là nơi các service thật sự đọc sự kiện. Mỗi queue cần một **access policy** chỉ cho phép topic `ridenow-prod-events` gửi message vào nó.
 
@@ -150,7 +150,7 @@ Danh sách **Queues** giờ có đủ sáu queue:
 <!-- IMAGE: 03-05-queue-list.png | danh sách Queues với sáu queue | path gợi ý: /images/5-Workshop/5.7-Messaging/03-05-queue-list.png -->
 ![queue](/fcj-workshop-ridenow/images/5-Workshop/5.7-Messaging/03-05-queue-list.png)
 
-### 4. Tạo ba subscription
+### 5.7.2.4. Tạo ba subscription
 
 Subscription nối topic với từng queue. **Filter policy** của subscription quyết định queue nào nhận loại sự kiện nào.
 
@@ -204,7 +204,7 @@ Tab **Subscriptions** giờ có ba dòng, tất cả ở trạng thái `Confirme
 
 Nếu có subscription hiện `Pending confirmation`, hãy kiểm tra lại access policy của queue đó ở bước 3.
 
-### 5. Tạo subnet group cho Valkey
+### 5.7.2.5. Tạo subnet group cho Valkey
 
 Subnet group cho ElastiCache biết được đặt các node Valkey vào những subnet nào. Chúng ta dùng hai private subnet ở hai Availability Zone khác nhau để chạy Multi-AZ.
 
@@ -227,7 +227,7 @@ Console có thể tự chọn sẵn mọi subnet trong VPC. Hãy bỏ các subne
 
 ![topic](/fcj-workshop-ridenow/images/5-Workshop/5.7-Messaging/05-03-subnet-group-created.png)
 
-### 6. Tạo security group cho Valkey
+### 5.7.2.6. Tạo security group cho Valkey
 
 Security group này đóng vai trò tường lửa cho Valkey: chỉ mở cổng `6379` cho các tài nguyên mang security group của cluster, tức các pod EKS ở 5.8 và 5.9.
 
@@ -260,7 +260,7 @@ Chúng ta dùng **một security group** làm source thay vì dải CIDR như `1
 
 ![security](/fcj-workshop-ridenow/images/5-Workshop/5.7-Messaging/06-02-redis-sg-created.png)
 
-### 7. Tạo Valkey replication group
+### 5.7.2.7. Tạo Valkey replication group
 
 > **Lưu ý:** từ bước này AWS bắt đầu tính tiền theo giờ cho hai node Valkey.
 
@@ -337,7 +337,7 @@ Khi bật **Encryption in transit**, mọi client phải kết nối bằng TLS.
 ![valkey](/fcj-workshop-ridenow/images/5-Workshop/5.7-Messaging/07-07-valkey-creating.png)
 ![valkey](/fcj-workshop-ridenow/images/5-Workshop/5.7-Messaging/07-08-valkey-available.png)
 
-### 8. Kiểm tra luồng sự kiện
+### 5.7.2.8. Kiểm tra luồng sự kiện
 
 Trước khi chuyển sang phần tiếp theo, chúng ta publish thử hai sự kiện để chắc chắn filter policy hoạt động đúng.
 
@@ -377,7 +377,7 @@ Body chính là JSON bạn đã gửi, không có lớp vỏ SNS (`"Type": "Noti
 
 **5.** Xoá các message test: trên từng queue, chọn **Purge** và gõ `purge` để xác nhận. Mỗi lần poll làm tăng receive count của message, sau 5 lần message sẽ bị chuyển sang DLQ. Nếu không xoá, các service ở 5.9 sẽ đọc phải message `test-001`.
 
-## Giá trị cần ghi lại
+## 5.7.3. Giá trị cần ghi lại
 
 **1.** Bây giờ hãy chạy khối lệnh thứ hai của mục Thiết lập biến. Các biến dưới đây được tra cứu tự động theo tên tài nguyên, nên bạn không phải sao chép gì bằng tay:
 
@@ -393,11 +393,11 @@ Body chính là JSON bạn đã gửi, không có lớp vỏ SNS (`"Type": "Noti
 | `REDIS_ENDPOINT` | Host primary endpoint của `ridenow-prod-redis` (bắt đầu bằng `master.`, không có cổng) | 5.9 (driver, matching, notification và realtime) |
 | `REDIS_SG_ID` | ID của `ridenow-prod-redis-sg` | 5.9 (rule ingress từ security group của EKS cluster) |
 
-## Các bước sau triển khai
+## 5.7.4. Các bước sau triển khai
 
 Phần này không cần bước nào sau khi triển khai. Ở 5.9, chúng ta sẽ mở `ridenow-prod-redis-sg` cho các Fargate pod.
 
-## Kiểm tra kết quả
+## 5.7.5. Kiểm tra kết quả
 
 **1.** Trong cùng shell, sau khi đã chạy khối thứ hai của mục Thiết lập biến, chạy các lệnh sau:
 

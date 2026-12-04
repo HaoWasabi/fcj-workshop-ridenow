@@ -6,14 +6,13 @@ chapter : false
 pre : " <b> 5.3. </b> "
 ---
 
-# PHẦN 01. CẤU HÌNH IAM TRÊN AWS CONSOLE
-## 1. Giới thiệu IAM
+## 5.3.1. Giới thiệu IAM
 Đầu tiên, em sẽ tiến hành cấu hình IAM trên AWS Console để chuẩn bị các quyền truy cập cần thiết cho hệ thống RideNow.
 IAM là viết tắt của Identity and Access Management, đây là dịch vụ của AWS dùng để quản lý danh tính và phân quyền truy cập vào các tài nguyên AWS.
 Trong hệ thống RideNow, các thành phần như EKS Cluster, Trip Service, Payment Service, Matching Service và Notification Worker cần có những quyền truy cập khác nhau.
 Vì vậy, ở bước đầu tiên, em sẽ tạo 2 IAM Roles và 5 IAM Policies dựa trên file cấu hình `iac/stacks/01-iam.yaml`.
 **Hình ảnh minh họa:** Giao diện IAM Dashboard trên AWS Console.
-## 2. Tạo IAM Role cho EKS Cluster
+## 5.3.2. Tạo IAM Role cho EKS Cluster
 Đầu tiên, em vào AWS Console, tìm kiếm dịch vụ IAM và chọn mục Roles.
 Sau đó, em chọn Create role để tạo một IAM Role mới.
 
@@ -59,7 +58,7 @@ Sau khi kiểm tra các thông tin, em nhấn **Update policy** để lưu cấu
 Như vậy, em đã hoàn thành việc kiểm tra và cấu hình IAM Role cho EKS Cluster.
 Role này sẽ được sử dụng trong bước triển khai Amazon EKS tiếp theo, giúp Cluster có được những quyền cần thiết để hoạt động trên hạ tầng AWS.
 
-## 3. Tạo IAM Role cho Fargate Pod Execution
+## 5.3.3. Tạo IAM Role cho Fargate Pod Execution
 Tiếp theo, em sẽ tạo IAM Role thứ hai dành cho AWS Fargate.
 Fargate là dịch vụ cho phép chạy các container mà không cần trực tiếp quản lý máy chủ EC2.
 Trong hệ thống RideNow, Fargate có thể được sử dụng để chạy các Pod của ứng dụng bên trong EKS.
@@ -78,7 +77,7 @@ Cuối cùng, em chọn Create role.
 Role này cho phép hạ tầng Fargate thực hiện những thao tác cần thiết khi chạy Pod, chẳng hạn như tải container image từ Amazon ECR.
 Role này không trực tiếp cấp quyền truy cập tài nguyên AWS cho mã nguồn ứng dụng bên trong Pod.
 
-## 4. Tạo App Access Policy
+## 5.3.4. Tạo App Access Policy
 Sau khi hoàn thành việc tạo hai IAM Roles cho EKS Cluster và Fargate, tiếp theo em tiến hành tạo 5 IAM Policies dành cho các microservices trong hệ thống RideNow.
 Trong hệ thống RideNow, các microservices cần tương tác với nhiều dịch vụ AWS như Amazon ECR, Secrets Manager, SQS và SNS.  
 Vì vậy, em tạo các Customer Managed Policies để phân quyền truy cập cho từng dịch vụ, thay vì cấp toàn bộ quyền cho tất cả microservices.  
@@ -104,7 +103,7 @@ Cuối cùng, em chọn Create policy.
 Policy này được sử dụng để định nghĩa các quyền truy cập tài nguyên AWS dành cho ứng dụng RideNow.
 Các hành động và tài nguyên cụ thể mà policy cho phép sẽ phụ thuộc vào nội dung JSON đã cấu hình.
 
-## 5. Tạo Trip Service Messaging Policy
+## 5.3.5. Tạo Trip Service Messaging Policy
 Tiếp theo, em sẽ tạo policy dành cho Trip Service.
 ![Ảnh minh họa cấu hình IAM](/fcj-workshop-ridenow/images/5-Workshop/5.3/5.3-trip-service-messaging-policy-configuration.png)
 
@@ -119,7 +118,7 @@ Em đặt tên policy là:
 Sau đó, em chọn Create policy.
 Mục đích của policy này là giới hạn quyền truy cập vào các tài nguyên messaging cần thiết cho Trip Service, thay vì cấp quyền truy cập rộng cho toàn bộ hệ thống.
 
-## 6. Tạo Payment Service Messaging Policy
+## 5.3.6. Tạo Payment Service Messaging Policy
 Tiếp theo, em sẽ cấu hình policy dành cho Payment Service.
 ![Ảnh minh họa cấu hình IAM](/fcj-workshop-ridenow/images/5-Workshop/5.3/5.3-payment-service-messaging-policy-configuration.png)
 Payment Service chịu trách nhiệm xử lý các nghiệp vụ liên quan đến thanh toán trong hệ thống RideNow.
@@ -132,7 +131,7 @@ Tên policy là:
 Sau khi kiểm tra lại nội dung, em chọn Create policy để hoàn tất.
 Việc tạo policy riêng cho Payment Service giúp phân tách quyền truy cập của dịch vụ thanh toán với các microservices khác.
 
-## 7. Tạo Matching Service Messaging Policy
+## 5.3.7. Tạo Matching Service Messaging Policy
 Tiếp theo, em tạo policy dành cho Matching Service.
 ![Ảnh minh họa cấu hình IAM](/fcj-workshop-ridenow/images/5-Workshop/5.3/5.3-matching-service-messaging-policy-configuration.png)
 Matching Service là thành phần chịu trách nhiệm xử lý nghiệp vụ ghép tài xế với yêu cầu đặt xe của khách hàng.
@@ -145,7 +144,7 @@ Em đặt tên:
 Cuối cùng, em chọn Create policy.
 Policy này giúp xác định phạm vi quyền truy cập messaging dành riêng cho Matching Service.
 
-## 8. Tạo Notification Worker Messaging Policy
+## 5.3.8. Tạo Notification Worker Messaging Policy
 Policy cuối cùng em cần tạo là Notification Worker Messaging Policy.
 ![Ảnh minh họa cấu hình IAM](/fcj-workshop-ridenow/images/5-Workshop/5.3/5.3-notification-worker-messaging-policy-configuration.png)
 Notification Worker là thành phần xử lý các tác vụ thông báo trong hệ thống RideNow.
@@ -157,7 +156,7 @@ Sau đó, em đặt tên:
 Cuối cùng, em chọn Create policy.
 Policy này được thiết kế để quản lý các quyền messaging cần thiết cho Notification Worker.
 
-## Tổng kết
+## 5.3.Tổng kết
 Như vậy, ở bước đầu tiên của quá trình triển khai hệ thống RideNow lên AWS, em đã tiến hành cấu hình IAM với tổng cộng 7 tài nguyên, bao gồm 2 IAM Roles và 5 IAM Policies.
 Hai IAM Roles được sử dụng để cấp quyền cho EKS Cluster và hạ tầng Fargate.
 Năm IAM Policies được sử dụng để định nghĩa quyền truy cập dành cho ứng dụng và các microservices như Trip Service, Payment Service, Matching Service và Notification Worker.

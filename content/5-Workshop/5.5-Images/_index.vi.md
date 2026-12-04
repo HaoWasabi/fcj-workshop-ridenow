@@ -6,9 +6,7 @@ chapter : false
 pre : " <b> 5.5. </b> "
 ---
 
-# PHẦN 5.5 – TRIỂN KHAI CONTAINER IMAGE TRÊN AMAZON ECR
-
-## 1. Giới thiệu Amazon ECR
+## 5.5.1. Giới thiệu Amazon ECR
 
 Sau khi hoàn thành việc cấu hình hệ thống mạng và các thành phần bảo mật trên AWS, em tiếp tục thực hiện bước chuẩn bị nơi lưu trữ Docker Image cho các service của hệ thống RideNow.
 Ở bước này, em sử dụng dịch vụ **Amazon Elastic Container Registry**, hay còn gọi là Amazon ECR.
@@ -16,7 +14,7 @@ Amazon ECR là dịch vụ của AWS cho phép lưu trữ và quản lý các co
 Trong hệ thống RideNow, mỗi service sẽ được đóng gói thành một Docker Image riêng. Những image này sau đó được đẩy lên Amazon ECR để phục vụ quá trình triển khai ứng dụng lên Amazon EKS.
 Việc sử dụng ECR giúp hệ thống có một nơi lưu trữ image tập trung, đồng thời hỗ trợ kiểm soát truy cập, mã hóa dữ liệu và quản lý các phiên bản image.
 
-## 2. Tạo các ECR Repository cho hệ thống RideNow
+## 5.5.2. Tạo các ECR Repository cho hệ thống RideNow
 
 Sau khi truy cập vào AWS Management Console, em tiếp tục thực hiện bước tạo các repository để lưu trữ Docker Image cho hệ thống RideNow.
 Đầu tiên, em tìm kiếm dịch vụ **Amazon Elastic Container Registry**, hay còn gọi là Amazon ECR. Đây là dịch vụ của AWS cho phép lưu trữ và quản lý các Docker Image, phục vụ cho quá trình triển khai ứng dụng.
@@ -72,9 +70,9 @@ Khi sử dụng khóa này, dữ liệu Docker Image được lưu trữ trong A
 Ngoài ra, việc sử dụng AWS Managed Key cũng giúp em không cần tự tạo và quản lý một khóa KMS riêng.
 Em áp dụng cùng một cấu hình mã hóa cho cả 7 repository của RideNow.
 
-## 3. Cấu hình Scan on Push – Kiểm tra bảo mật Docker Image trên Amazon ECR
+## 5.5.3. Cấu hình Scan on Push – Kiểm tra bảo mật Docker Image trên Amazon ECR
 
-### 3.1. Tổng quan về Scan on Push
+### 5.5.3.1. Tổng quan về Scan on Push
 
 Sau khi hoàn thành việc tạo 7 ECR Repository cho hệ thống RideNow, em tiếp tục thực hiện cấu hình Scan on Push nhằm tăng cường khả năng bảo mật cho các Docker Image.
 Trước tiên, chúng ta cần hiểu tại sao Docker Image cần được kiểm tra bảo mật.
@@ -85,7 +83,7 @@ Ví dụ, khi em xây dựng một phiên bản mới của `user-service` và �
 Nhờ đó, người phát triển có thể kiểm tra và đánh giá các vấn đề bảo mật trước khi sử dụng image để triển khai ứng dụng trên Amazon EKS.
 Tuy nhiên, Scan on Push chỉ hỗ trợ phát hiện lỗ hổng, chứ không tự động sửa chữa hoặc đảm bảo Docker Image hoàn toàn an toàn.
 
-### 3.2. Cơ chế Basic Scanning trong Amazon ECR
+### 5.5.3.2. Cơ chế Basic Scanning trong Amazon ECR
 
 Để triển khai Scan on Push, Amazon ECR cung cấp cơ chế Basic Scanning.
 Basic Scanning là phương thức quét bảo mật giúp phát hiện các lỗ hổng đã biết trong những thành phần phần mềm được hỗ trợ bên trong Container Image.
@@ -97,7 +95,7 @@ Các phát hiện bảo mật có thể được phân loại theo mức độ n
 Trong hệ thống RideNow, em lựa chọn Basic Scanning vì đây là cơ chế phù hợp với yêu cầu kiểm tra lỗ hổng cơ bản của các Docker Image.
 Cấu hình này giúp bổ sung một lớp bảo mật trong quá trình quản lý container mà không yêu cầu xây dựng một hệ thống quét riêng biệt.
 
-### 3.3. Cấu hình Basic Scanning trên AWS Console
+### 5.5.3.3. Cấu hình Basic Scanning trên AWS Console
 
 Sau khi tìm hiểu cơ chế hoạt động, em tiến hành áp dụng vào hệ thống RideNow trên AWS.
 Đầu tiên, em truy cập AWS Management Console và lựa chọn dịch vụ **Amazon Elastic Container Registry**, hay Amazon ECR.
@@ -110,7 +108,7 @@ Việc lựa chọn này có nghĩa là em sử dụng cơ chế quét cơ bản
 Sau khi lựa chọn Basic Scanning, em tiếp tục cấu hình Scan on Push để quá trình quét được kích hoạt tự động khi có Docker Image mới được đẩy lên repository.
 ![Ảnh minh họa cấu hình Amazon ECR](/fcj-workshop-ridenow/images/5-Workshop/5.5/5.5-ecr-basic-scanning-configuration.png)
 
-### 3.4. Thiết lập Repository Filter cho hệ thống RideNow
+### 5.5.3.4. Thiết lập Repository Filter cho hệ thống RideNow
 
 Tiếp theo, em cần xác định những repository nào sẽ được áp dụng tính năng Scan on Push.
 Trong hệ thống RideNow, em đã tạo 7 ECR Repository tương ứng với 7 service, bao gồm quản lý người dùng, tài xế, chuyến đi, thanh toán, ghép nối tài xế, xử lý thông báo và giao tiếp thời gian thực.
@@ -125,7 +123,7 @@ Chẳng hạn, bộ lọc này sẽ áp dụng cho `ridenow/user-service`, `ride
 Ngoài ra, nếu trong tương lai hệ thống phát triển thêm một service mới và repository của service đó cũng sử dụng tiền tố `ridenow/`, cấu hình Scan on Push hiện tại vẫn có thể áp dụng cho repository mới.
 Điều này giúp việc quản lý bảo mật trở nên đơn giản, nhất quán và dễ mở rộng hơn khi hệ thống phát triển.
 
-### 3.5. Cơ chế hoạt động của Scan on Push trong hệ thống RideNow
+### 5.5.3.5. Cơ chế hoạt động của Scan on Push trong hệ thống RideNow
 
 Lúc này, Amazon ECR đã được cấu hình để tự động quét những Docker Image mới được đẩy lên các repository phù hợp với bộ lọc `ridenow/*`.
 Để hiểu rõ hơn, em xin trình bày một ví dụ thực tế trong hệ thống RideNow.
@@ -141,7 +139,7 @@ Như vậy, toàn bộ luồng xử lý được mô tả như sau:
 Thông qua cơ chế này, việc kiểm tra bảo mật được tích hợp trực tiếp vào quá trình đưa Docker Image lên môi trường lưu trữ.
 Tuy nhiên, cần lưu ý rằng Scan on Push không tự động chặn việc triển khai một image có lỗ hổng. Để thực hiện điều đó, hệ thống cần bổ sung các chính sách kiểm soát trong quy trình CI/CD hoặc triển khai.
 
-### 3.6. Vai trò của Scan on Push trong kiến trúc Microservices
+### 5.5.3.6. Vai trò của Scan on Push trong kiến trúc Microservices
 
 Trong hệ thống RideNow, mỗi Microservice được phát triển và triển khai tương đối độc lập.
 Điều này mang lại khả năng mở rộng và bảo trì linh hoạt, nhưng đồng thời cũng làm tăng số lượng Docker Image cần quản lý.
@@ -154,9 +152,9 @@ Ngoài ra, việc kết hợp Scan on Push với Private Repository, Image Tag I
 Trong đó, Private Repository hỗ trợ kiểm soát quyền truy cập, Immutable hạn chế việc ghi đè image đã có tag, KMS bảo vệ dữ liệu image khi lưu trữ, còn Scan on Push hỗ trợ phát hiện lỗ hổng bảo mật.
 Mỗi cơ chế đảm nhận một chức năng riêng, góp phần tăng cường khả năng bảo mật trong quá trình quản lý và triển khai các service của RideNow.
 
-## 4. Cấu hình Lifecycle Rule thứ nhất – Tự động xóa Docker Image không có tag sau 14 ngày
+## 5.5.4. Cấu hình Lifecycle Rule thứ nhất – Tự động xóa Docker Image không có tag sau 14 ngày
 
-### 4.1. Tổng quan về Lifecycle Policy trong Amazon ECR
+### 5.5.4.1. Tổng quan về Lifecycle Policy trong Amazon ECR
 
 Sau khi hoàn thành việc cấu hình Scan on Push nhằm kiểm tra các lỗ hổng bảo mật của Docker Image, em tiếp tục thực hiện cấu hình **Lifecycle Policy** trong Amazon Elastic Container Registry.
 Trước tiên, chúng ta cần hiểu Lifecycle Policy là gì và tại sao cần sử dụng tính năng này.
@@ -169,7 +167,7 @@ Khi số lượng phiên bản ngày càng tăng, các Docker Image cũ có th�
 Các điều kiện có thể dựa trên trạng thái tag, thời gian tồn tại hoặc số lượng image trong repository.
 Nhờ đó, hệ thống có thể tự động dọn dẹp những image không còn cần thiết, thay vì yêu cầu người quản trị phải kiểm tra và xóa thủ công.”
 
-### 4.2. Khái niệm Tagged Image và Untagged Image
+### 5.5.4.2. Khái niệm Tagged Image và Untagged Image
 
 Để hiểu cách hoạt động của Lifecycle Policy, chúng ta cần phân biệt hai khái niệm quan trọng là **Tagged Image** và **Untagged Image**.
 Tagged Image là Docker Image được gắn một hoặc nhiều tag để xác định phiên bản hoặc mục đích sử dụng.
@@ -186,7 +184,7 @@ Một workload có thể tham chiếu image bằng digest thay vì tag. Vì vậ
 Trong dự án RideNow, các repository được cấu hình Image Tag Immutable để hạn chế việc ghi đè phiên bản. Do đó, việc tạo ra Untagged Image do ghi đè tag không phải là tình huống thông thường, nhưng các image không có tag vẫn có thể xuất hiện trong quá trình quản lý repository.
 Lifecycle Rule thứ nhất được xây dựng để xử lý nhóm image này.
 
-### 4.3. Nguyên lý hoạt động của Lifecycle Rule theo thời gian
+### 5.5.4.3. Nguyên lý hoạt động của Lifecycle Rule theo thời gian
 
 Amazon ECR cho phép thiết lập Lifecycle Rule dựa trên thời gian tồn tại của Docker Image.
 Ở đây, em sử dụng điều kiện **Untagged kết hợp với thời hạn 14 ngày**.
@@ -202,7 +200,7 @@ Trong khi đó, image thứ ba vừa không có tag vừa vượt quá thời h�
 Ngoài ra, việc xóa được Amazon ECR xử lý tự động sau khi image đáp ứng điều kiện, không có nghĩa là image sẽ bị xóa ngay lập tức tại đúng thời điểm bước sang ngày thứ 15.
 Như vậy, Lifecycle Rule hoạt động dựa trên hai điều kiện kết hợp: **image phải ở trạng thái Untagged và phải vượt quá thời hạn 14 ngày**.
 
-### 4.4. Cấu hình Lifecycle Rule trên AWS Console
+### 5.5.4.4. Cấu hình Lifecycle Rule trên AWS Console
 
 Em vào danh sách Private Repositories và lựa chọn repository `ridenow/user-service`.
 Tại giao diện quản lý repository, em truy cập phần **Lifecycle Policy** để cấu hình quy tắc quản lý vòng đời Docker Image.
@@ -219,7 +217,7 @@ Tại Match Criteria, em lựa chọn điều kiện thời gian kể từ khi i
 Cuối cùng, tại Rule Action, em chọn **Expire**.
 Expire là hành động yêu cầu Amazon ECR xóa các image đáp ứng điều kiện của quy tắc.
 
-### 4.5. Vai trò của Lifecycle Policy trong tối ưu chi phí và quản lý hệ thống
+### 5.5.4.5. Vai trò của Lifecycle Policy trong tối ưu chi phí và quản lý hệ thống
 
 Lifecycle Policy không chỉ giúp tự động hóa quá trình dọn dẹp Docker Image mà còn đóng vai trò quan trọng trong việc quản lý tài nguyên trên AWS.
 Thứ nhất là **tối ưu dung lượng lưu trữ**.
@@ -233,7 +231,7 @@ Với hệ thống RideNow, cả 7 repository đều sử dụng cùng một quy
 Nhờ đó, các service được quản lý theo cùng một chính sách, giúp việc bảo trì và mở rộng hệ thống trở nên thuận tiện hơn.
 Tuy nhiên, Lifecycle Policy chỉ giúp quản lý vòng đời image trong repository. Nó không thay thế các cơ chế sao lưu, quản lý phiên bản triển khai hoặc kiểm soát bảo mật của ứng dụng.
 
-### 4.6. Kết luận
+### 5.5.4.6. Kết luận
 
 Như vậy, trong phần này, em đã tìm hiểu và thực hiện cấu hình Lifecycle Rule thứ nhất trong Amazon ECR.
 Về mặt lý thuyết, Lifecycle Policy là cơ chế cho phép tự động quản lý vòng đời Docker Image dựa trên các điều kiện được thiết lập trước.
@@ -245,9 +243,9 @@ Tuy nhiên, quy tắc thứ nhất mới chỉ xử lý những Docker Image kh�
 Trong thực tế, các image vẫn được gắn tag cũng có thể tích lũy qua nhiều lần cập nhật phiên bản.
 Vì vậy, ở phần tiếp theo, em sẽ trình bày về **Lifecycle Rule thứ hai – Giới hạn tối đa 50 Docker Image trong mỗi repository**, nhằm quản lý số lượng image lưu trữ một cách toàn diện hơn.
 
-## 5. Cấu hình Lifecycle Rule thứ hai – Giữ tối đa 50 Docker Image trên Amazon ECR
+## 5.5.5. Cấu hình Lifecycle Rule thứ hai – Giữ tối đa 50 Docker Image trên Amazon ECR
 
-### 5.1. Tổng quan về quản lý số lượng Docker Image
+### 5.5.5.1. Tổng quan về quản lý số lượng Docker Image
 
 Sau khi hoàn thành Lifecycle Rule thứ nhất, với mục đích tự động xóa những Docker Image không có tag sau 14 ngày, em tiếp tục thực hiện cấu hình Lifecycle Rule thứ hai.
 Trước tiên, chúng ta cần hiểu tại sao phải giới hạn số lượng Docker Image được lưu trữ trong Amazon ECR.
@@ -259,7 +257,7 @@ Nếu không có chính sách quản lý, số lượng Docker Image sẽ ngày 
 Chính vì vậy, ngoài việc xóa image không có tag, hệ thống còn cần một cơ chế giới hạn tổng số lượng image được lưu trữ trong từng repository.
 Đây là mục đích của Lifecycle Rule thứ hai.”
 
-### 5.2. Khái niệm Image Count trong Amazon ECR
+### 5.5.5.2. Khái niệm Image Count trong Amazon ECR
 
 Trong Amazon ECR, Image Count là số lượng Docker Image được lưu trữ trong một repository.
 Khi xây dựng và đẩy các phiên bản Docker Image lên Amazon ECR, số lượng image có thể tăng lên theo thời gian.
@@ -272,7 +270,7 @@ Nhờ đó, repository có thể duy trì số lượng image trong phạm vi đ
 Tuy nhiên, cần lưu ý rằng giới hạn 50 image là chính sách quản lý lưu trữ, không có nghĩa Amazon ECR sẽ từ chối Docker Image mới khi repository đã có đủ 50 image.
 Thay vào đó, image mới vẫn có thể được push lên repository, sau đó Lifecycle Policy sẽ đánh giá và xử lý những image thuộc diện xóa.”
 
-### 5.3. Nguyên lý hoạt động của Lifecycle Rule với Image Status Any
+### 5.5.5.3. Nguyên lý hoạt động của Lifecycle Rule với Image Status Any
 
 Để hiểu rõ hơn về quy tắc thứ hai, chúng ta cần tìm hiểu tùy chọn Image Status trong Amazon ECR.
 Ở Lifecycle Rule thứ nhất, em đã lựa chọn Image Status là Untagged. Điều này có nghĩa quy tắc chỉ áp dụng cho những Docker Image không có tag.
@@ -285,7 +283,7 @@ Khi kết hợp Image Status Any với điều kiện Image Count bằng 50, h�
 Một điểm quan trọng là quy tắc này không chỉ xóa image không có tag mà còn có thể xóa những image vẫn còn tag phiên bản.
 Do đó, trước khi áp dụng trong môi trường Production, người quản trị cần kiểm tra để tránh xóa những phiên bản vẫn cần thiết cho hoạt động hoặc khôi phục hệ thống.”
 
-### 5.4. Cấu hình Lifecycle Rule thứ hai trên AWS Console
+### 5.5.5.4. Cấu hình Lifecycle Rule thứ hai trên AWS Console
 
 Đầu tiên, em truy cập dịch vụ Amazon Elastic Container Registry tại Region Asia Pacific Singapore, tương ứng với mã `ap-southeast-1`.
 Tiếp theo, em vào phần Private Repositories và lựa chọn repository `ridenow/user-service`.
@@ -310,7 +308,7 @@ Như vậy, cấu hình của quy tắc thứ hai bao gồm:
 - Match Criteria: `Image count more than 50`
 - Rule Action: `Expire`
 
-### 5.5. Kết hợp hai Lifecycle Rule trong hệ thống RideNow
+### 5.5.5.5. Kết hợp hai Lifecycle Rule trong hệ thống RideNow
 
 Sau khi lưu thành công, repository `ridenow/user-service` sẽ có tổng cộng hai Lifecycle Rule.
 Quy tắc thứ nhất có Priority bằng 1, áp dụng cho những image không có tag và đã tồn tại quá 14 ngày.
@@ -324,7 +322,7 @@ Cần lưu ý rằng Amazon ECR đánh giá các quy tắc trong cùng một Lif
 Sau khi kiểm tra cấu hình, em áp dụng cùng bộ hai Lifecycle Rule cho 6 repository còn lại trong hệ thống RideNow.
 Như vậy, cả 7 repository sẽ có cùng một cơ chế quản lý vòng đời Docker Image, với tổng cộng 14 Lifecycle Rule.
 
-### 5.6. Lợi ích của việc giới hạn số lượng Docker Image
+### 5.5.5.6. Lợi ích của việc giới hạn số lượng Docker Image
 
 Việc thiết lập Lifecycle Rule thứ hai mang lại một số lợi ích quan trọng đối với quá trình vận hành hệ thống RideNow.
 Đầu tiên là **kiểm soát dung lượng lưu trữ**.
@@ -340,7 +338,7 @@ Khi cả 7 repository sử dụng cùng một Lifecycle Policy, việc kiểm so
 Tuy nhiên, không nên xem việc giới hạn 50 image là một biện pháp bảo mật hay sao lưu dữ liệu.
 Lifecycle Policy chỉ quản lý việc lưu trữ và xóa image trong repository. Do đó, hệ thống vẫn cần có chiến lược quản lý phiên bản và khôi phục phù hợp, đặc biệt đối với những image đang được sử dụng trong môi trường Production.
 
-## 6. Áp dụng Lifecycle Policy cho toàn bộ 7 repository
+## 5.5.6. Áp dụng Lifecycle Policy cho toàn bộ 7 repository
 
 Sau khi hoàn thành hai Lifecycle Rule cho repository đầu tiên, em tiếp tục áp dụng cấu hình tương tự cho 6 repository còn lại.
 Như vậy, mỗi repository của hệ thống RideNow đều có hai quy tắc quản lý vòng đời.
@@ -349,9 +347,9 @@ Quy tắc thứ hai là duy trì tối đa 50 image trong mỗi repository.
 Với 7 repository, tổng cộng em cấu hình 14 lifecycle rule.
 Việc áp dụng cùng một bộ quy tắc giúp các repository có cách quản lý thống nhất, thuận tiện cho việc bảo trì và kiểm soát dung lượng lưu trữ.”
 
-## 7. Kiểm tra URI, xây dựng và triển khai Docker Image lên Amazon ECR
+## 5.5.7. Kiểm tra URI, xây dựng và triển khai Docker Image lên Amazon ECR
 
-### 7.1. Tổng quan về quá trình triển khai Docker Image
+### 5.5.7.1. Tổng quan về quá trình triển khai Docker Image
 
 Sau khi hoàn thành việc tạo 7 ECR Repository, cấu hình Scan on Push và thiết lập các Lifecycle Policy cho hệ thống RideNow, em tiếp tục thực hiện quá trình xây dựng và đưa Docker Image lên Amazon ECR.
 Trước tiên, chúng ta cần hiểu vai trò của Docker Image trong quá trình triển khai ứng dụng.
@@ -365,7 +363,7 @@ Như vậy, quy trình triển khai Container Image của RideNow có thể đư
 **Source Code → Docker Build → Docker Image → Docker Push → Amazon ECR → Amazon EKS**
 Trong phần thực hành này, em tập trung vào việc kiểm tra các repository, xây dựng Docker Image, đẩy image lên Amazon ECR và kiểm tra kết quả sau khi triển khai lên registry.
 
-### 7.2. Tìm hiểu Repository URI trong Amazon ECR
+### 5.5.7.2. Tìm hiểu Repository URI trong Amazon ECR
 
 Trước khi xây dựng và đẩy Docker Image, em cần xác định địa chỉ của các repository đã được tạo trong Amazon ECR.
 Mỗi repository trong ECR đều có một địa chỉ riêng, được gọi là **Repository URI**.
@@ -387,7 +385,7 @@ Ví dụ:
 Trong đó, `v1.0.0` là tag được sử dụng để xác định phiên bản image.
 Việc sử dụng tag giúp quản lý các phiên bản ứng dụng rõ ràng hơn, đồng thời hỗ trợ triển khai hoặc quay lại một phiên bản đã được lưu trữ khi cần thiết.”
 
-### 7.3. Kiểm tra Repository URI trên AWS Console và AWS CLI
+### 5.5.7.3. Kiểm tra Repository URI trên AWS Console và AWS CLI
 
 Tại danh sách Private Repositories, em kiểm tra các repository đã được tạo cho 7 service của hệ thống.
 Ở phần thông tin repository, Amazon ECR cung cấp URI tương ứng để phục vụ quá trình Push và Pull Docker Image.
@@ -403,7 +401,7 @@ Tiếp theo, em sử dụng lệnh `aws ecr describe-repositories` để truy xu
 Thông qua kết quả trả về, em có thể kiểm tra xem hệ thống đã có đầy đủ 7 repository và các địa chỉ URI đã được tạo chính xác hay chưa.
 Việc kiểm tra này rất quan trọng vì nếu sử dụng sai Account ID, Region hoặc Repository URI, Docker có thể không tìm thấy repository khi thực hiện thao tác Push Image.
 
-### 7.4. Khái niệm Dockerfile và Docker Build
+### 5.5.7.4. Khái niệm Dockerfile và Docker Build
 
 Sau khi xác định được Repository URI, em tiếp tục thực hiện việc xây dựng Docker Image cho các service của RideNow.
 Để hiểu quá trình này, trước tiên chúng ta cần phân biệt Dockerfile, Docker Image và Docker Container.
@@ -417,7 +415,7 @@ Quá trình tạo Docker Image từ Dockerfile được gọi là **Docker Build
 Trong hệ thống RideNow, mỗi service sẽ được đóng gói thành một image tương ứng, giúp các thành phần ứng dụng có thể được quản lý và triển khai độc lập.
 Điều này đặc biệt phù hợp với kiến trúc Microservices, bởi vì khi một service được cập nhật, nhóm phát triển có thể xây dựng image mới cho riêng service đó mà không bắt buộc phải xây dựng lại toàn bộ hệ thống.
 
-### 7.5. Xây dựng 7 Docker Image cho hệ thống RideNow
+### 5.5.7.5. Xây dựng 7 Docker Image cho hệ thống RideNow
 
 Đầu tiên, em sử dụng Docker Desktop để cung cấp Docker Engine phục vụ quá trình xây dựng Container Image.
 Tiếp theo, em mở mã nguồn hệ thống RideNow trong Visual Studio Code và sử dụng PowerShell để thực hiện các câu lệnh Docker.
@@ -439,7 +437,7 @@ Sau quá trình build, em sử dụng lệnh `docker images` để kiểm tra da
 
 Như vậy, sau giai đoạn này, các thành phần của RideNow đã được đóng gói thành những Container Image, sẵn sàng để đưa lên Amazon ECR.
 
-### 7.6. Cơ chế xác thực Docker với Amazon ECR
+### 5.5.7.6. Cơ chế xác thực Docker với Amazon ECR
 
 Trước khi thực hiện Push Docker Image, em cần thiết lập kết nối xác thực giữa Docker và Amazon ECR.
 Do các repository của RideNow được cấu hình ở chế độ Private, Docker không thể tự do đẩy hoặc tải image nếu không có quyền truy cập phù hợp.
@@ -455,7 +453,7 @@ Token xác thực của ECR có thời hạn hiệu lực là 12 giờ, vì vậ
 Tuy nhiên, việc đăng nhập thành công không có nghĩa là tài khoản được phép thực hiện mọi thao tác. Khả năng Push hoặc Pull Image vẫn phụ thuộc vào những quyền IAM và chính sách truy cập có hiệu lực.
 Nhờ cơ chế này, hệ thống có thể kiểm soát những danh tính được phép đưa Docker Image lên ECR, hạn chế các thao tác không được cấp quyền.
 
-### 7.7. Đẩy Docker Image lên Amazon ECR bằng Docker Push
+### 5.5.7.7. Đẩy Docker Image lên Amazon ECR bằng Docker Push
 
 Sau khi hoàn thành việc xác thực, em tiếp tục đẩy các Docker Image lên Amazon ECR.
 Thao tác này được gọi là **Docker Push**.
@@ -474,7 +472,7 @@ Nếu muốn triển khai phiên bản mới, em cần sử dụng tag mới, ch
 Cấu hình này giúp hạn chế việc vô tình ghi đè các phiên bản đã lưu trữ và hỗ trợ quá trình quản lý phiên bản ứng dụng.
 Sau khi hoàn thành Docker Push, các image của RideNow sẽ được lưu trữ trên Amazon ECR thay vì chỉ tồn tại trên máy phát triển.
 
-### 7.8. Kiểm tra Docker Image sau khi Push
+### 5.5.7.8. Kiểm tra Docker Image sau khi Push
 
 Sau khi đẩy Docker Image lên Amazon ECR, em tiến hành kiểm tra kết quả.
 Đầu tiên, em truy cập AWS Management Console và mở dịch vụ Amazon ECR.
@@ -492,7 +490,7 @@ Bên cạnh việc kiểm tra trên AWS Console, em cũng có thể sử dụng 
 Lệnh này cho phép truy xuất thông tin image, bao gồm tag, thời gian push và digest.
 Thông qua đó, em có thể xác minh Docker Image đã thực sự được lưu trữ trong đúng repository của hệ thống.
 
-### 7.9. Kiểm tra kết quả Scan on Push sau khi triển khai Image lên ECR
+### 5.5.7.9. Kiểm tra kết quả Scan on Push sau khi triển khai Image lên ECR
 
 Sau khi các Docker Image được push lên Amazon ECR, em tiếp tục kiểm tra kết quả quét bảo mật.
 Ở phần trước, em đã cấu hình **Basic Scanning kết hợp với Scan on Push** cho các repository có tiền tố `ridenow/`.
@@ -512,7 +510,7 @@ Sau đó, một Docker Image mới được xây dựng và đẩy lên ECR đ�
 Điều quan trọng cần lưu ý là **Scan on Push chỉ hỗ trợ phát hiện lỗ hổng, không tự động sửa chữa và cũng không mặc định ngăn chặn image có lỗ hổng được triển khai**.
 Do đó, kết quả quét vẫn cần được xem xét và kết hợp với các cơ chế kiểm soát trong quy trình CI/CD để đảm bảo yêu cầu bảo mật trước khi triển khai ứng dụng.
 
-### 7.10. Vai trò của quy trình Build và Push trong kiến trúc Microservices
+### 5.5.7.10. Vai trò của quy trình Build và Push trong kiến trúc Microservices
 
 Trong hệ thống RideNow, việc xây dựng và lưu trữ Docker Image trên Amazon ECR đóng vai trò quan trọng trong quá trình triển khai Microservices.
 Thứ nhất là **đảm bảo tính độc lập giữa các service**.
@@ -528,7 +526,7 @@ Cuối cùng là **hỗ trợ triển khai trên Amazon EKS**.
 Sau khi Docker Image được lưu trữ trên ECR, hệ thống Kubernetes trên Amazon EKS có thể sử dụng image tương ứng để khởi chạy các container, với điều kiện các thành phần triển khai đã được cấp quyền và cấu hình phù hợp.
 Nhờ đó, quá trình đưa ứng dụng từ mã nguồn lên môi trường vận hành trở nên có tổ chức, dễ quản lý và thuận tiện hơn khi hệ thống phát triển.
 
-## 8. Kết luận
+## 5.5.8. Kết luận
 
 Như vậy, trong phần này, em đã tìm hiểu và thực hiện quy trình xây dựng, lưu trữ và kiểm tra Docker Image trên Amazon ECR cho hệ thống RideNow.
 Về mặt lý thuyết, em đã trình bày các khái niệm Repository URI, Dockerfile, Docker Image, Docker Build, Docker Push, Image Tag và Image Digest.

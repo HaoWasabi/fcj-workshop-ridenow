@@ -8,11 +8,11 @@ pre : " <b> 5.10. </b> "
 
 This page publishes the web application. The page creates a private S3 bucket, a CloudFront distribution that serves the website and forwards `/api/*` and `/live*` to the load balancer, and an optional IAM role for GitHub Actions to use when publishing. Do this page last, after the `ridenow` Ingress has an ALB address (5.8) and the seven workloads are running (5.9). The distribution needs that ALB address as the API origin.
 
-## Create the resources
+## 5.10.1. Create the resources
 
 Open the AWS console in Region Asia Pacific (Singapore) `ap-southeast-1`. Create resources in this order: bucket, origin access control, function, distribution, bucket policy, then optional OIDC provider and role.
 
-### 1. S3 bucket (`SiteBucket`)
+### 5.10.1.1. S3 bucket (`SiteBucket`)
 
 **Create bucket**
 
@@ -46,7 +46,7 @@ Open the AWS console in Region Asia Pacific (Singapore) `ap-southeast-1`. Create
 7. Select **Create rule**.
 ![Create rule button](/fcj-workshop-ridenow/images/5-Workshop/5.10-Frontend/s3-create-rule.png)
 
-### 2. Origin access control (`OriginAccessControl`)
+### 5.10.1.2. Origin access control (`OriginAccessControl`)
 
 1. Go to **CloudFront -> Security -> Origin access -> Create control setting**.
 ![CloudFront Origin access control interface](/fcj-workshop-ridenow/images/5-Workshop/5.10-Frontend/cloudfront-origin-access-control.png)
@@ -58,7 +58,7 @@ Open the AWS console in Region Asia Pacific (Singapore) `ap-southeast-1`. Create
 6. Select **Create**.
 ![Create origin access control button](/fcj-workshop-ridenow/images/5-Workshop/5.10-Frontend/cloudfront-oac-create.png)
 
-### 3. SPA rewrite function (`SpaRewriteFunction`)
+### 5.10.1.3. SPA rewrite function (`SpaRewriteFunction`)
 
 1. Go to **CloudFront -> Functions -> Create function**.
 ![CloudFront Functions interface](/fcj-workshop-ridenow/images/5-Workshop/5.10-Frontend/cloudfront-functions-console.png)
@@ -86,7 +86,7 @@ function handler(event) {
 ![Publish tab](/fcj-workshop-ridenow/images/5-Workshop/5.10-Frontend/cloudfront-function-publish-tab.png)
 ![Publish function button](/fcj-workshop-ridenow/images/5-Workshop/5.10-Frontend/cloudfront-function-publish-button.png)
 
-### 4. CloudFront distribution (`Distribution`)
+### 5.10.1.4. CloudFront distribution (`Distribution`)
 
 **Create distribution**
 
@@ -218,7 +218,7 @@ CLOUDFRONT_ID=E1ABC....
 CLOUDFRONT_DOMAIN=d1abc....cloudfront.net
 ```
 
-### 5. Bucket policy (`SiteBucketPolicy`)
+### 5.10.1.5. Bucket policy (`SiteBucketPolicy`)
 
 Print the policy. The policy contains your bucket, account, and distribution, so you don't have to type manually:
 
@@ -266,7 +266,7 @@ EOF
 4. Select **Save changes**.
 ![Save changes button for bucket policy](/fcj-workshop-ridenow/images/5-Workshop/5.10-Frontend/s3-bucket-policy-save.png)
 
-### 6. GitHub OIDC provider (optional, only when publishing via GitHub)
+### 5.10.1.6. GitHub OIDC provider (optional, only when publishing via GitHub)
 
 Check if the provider already exists in your account:
 
@@ -285,7 +285,7 @@ Expected result: an ARN if the provider already exists, or an empty line if not.
 5. Select **Add provider**.
 ![Add provider button](/fcj-workshop-ridenow/images/5-Workshop/5.10-Frontend/iam-add-provider.png)
 
-### 7. Deploy role (`DeployRole`, optional)
+### 5.10.1.7. Deploy role (`DeployRole`, optional)
 
 Copy `<GITHUB_REPO>` from your GitHub repository address (see Set variables) before running the next command block. The trust policy only allows jobs from that repository running in GitHub Environment `prod`. Print both policies:
 
@@ -373,7 +373,7 @@ The first document is the trust policy, the second document is the permissions p
 ![Maximum session duration setting](/fcj-workshop-ridenow/images/5-Workshop/5.10-Frontend/iam-session-duration-edit.png)
 3. Select **Save changes**.
 
-## Values to record
+## 5.10.2. Values to record
 
 Run this command block now. The block reads the deploy role ARN if the role exists, and prints all values from this page:
 
@@ -406,11 +406,11 @@ APP_ORIGIN to copy into 5.9: https://d1abc....cloudfront.net
 
 Why these two values are Placeholders: `<APP_ORIGIN>` is the only value 5.9 needs from this page, and 5.9 comes earlier in the execution order, so you bring it back manually. Copy the value from the last line of the command block above to your notes, then paste it into `<APP_ORIGIN>` in 5.9. `<GITHUB_REPO>` is a repository you choose yourself, so no command can look it up. Copy it from the repository address on GitHub.
 
-## Post-deploy steps
+## 5.10.3. Post-deploy steps
 
 Run these steps from the root directory of the RideNow repository, in the shell where you ran the command blocks above. You need `pnpm` to build. The GitHub setup section also needs the `gh` CLI logged into your account.
 
-### 1. First publish
+### 5.10.3.1. First publish
 
 Build with the CloudFront domain as API base, upload `assets/*` with long cache time and the rest with `no-cache`, then invalidate `/index.html`:
 
@@ -429,7 +429,7 @@ aws cloudfront create-invalidation --distribution-id "$CLOUDFRONT_ID" --paths "/
 
 Expected result: build completes, the two sync commands list uploaded files, and the last line is the invalidation ID with `InProgress`.
 
-### 2. GitHub setup (only if you created the deploy role)
+### 5.10.3.2. GitHub setup (only if you created the deploy role)
 
 Copy `<GITHUB_REPO>` from your repository address (see Set variables) before running this command block. The block creates GitHub Environment `prod` with you as required reviewer, then sets two variables that the publish workflow reads:
 
@@ -446,7 +446,7 @@ Expected result: `prod`, then a list with `AWS_DEPLOY_ROLE_ARN` and `AWS_REGION`
 
 Required reviewer needs a public repository or paid GitHub plan. The workflow job must run in GitHub Environment `prod`, because the role trust policy only accepts that subject.
 
-### 3. Roll back
+### 5.10.3.3. Roll back
 
 The bucket has versioning enabled and each publish never deletes files in `assets/`, so rollback only needs to restore `index.html`.
 
@@ -471,7 +471,7 @@ aws cloudfront create-invalidation --distribution-id "$CLOUDFRONT_ID" --paths "/
 
 Expected result: a new version ID, then the invalidation ID with `InProgress`. Noncurrent versions expire after 30 days. To roll back further, checkout an older commit and repeat the first publish step.
 
-## Verify
+## 5.10.4. Verify
 
 Run these commands in the same shell:
 

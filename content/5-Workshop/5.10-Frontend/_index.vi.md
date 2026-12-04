@@ -8,11 +8,11 @@ pre : " <b> 5.10. </b> "
 
 Trang này xuất bản ứng dụng web. Trang tạo một bucket S3 riêng tư, một distribution CloudFront phục vụ website và chuyển `/api/*` cùng `/live*` tới load balancer, và một IAM role tùy chọn để GitHub Actions dùng khi xuất bản. Hãy làm trang này sau cùng, sau khi Ingress `ridenow` đã có địa chỉ ALB (5.8) và bảy workload đang chạy (5.9). Distribution cần địa chỉ ALB đó làm API origin.
 
-## Create the resources
+## 5.10.1. Create the resources
 
 Mở AWS console ở Region Asia Pacific (Singapore) `ap-southeast-1`. Tạo các tài nguyên theo thứ tự: bucket, origin access control, function, distribution, bucket policy, rồi OIDC provider và role tùy chọn.
 
-### 1. S3 bucket (`SiteBucket`)
+### 5.10.1.1. S3 bucket (`SiteBucket`)
 
 **Tạo bucket**
 
@@ -46,7 +46,7 @@ Mở AWS console ở Region Asia Pacific (Singapore) `ap-southeast-1`. Tạo cá
 7. Chọn **Create rule**.
 ![Nút Create rule](/fcj-workshop-ridenow/images/5-Workshop/5.10-Frontend/s3-create-rule.png)
 
-### 2. Origin access control (`OriginAccessControl`)
+### 5.10.1.2. Origin access control (`OriginAccessControl`)
 
 1. Vào **CloudFront -> Security -> Origin access -> Create control setting**.
 ![Giao diện CloudFront Origin access control](/fcj-workshop-ridenow/images/5-Workshop/5.10-Frontend/cloudfront-origin-access-control.png)
@@ -57,7 +57,7 @@ Mở AWS console ở Region Asia Pacific (Singapore) `ap-southeast-1`. Tạo cá
 ![Cấu hình Origin access control](/fcj-workshop-ridenow/images/5-Workshop/5.10-Frontend/cloudfront-oac-signing.png)
 6. Chọn **Create**.
 ![Nút Create origin access control](/fcj-workshop-ridenow/images/5-Workshop/5.10-Frontend/cloudfront-oac-create.png)
-### 3. SPA rewrite function (`SpaRewriteFunction`)
+### 5.10.1.3. SPA rewrite function (`SpaRewriteFunction`)
 
 1. Vào **CloudFront -> Functions -> Create function**.
 ![Giao diện CloudFront Functions](/fcj-workshop-ridenow/images/5-Workshop/5.10-Frontend/cloudfront-functions-console.png)
@@ -86,7 +86,7 @@ function handler(event) {
 
 ![Tab Publish](/fcj-workshop-ridenow/images/5-Workshop/5.10-Frontend/cloudfront-function-publish-tab.png)
 ![Nút Publish function](/fcj-workshop-ridenow/images/5-Workshop/5.10-Frontend/cloudfront-function-publish-button.png)
-### 4. CloudFront distribution (`Distribution`)
+### 5.10.1.4. CloudFront distribution (`Distribution`)
 
 **Tạo distribution**
 
@@ -212,7 +212,7 @@ CLOUDFRONT_ID=E1ABC....
 CLOUDFRONT_DOMAIN=d1abc....cloudfront.net
 ```
 
-### 5. Bucket policy (`SiteBucketPolicy`)
+### 5.10.1.5. Bucket policy (`SiteBucketPolicy`)
 
 In policy ra. Policy chứa bucket, tài khoản và distribution của bạn, nên bạn không phải gõ tay:
 
@@ -259,7 +259,7 @@ EOF
 ![Form chỉnh sửa Bucket policy](/fcj-workshop-ridenow/images/5-Workshop/5.10-Frontend/s3-bucket-policy-json.png)
 4. Chọn **Save changes**.
 ![Nút Save changes cho bucket policy](/fcj-workshop-ridenow/images/5-Workshop/5.10-Frontend/s3-bucket-policy-save.png)
-### 6. GitHub OIDC provider (tùy chọn, chỉ khi xuất bản bằng GitHub)
+### 5.10.1.6. GitHub OIDC provider (tùy chọn, chỉ khi xuất bản bằng GitHub)
 
 Kiểm tra provider đã có trong tài khoản chưa:
 
@@ -277,7 +277,7 @@ Kết quả mong đợi: một ARN nếu provider đã tồn tại, hoặc một
 ![Cấu hình OIDC provider](/fcj-workshop-ridenow/images/5-Workshop/5.10-Frontend/iam-oidc-configuration.png)
 5. Chọn **Add provider**.
 ![Nút Add provider](/fcj-workshop-ridenow/images/5-Workshop/5.10-Frontend/iam-add-provider.png)
-### 7. Deploy role (`DeployRole`, tùy chọn)
+### 5.10.1.7. Deploy role (`DeployRole`, tùy chọn)
 
 Hãy sao chép `<GITHUB_REPO>` từ địa chỉ repository GitHub của bạn (xem Set variables) trước khi chạy khối lệnh tiếp theo. Trust policy chỉ cho phép các job của repository đó chạy trong GitHub Environment `prod`. In cả hai policy:
 
@@ -364,7 +364,7 @@ Tài liệu đầu tiên là trust policy, tài liệu thứ hai là permissions
 ![Cài đặt Maximum session duration](/fcj-workshop-ridenow/images/5-Workshop/5.10-Frontend/iam-session-duration-edit.png)
 3. Chọn **Save changes**.
 
-## Values to record
+## 5.10.2. Values to record
 
 Chạy khối lệnh này ngay bây giờ. Khối lệnh đọc ARN của deploy role nếu role tồn tại, và in mọi giá trị của trang này:
 
@@ -397,11 +397,11 @@ APP_ORIGIN to copy into 5.9: https://d1abc....cloudfront.net
 
 Lý do hai giá trị này là Placeholder: `<APP_ORIGIN>` là giá trị duy nhất 5.9 cần từ trang này, mà 5.9 đứng trước trong thứ tự thực hiện, nên bạn mang nó quay lại bằng tay. Hãy sao chép giá trị từ dòng cuối của khối lệnh trên vào tệp ghi chú, rồi dán vào `<APP_ORIGIN>` ở 5.9. `<GITHUB_REPO>` là repository do bạn tự chọn, nên không lệnh nào tra được. Hãy sao chép nó từ địa chỉ repository trên GitHub.
 
-## Post-deploy steps
+## 5.10.3. Post-deploy steps
 
 Chạy các bước này từ thư mục gốc của repository RideNow, trong shell mà bạn đã chạy các khối lệnh ở trên. Bạn cần `pnpm` để build. Phần thiết lập GitHub còn cần CLI `gh` đã đăng nhập vào tài khoản của bạn.
 
-### 1. First publish
+### 5.10.3.1. First publish
 
 Build với domain CloudFront làm API base, tải `assets/*` lên với thời gian cache dài và phần còn lại với `no-cache`, rồi invalidate `/index.html`:
 
@@ -420,7 +420,7 @@ aws cloudfront create-invalidation --distribution-id "$CLOUDFRONT_ID" --paths "/
 
 Kết quả mong đợi: build hoàn tất, hai lệnh sync liệt kê các tệp đã tải lên, và dòng cuối là ID của invalidation cùng `InProgress`.
 
-### 2. GitHub setup (chỉ khi bạn đã tạo deploy role)
+### 5.10.3.2. GitHub setup (chỉ khi bạn đã tạo deploy role)
 
 Hãy sao chép `<GITHUB_REPO>` từ địa chỉ repository của bạn (xem Set variables) trước khi chạy khối lệnh này. Khối lệnh tạo GitHub Environment `prod` với bạn là người duyệt bắt buộc, rồi đặt hai biến mà workflow xuất bản đọc:
 
@@ -437,7 +437,7 @@ Kết quả mong đợi: `prod`, rồi một danh sách có `AWS_DEPLOY_ROLE_ARN
 
 Người duyệt bắt buộc cần repository công khai hoặc gói GitHub trả phí. Job của workflow phải chạy trong GitHub Environment `prod`, vì trust policy của role chỉ chấp nhận subject đó.
 
-### 3. Roll back
+### 5.10.3.3. Roll back
 
 Bucket bật versioning và mỗi lần xuất bản không bao giờ xóa tệp trong `assets/`, nên rollback chỉ cần khôi phục `index.html`.
 
@@ -462,7 +462,7 @@ aws cloudfront create-invalidation --distribution-id "$CLOUDFRONT_ID" --paths "/
 
 Kết quả mong đợi: một version ID mới, rồi ID của invalidation cùng `InProgress`. Các phiên bản noncurrent hết hạn sau 30 ngày. Để quay lại xa hơn, hãy checkout commit cũ hơn và lặp lại bước first publish.
 
-## Verify
+## 5.10.4. Verify
 
 Chạy các lệnh sau trong cùng shell:
 

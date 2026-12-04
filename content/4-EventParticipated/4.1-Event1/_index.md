@@ -1,181 +1,79 @@
 ---
-title: "AWS Cloud & AI Day 2026: HCMC Watch Party"
-date: 2026-09-29
+title: "Prove It Arena"
+date: 2026-10-31
 weight: 1
 chapter: false
 pre: " <b> 4.1. </b> "
 ---
 
-**Date:** September 29, 2026
-
 ### Event Objectives
 
-AWS Cloud & AI Day 2026 – HCMC Watch Party served as a bridge between the technology community in Ho Chi Minh City and the main event in Hanoi. Through insightful presentations and interactive discussions, the event provided Cloud & AI Builders with valuable opportunities to expand their technical knowledge, explore emerging technology trends, and exchange practical implementation experiences.
+- Bring everything learned from the two previous sessions - **Day 01: Govern** (AI Agent governance) and **Day 02: Investigate** (root cause analysis) - into a live competition with strict time limits.
+- Review a cloud architecture against the **5 pillars of the AWS Well-Architected Framework** in Round 1, then investigate an active incident in an unfamiliar environment in Round 2.
+- Practise writing a structured technical report (**Investigation Dossier**) using a four-label evidence system: *Verified, Inferred, Assumed, Blocked*, and refine arguments across iterations using **AI Judge** feedback.
+- Complete the full set of three practice artefacts (*Portfolio Artifacts*) to earn the **Agentic Cloud Operator** certification, and compete for the **Prove It Champion / Runner-up** title and a spot in the **CloudThinker Ambassador Program**.
 
-The key objectives of the event included:
+### Highlights
 
-- Gaining insights into Cloud and AI development strategies from AWS leaders and industry experts through the keynote sessions in Hanoi.
-- Exploring emerging Agentic AI trends and their potential applications in real-world business scenarios.
-- Developing a deeper understanding of modern data foundations to support the development of AI-powered solutions.
-- Exploring strategies for modernizing applications and infrastructure on the cloud.
-- Exchanging practical experiences and discussing technical challenges with Solution Architects, Developers, and the AWS Builder community.
-- Expanding professional networks, sharing knowledge, and exploring collaboration opportunities with more than 300 members of the technology community in Ho Chi Minh City.
+#### Arena Overview & Rules (Prove It Arena)
 
-### Event Highlights
+- **Event details:** The event took place on **19/09/2026** across three venues: Ho Chi Minh City (AWS office, 26th floor, Bitexco Financial Tower), Hanoi, and Da Nang. This session closed the **CloudThinker × FCAJ** workshop series.
+- **Competition format:**
+  * Each team consists of 1–4 members who log in to `arena.cloudthinker.io` using a team code and receive **two completely new cloud environments** - no credential setup required.
+  * **Read-only, no modifications:** the AI Agent can only view resources, configurations, telemetry, and logs. No infrastructure changes or Secrets reads are permitted. Every remediation proposal in the report must name an *owner* - the person authorised to approve it.
+  * **Redaction of sensitive data:** Account IDs, ARNs, endpoints, hostnames, and customer data must be redacted before submission.
+- **150-minute schedule:**
+  1. **Leadership Intro & Briefing (20 min):** opening, rule explanation, countdown clock and leaderboard introduction.
+  2. **Community Share (30 min):** three teams representing three cities present outstanding reports from Day 01 and Day 02, while all teams log in to the Arena.
+  3. **Round 1 – Find the Gaps (25 min · 30 points):** assess the system against 5 pillars; leaderboard is public.
+  4. **Break (10 min):** rest period and Round 1 submission gate closes.
+  5. **Round 2 – Find the Cause (45 min · 70 points):** investigate the incident; leaderboard is hidden until the reveal.
+  6. **Reveal and Close (20 min):** scores revealed, organisers walk through the model answers, and the **Prove It Champion** and **Runner-up** for each region are announced.
 
-**1. Keynote from Hanoi – Cloud & AI Strategic Direction**
+#### AI Judge Scoring Mechanism & Submission Strategy
 
-- Attended the live-streamed keynote sessions featuring insights from AWS leaders and industry experts.
-- Gained an understanding of the vision, strategies, and future direction of Cloud and AI technologies in the Vietnamese market.
-- Explored recent innovations, services, and features within the AWS ecosystem.
+- **How the AI Judge scores:**
+  * Each round accepts **one Markdown file (`report.md`)** per submission. Saving drafts via **Save version** is unlimited.
+  * Official grading (**Mark final & grade**) is allowed a maximum of **3 times per round**, with a mandatory **3-minute wait** between attempts.
+  * The **AI Judge** grades each submission 3 times independently and uses the **median score**, accompanied by a brief comment. It does not reveal model answers and does not access the environment on the team's behalf.
+  * The **highest score** across all official attempts counts; ties are broken by the earlier submission time.
+- **Strategy - submit early:**
+  * Press `Mark final & grade` for the first time around **T+10** (Round 1) and **T+25** (Round 2) rather than waiting until the last minute. The AI Judge's first-attempt feedback shows where evidence is missing, allowing the team to improve in attempts two and three.
 
-**2. Agentic AI – The Next Generation of Autonomous AI**
+#### Round Details & Standard Report Structure
 
-- Explored the fundamental principles and architecture of Agentic AI, including its ability to reason, plan, and execute tasks autonomously.
-- Examined the differences between Agentic AI, Generative AI, and Predictive AI.
-- Discovered practical use cases, including intelligent assistants, workflow automation, and decision-support systems.
-- Learned how Amazon Bedrock, AWS Lambda, and AWS Step Functions can be combined to build AI agent solutions.
-- Examined the challenges involved in transitioning AI solutions from Proof of Concept (PoC) to production environments.
+- **Round 1: Find the Gaps (25 min, 30% of total score)**
+  * **Task:** survey the environment across 5 pillars (*Cost Optimization, Security, Performance Efficiency, Reliability, Operational Excellence*), distinguishing genuine risks backed by *raw output* from false positives.
+  * **Report has 3 sections:**
+    + `01. What we looked at`: scope scanned and areas blocked by permissions (**Blocked**).
+    + `02. What we would fix`: findings ranked by descending impact, each with pillar, evidence (*Source, Scope, Time*), and a *Verified / Inferred / Assumed* label.
+    + `03. What needs a person`: changes requiring human approval (with *owner*) and findings proactively dropped with justification.
+- **Round 2: Find the Cause (45 min, 70% of total score)**
+  * **Task:** start from the user-facing symptom; do not trust dashboards showing *healthy*. The team must identify what broke, for whom, and when - forming **at least 2 competing hypotheses (H1, H2)** - and find a measurement or query capable of ruling out the incorrect one.
+  * **Report has 5 sections:**
+    + `01. Question and scope`: incident definition and access limitations.
+    + `02. Hypotheses, one ruled out`: H1, H2, with the queries and timestamps used to eliminate the wrong hypothesis.
+    + `03. Evidence`: raw data (*Source, Scope, Time*) with standard labels.
+    + `04. Mechanism`: causal chain from symptom to the changed resource, with any *unproven edge* explicitly noted.
+    + `05. Root cause and response`: identify the resource with a **dated configuration change** as *Root cause*, separate from *Contributing factors*, including remediation steps, approver, and post-fix verification.
 
-**3. Data Foundation – Building a Modern Data Platform**
+### Key Takeaways
 
-- Gained a deeper understanding of the importance of data foundations in developing effective and reliable AI solutions.
-- Explored Data Lake and Data Warehouse architectures on AWS.
-- Learned best practices for data governance, security, and compliance.
-- Explored approaches to optimizing large-scale data storage, querying, and processing costs using Amazon S3, AWS Glue, and Amazon Athena.
-- Understood the importance of establishing high-quality data foundations to support AI model training and inference.
+- **Fast Feedback Loop:** submitting a structured assessment early to receive critique - from the AI Judge or a teammate - is far more effective than holding all data until the last minute. This principle applies equally to live competitions and real-world operations.
+- **Quality over quantity:** a single finding with clear *raw output* and *Source – Scope – Time* scores significantly higher than a spread of speculative observations.
+- **Technical honesty:** explicitly marking **Blocked** areas, unproven causal links, or concluding "insufficient evidence" alongside the logs already checked is the mark of a professional cloud operator.
+- **Separating Root Cause from Response:** a complete remediation proposal does not stop at naming the symptom. It must identify the specific change, the *owner* authorised to approve it, and the test that confirms the system has recovered.
 
-**4. Cloud Modernization – Strategies for Modernizing IT Infrastructure**
+### Experience at the Event
 
-- Explored approaches to migrating on-premises workloads to the cloud using the 7 Rs migration strategies.
-- Learned how legacy applications can be modernized through container-based and serverless architectures.
-- Examined strategies for optimizing resource utilization, operational costs, and system performance on AWS.
-- Understood the importance of maintaining security and compliance throughout the modernization process.
-- Gained practical insights from real-world implementations and digital transformation experiences shared by Vietnamese enterprises.
+Prove It Arena (Day 03) was an intense and dramatic experience, condensing the full essence of the three-session workshop series into 70 minutes of live competition on a real-time leaderboard.
 
-**5. Interactive Discussions – Practical Knowledge and Experience Sharing**
+- **Most memorable moment:** the race against the clock in Round 2 with the leaderboard locked, the whole team dividing roles seamlessly - one driving the AI Agent to query logs, another challenging hypotheses, and another editing the Markdown report to squeeze every point from the AI Judge.
 
-- Participated in in-depth discussions about the challenges of deploying AI solutions in production environments.
-- Learned practical approaches to AWS resource management and cost optimization from experienced practitioners.
-- Discussed technical challenges and explored potential solutions with AWS Solution Architects.
-- Exchanged technical knowledge, implementation experiences, and different perspectives with fellow AWS Builders.
-- Expanded learning opportunities through real-world challenges and practical solutions shared during the event.
-
-### Key Learnings
-
-**1. Agentic AI – The Next Evolution of Artificial Intelligence**
-
-- Agentic AI extends beyond content generation by enabling AI systems to reason, plan, and autonomously execute tasks to achieve specific objectives.
-- Building an effective AI agent system requires the integration of multiple components, including Large Language Models (LLMs), memory systems, external tools, and orchestration mechanisms.
-- Reliability, hallucination mitigation, cost management, and system monitoring are critical considerations when deploying AI agents in real-world environments.
-- Amazon Bedrock Agents simplifies the development, integration, and deployment of AI agent solutions on AWS.
-
-**2. Data Foundation – A Critical Enabler of AI Success**
-
-- Data quality is one of the most important factors influencing the accuracy, reliability, and effectiveness of AI solutions.
-- A modern data foundation should provide scalable storage, flexible data processing capabilities, and robust data governance.
-- Data catalogs and metadata management play essential roles in improving data discoverability, accessibility, and reusability.
-- Real-time data pipelines are becoming increasingly important for AI applications that require continuously updated information.
-
-**3. Cloud Modernization – A Continuous Journey of Improvement**
-
-- Cloud migration is only the beginning of the modernization journey. Long-term value comes from continuous optimization, innovation, and operational improvements.
-- Organizations must balance migration speed, architectural quality, and resource efficiency to ensure long-term sustainability.
-- People, operational processes, and organizational capabilities are just as important as technical solutions.
-- Differences between cloud and on-premises cost models require organizations to rethink resource management, proactively monitor spending, and continuously optimize costs.
-
-**4. Community Learning – Professional Growth Through Knowledge Sharing**
-
-- Learning from real-world implementation experiences helps identify potential risks, avoid common mistakes, and improve problem-solving capabilities.
-- Exposure to diverse perspectives from Solution Architects, Developers, Architects, and Managers contributes to a more comprehensive understanding of technology.
-- Networking creates opportunities for professional collaboration, knowledge exchange, and mutual support throughout career development.
-- Actively sharing knowledge with the community is an effective way to reinforce personal understanding, strengthen technical capabilities, and contribute to the growth of the AWS Builder ecosystem.
-
-### Application to Work
-
-**1. Exploring and Implementing Agentic AI Solutions**
-
-- Identify business processes and repetitive tasks that could benefit from AI-powered automation.
-- Develop Proof of Concept (PoC) solutions using Amazon Bedrock Agents to evaluate their potential for intelligent chatbots and workflow automation.
-- Establish appropriate guardrails, monitoring mechanisms, and reliability assessments before deploying AI agents into production environments.
-- Evaluate Return on Investment (ROI) using multiple criteria, including cost savings, processing time, productivity, and work quality improvements.
-
-**2. Assessing and Improving Data Infrastructure**
-
-- Review existing data architectures, focusing on storage capabilities, processing efficiency, and data governance.
-- Implement data catalogs to improve data discoverability, accessibility, and reusability across different systems.
-- Establish data quality validation and monitoring mechanisms to ensure accuracy, consistency, and reliability.
-- Explore real-time data pipelines based on business requirements and the specific needs of AI applications.
-
-**3. Developing a Cloud Modernization Roadmap**
-
-- Assess existing workloads and identify limitations within on-premises infrastructure and legacy cloud applications.
-- Prioritize modernization initiatives based on business value, technical feasibility, and available implementation resources.
-- Conduct pilot implementations on selected applications to evaluate effectiveness, identify risks, and refine modernization processes.
-- Document implementation experiences and develop reusable architectural patterns and practices for future projects.
-
-**4. Maintaining a Continuous AWS Cost Optimization Strategy**
-
-- Establish a resource tagging strategy to categorize, monitor, and manage AWS costs across different projects and teams.
-- Utilize AWS Cost Explorer and AWS Trusted Advisor to analyze spending, identify underutilized resources, and discover optimization opportunities.
-- Perform regular right-sizing assessments based on actual resource utilization and operational requirements.
-- Consider AWS Savings Plans and Reserved Instances for workloads with stable and predictable usage patterns.
-- Develop a proactive cost management mindset that balances performance, reliability, and investment efficiency.
-
-**5. Strengthening Connections Within the AWS Community**
-
-- Actively participate in AWS User Groups, workshops, meetups, and technology events to stay updated with industry developments.
-- Share accumulated knowledge and practical implementation experiences through technical articles, documentation, and presentations.
-- Explore collaboration opportunities with fellow AWS Builders through practical projects and open-source initiatives.
-- Support and mentor new community members by sharing knowledge and practical experiences.
-- Maintain a commitment to continuous learning, professional development, and meaningful contributions to the AWS community in Vietnam.
-
-### Event Experience
-
-AWS Cloud & AI Day 2026 – HCMC Watch Party was a memorable and rewarding experience, not only because of the valuable technical knowledge shared throughout the event but also because of the enthusiasm and strong sense of connection within the AWS Builder community in southern Vietnam.
-
-Hosted at the AWS office in Ho Chi Minh City, the event offered a modern, professional, and welcoming environment that encouraged learning, knowledge sharing, and professional networking.
-
-**Event Experience Highlights:**
-
-**High-Quality Event Organization and Livestream Experience**
-
-- The well-prepared presentation and audio systems ensured a smooth experience when following the keynote sessions from Hanoi.
-- The Watch Party format created an engaging experience, allowing participants to feel connected to the main event despite the geographical distance.
-- Professional event organization enabled knowledge-sharing activities and interactive discussions to take place seamlessly.
-
-**Interactive Engagement and In-Depth Discussions**
-
-- Beyond watching the keynote sessions, participants had opportunities to engage in direct discussions on various technology topics.
-- Q&A sessions with AWS Solution Architects helped clarify technical concepts and address real-world implementation challenges.
-- Informal conversations during breaks provided fresh perspectives on system architecture, AI applications, and AWS solution optimization.
-- Community members openly shared their experiences, challenges, and problem-solving approaches from real-world projects.
-
-**Professional Networking Opportunities**
-
-- The event brought together more than 300 Builders, Architects, Developers, and technology leaders, creating a diverse and dynamic networking environment.
-- Participants had opportunities to connect with like-minded professionals who shared a passion for Cloud and AI technologies.
-- Meaningful professional relationships were established, opening opportunities for future collaboration.
-- The event provided valuable insights into how different organizations and engineering teams leverage AWS to solve real-world business challenges.
-
-**Strong AWS Community Spirit**
-
-- The enthusiasm, openness, and willingness of community members to support one another were evident throughout the event.
-- Every question and perspective was respected, encouraging open communication and constructive discussions.
-- A shared passion for technology and continuous learning was reflected in every interaction.
-- The experience strengthened my sense of belonging and motivation to grow within the AWS Builder community in Vietnam.
-
-**Practical Takeaways and Personal Reflections**
-
-What I valued most about the event was not only the technical knowledge delivered through keynote sessions and technical discussions but also the opportunity to learn from the practical experiences of fellow AWS Builders.
-
-Their insights into implementation challenges, lessons learned from mistakes, and effective problem-solving approaches helped broaden my perspective, reinforce my technical understanding, and develop more effective approaches for future projects.
-
-The event also reinforced my belief that professional growth in technology is driven not only by individual effort but also by the collective strength of a supportive community.
-
-Connecting with people who share the same passion for technology and are willing to exchange knowledge and support one another provides strong motivation to continue learning, strengthen my technical capabilities, and explore new opportunities in Cloud and AI.
+- **What we achieved:** Completed the full three-day practice series with all three Portfolio Artifacts (Agentic Cloud Review, Incident Report, Investigation Dossier), and gained a solid command of the methodology for working with AI Agents in a safe, controlled, and evidence-based manner on Cloud & Kubernetes infrastructure.
 
 ### Event Photos
 
-![AWS Cloud & AI Day Watch Party](/fcj-workshop-ridenow/images/4-EventParticipated/4.2-Event2/1.png)
+![Prove It Arena - Photo 1](/images/4-EventParticipated/4.1-Event1/event1.jpg)
 
+![Prove It Arena - Photo 2](/images/4-EventParticipated/4.1-Event1/event1a.jpg)

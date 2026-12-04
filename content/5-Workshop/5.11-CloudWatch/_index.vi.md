@@ -6,7 +6,7 @@ chapter : false
 pre : " <b> 5.11. </b> "
 ---
 
-## Tổng quan
+## 5.11.1. Tổng quan
 
 Trong phần này, bạn sẽ thiết lập giám sát toàn diện cho RideNow platform với CloudWatch, bao gồm:
 
@@ -16,11 +16,11 @@ Trong phần này, bạn sẽ thiết lập giám sát toàn diện cho RideNow 
 - **Log Groups** cho EKS cluster và Fargate pods
 - **Saved Queries** để phân tích logs theo trace ID và lỗi
 
-## Quy ước chung
+## 5.11.2. Quy ước chung
 
 Hai quy ước này áp dụng cho **tất cả** các CloudWatch Alarm trong hướng dẫn:
 
-### 1. Datapoints to alarm
+### 5.11.2.1. Datapoints to alarm
 
 CloudFormation template chỉ thiết lập `EvaluationPeriods`. Khi tạo alarm trên AWS Console, bạn cần đặt:
 
@@ -30,7 +30,7 @@ CloudFormation template chỉ thiết lập `EvaluationPeriods`. Khi tạo alarm
 
 **Ý nghĩa:** Cả 3 lần đánh giá liên tiếp đều phải vi phạm ngưỡng thì alarm mới chuyển sang trạng thái `In alarm`.
 
-### 2. Cấu hình SNS notifications
+### 5.11.2.2. Cấu hình SNS notifications
 
 Tất cả alarms sử dụng SNS topic: `ridenow-prod-alarms`
 
@@ -46,9 +46,9 @@ Bạn sẽ nhận email khi alarm chuyển sang trạng thái cảnh báo hoặc
 
 ---
 
-## Các bước triển khai
+## 5.11.3. Các bước triển khai
 
-### Bước 1: Tạo Pod Log Group
+### 5.11.3.1. Bước 1: Tạo Pod Log Group
 
 Fargate log router yêu cầu log group phải tồn tại trước (với `auto_create_group: false`).
 
@@ -73,7 +73,7 @@ Fargate log router yêu cầu log group phải tồn tại trước (với `auto
 
 ---
 
-### Bước 2: Tạo SNS Topic
+### 5.11.3.2. Bước 2: Tạo SNS Topic
 
 1. Truy cập **Amazon SNS** → **Topics** → **Create topic**
 
@@ -98,7 +98,7 @@ Fargate log router yêu cầu log group phải tồn tại trước (với `auto
 
 ---
 
-### Bước 3: Tạo Email Subscription
+### 5.11.3.3. Bước 3: Tạo Email Subscription
 
 {{% notice note %}}
 Bỏ qua bước này nếu `ALARM_EMAIL` trống. Các alarms vẫn hoạt động và hiển thị trên console/dashboard.
@@ -126,7 +126,7 @@ Bỏ qua bước này nếu `ALARM_EMAIL` trống. Các alarms vẫn hoạt đ�
 
 ---
 
-### Bước 4: Cấu hình SNS Topic Policy
+### 5.11.3.4. Bước 4: Cấu hình SNS Topic Policy
 
 #### Tại sao không dùng KMS Encryption?
 
@@ -193,7 +193,7 @@ arn:aws:sns:ap-southeast-1:492767006533:ridenow-prod-alarms
 
 ---
 
-### Bước 5: Tạo CloudWatch Alarms
+### 5.11.3.5. Bước 5: Tạo CloudWatch Alarms
 
 Bạn sẽ tạo **21 alarms** chia thành 4 nhóm. Tất cả sử dụng **Threshold type: Static**.
 
@@ -384,7 +384,7 @@ _(ALB chỉ publish metrics khi có traffic)_
 
 ---
 
-### Bước 6: Tạo CloudWatch Dashboard
+### 5.11.3.6. Bước 6: Tạo CloudWatch Dashboard
 
 Dashboard `ridenow-prod` hiển thị tất cả metrics quan trọng trên lưới 24 cột.
 
@@ -475,7 +475,7 @@ fields @timestamp, kubernetes.container_name as service
 
 ---
 
-### Bước 7: Tạo Saved Queries
+### 5.11.3.7. Bước 7: Tạo Saved Queries
 
 Hai queries để phân tích logs trên `/aws/eks/ridenow-prod/fargate`.
 
@@ -561,7 +561,7 @@ fields @timestamp, @logStream, log
 
 ---
 
-## Giá trị cần ghi lại
+## 5.11.4. Giá trị cần ghi lại
 
 Lưu các giá trị này để sử dụng trong Post-Deploy và Verify:
 
@@ -573,11 +573,11 @@ Lưu các giá trị này để sử dụng trong Post-Deploy và Verify:
 
 ---
 
-## Post-Deploy
+## 5.11.5. Post-Deploy
 
 Chạy các bước sau để kích hoạt logging và kiểm tra alarms.
 
-### Setup biến môi trường
+#### Setup biến môi trường
 
 ```bash
 export AWS_REGION=ap-southeast-1
@@ -590,7 +590,7 @@ echo "$TOPIC_ARN"
 
 ---
 
-### 1. Apply Fargate Log Router
+### 5.11.5.1. Apply Fargate Log Router
 
 {{% notice info %}}
 Đây là **log router step** mà `06-eks-cluster.md` bước 7 đề cập. Thực hiện sau khi:
@@ -612,7 +612,7 @@ kubectl get namespace aws-observability --show-labels
 
 ---
 
-### 2. Restart Services
+### 5.11.5.2. Restart Services
 
 Restart tất cả deployments để pods mới khởi động với log router hoạt động:
 
@@ -641,7 +641,7 @@ aws logs describe-log-streams --log-group-name /aws/eks/ridenow-prod/fargate \
 
 ---
 
-### 3. Xác nhận SNS Subscription
+### 5.11.5.3. Xác nhận SNS Subscription
 
 {{% notice warning %}}
 Bỏ qua nếu `ALARM_EMAIL` trống
@@ -665,7 +665,7 @@ aws sns list-subscriptions-by-topic --topic-arn "$TOPIC_ARN" \
 
 ---
 
-### 4. Test Query: Tìm Logs theo Trace ID
+### 5.11.5.4. Test Query: Tìm Logs theo Trace ID
 
 Gửi booking request và lấy trace ID:
 
@@ -702,7 +702,7 @@ Sao chép trace ID và test query:
 
 ---
 
-### 5. Test Alarm: DLQ Path
+### 5.11.5.5. Test Alarm: DLQ Path
 
 Kiểm tra toàn bộ chuỗi: alarm → SNS → email
 
@@ -753,7 +753,7 @@ aws cloudwatch describe-alarms --alarm-names ridenow-prod-notifications-dlq-dept
 
 ---
 
-### 6. Query Control-Plane Logs
+### 5.11.5.6. Query Control-Plane Logs
 
 Tìm failed authentication trong `/aws/eks/ridenow-prod/cluster`:
 
@@ -778,9 +778,9 @@ fields @timestamp, @logStream, @message
 
 ---
 
-## Verify
+## 5.11.6. Verify
 
-### 1. Kiểm tra Log Groups
+### 5.11.6.1. Kiểm tra Log Groups
 
 ```bash
 aws logs describe-log-groups --log-group-name-prefix /aws/eks/ridenow-prod/ \
@@ -795,7 +795,7 @@ aws logs describe-log-groups --log-group-name-prefix /aws/eks/ridenow-prod/ \
 
 ---
 
-### 2. Kiểm tra Alarms
+### 5.11.6.2. Kiểm tra Alarms
 
 ```bash
 # Đếm tổng số alarms
@@ -818,7 +818,7 @@ aws cloudwatch describe-alarms --alarm-name-prefix ridenow-prod- \
 
 ---
 
-### 3. Kiểm tra Dashboard
+### 5.11.6.3. Kiểm tra Dashboard
 
 ```bash
 aws cloudwatch get-dashboard --dashboard-name ridenow-prod \
@@ -834,7 +834,7 @@ aws cloudwatch get-dashboard --dashboard-name ridenow-prod \
 
 ---
 
-### 4. Kiểm tra Subscription
+### 5.11.6.4. Kiểm tra Subscription
 
 ```bash
 aws sns list-subscriptions-by-topic --topic-arn "$TOPIC_ARN" \
@@ -850,7 +850,7 @@ aws sns get-subscription-attributes \
 
 ---
 
-## Lưu ý về chi phí
+## 5.11.7. Lưu ý về chi phí
 
 {{% notice warning %}}
 CloudWatch không miễn phí ngoài free tier. Kiểm tra [CloudWatch Pricing](https://aws.amazon.com/cloudwatch/pricing/) trước khi để tài nguyên chạy lâu dài.
@@ -865,13 +865,13 @@ CloudWatch không miễn phí ngoài free tier. Kiểm tra [CloudWatch Pricing](
 | **Alarms** | Per alarm metric/month | 22 alarm metrics - 10 miễn phí = **12 metrics tính phí** |
 | **SNS** | Per request/delivery | Negligible |
 
-### Giải thích alarm pricing
+### 5.11.7.1. Giải thích alarm pricing
 
 - **Metric math alarm:** Tính phí theo số metrics trong expression (max 10), không phải 1 alarm = 1 phí
 - **21 alarms = 22 metrics:** 20 alarms đơn + 1 Valkey alarm (2 metrics)
 - **12 metrics tính phí** sau 10 miễn phí
 
-### Giảm chi phí
+### 5.11.7.2. Giảm chi phí
 
 - **Giảm retention:** Chỉnh `LogRetentionDays` trong `iac/params/prod.json` (không giảm ingestion cost)
 - **Giới hạn query time range:** Càng ngắn càng ít data scanned
@@ -879,7 +879,7 @@ CloudWatch không miễn phí ngoài free tier. Kiểm tra [CloudWatch Pricing](
 
 ---
 
-## Teardown
+## 5.11.8. Teardown
 
 Xóa tài nguyên theo thứ tự (tham khảo bảng Teardown trong [README.md](./README.md)):
 
@@ -897,7 +897,7 @@ Xóa tài nguyên theo thứ tự (tham khảo bảng Teardown trong [README.md]
 - Xóa control-plane log group **sau** khi xóa cluster
 {{% /notice %}}
 
-### Verify teardown
+#### Verify teardown
 
 ```bash
 aws cloudwatch describe-alarms --alarm-name-prefix ridenow-prod- \

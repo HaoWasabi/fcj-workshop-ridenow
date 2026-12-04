@@ -11,13 +11,13 @@ pre: " <b> 4. </b> "
 # Các sự kiện đã tham gia trong thời gian thực tập 
 
 ### [Event 1](4.1-Event1/)
-&emsp;**Tên sự kiện:** AWS Cloud & AI Day 2026: HCMC Watch Party
+&emsp;**Tên sự kiện:** Prove It - Agentic Cloud Investigation Series - Day 03: OPERATE (Prove It Arena)
 
-&emsp;**Thời gian:** 09:00, ngày 29/09/2026
+&emsp;**Thời gian:** 09:00, ngày 19/09/2026
 
 &emsp;**Địa điểm:** Tầng 26, Tòa nhà Bitexco, 02 Hải Triều, Phường Sài Gòn, TP. Hồ Chí Minh
 
-&emsp;**Vai trò:** Người tham dự
+&emsp;**Vai trò:** Người thi đấu
 
 ---
 
@@ -39,4 +39,4 @@ pre: " <b> 4. </b> "
 
 &emsp;**Địa điểm:** Tầng 26, Tòa nhà Bitexco, 02 Hải Triều, Phường Sài Gòn, TP. Hồ Chí Minh
 
-&emsp;**Vai trò:** Người tham dự
+&emsp;**Vai trò:** Diễn giả

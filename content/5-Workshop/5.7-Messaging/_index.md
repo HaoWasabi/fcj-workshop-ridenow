@@ -8,7 +8,7 @@ pre : " <b> 5.7. </b> "
 
 In this section, we build the **messaging** and **cache** layers of the RideNow `prod` environment. This is where the services exchange trip events, and where the live location of each driver is stored.
 
-## Overview
+## 5.7.1. Overview
 
 When a trip changes state, `trip-service` does not call every other service directly. Instead, it publishes an event to the **Amazon SNS topic** `ridenow-prod-events`. SNS copies the event to several **Amazon SQS queues**, and each service reads its own queue:
 
@@ -28,11 +28,11 @@ We also create an **ElastiCache for Valkey** cluster (it is compatible with the 
 
 > **Cost:** SNS and SQS are almost free when there is no traffic. Valkey (two `cache.t4g.small` nodes) is billed per hour from the moment it is created. Delete it with [5.11](../5.11-Cleanup/) when you no longer need it.
 
-## Create the resources
+## 5.7.2. Create the resources
 
 Open the AWS console and choose the region **Asia Pacific (Singapore)** `ap-southeast-1` in the top-right corner. Follow the steps in order.
 
-### 1. Create the SNS topic
+### 5.7.2.1. Create the SNS topic
 
 **1.** Open **Amazon SNS**, choose **Topics** in the left menu, and then choose **Create topic**.
 
@@ -53,7 +53,7 @@ We choose `Standard` because the consumers do not need strict ordering, and they
 
 ![SNS](/fcj-workshop-ridenow/images/5-Workshop/5.7-Messaging/01-03-sns-topic-created.png)
 
-### 2. Create three dead-letter queues
+### 5.7.2.2. Create three dead-letter queues
 
 We create the DLQs first, because in step 3 each work queue must pick its DLQ from an existing list.
 
@@ -89,7 +89,7 @@ SSE-SQS encrypts the messages at rest with a key that SQS manages. It costs noth
 
 ![DLQ](/fcj-workshop-ridenow/images/5-Workshop/5.7-Messaging/02-05-dlq-list.png)
 
-### 3. Create three work queues
+### 5.7.2.3. Create three work queues
 
 Work queues are where the services read the events. Each queue needs an **access policy** that allows only the topic `ridenow-prod-events` to send messages to it.
 
@@ -149,7 +149,7 @@ The **Queues** list now shows all six queues:
 
 ![queue](/fcj-workshop-ridenow/images/5-Workshop/5.7-Messaging/03-05-queue-list.png)
 
-### 4. Create three subscriptions
+### 5.7.2.4. Create three subscriptions
 
 A subscription connects the topic to a queue. The **filter policy** of a subscription decides which queue receives which type of event.
 
@@ -204,7 +204,7 @@ The **Subscriptions** tab now shows three rows, and all of them have the status 
 
 If a subscription shows `Pending confirmation`, check the access policy of that queue in step 3.
 
-### 5. Create the subnet group for Valkey
+### 5.7.2.5. Create the subnet group for Valkey
 
 A subnet group tells ElastiCache which subnets it can use for the Valkey nodes. We use two private subnets in two different Availability Zones, so we can run Multi-AZ.
 
@@ -227,7 +227,7 @@ The console may select every subnet in the VPC for you. Remove the public subnet
 
 ![topic](/fcj-workshop-ridenow/images/5-Workshop/5.7-Messaging/05-03-subnet-group-created.png)
 
-### 6. Create the security group for Valkey
+### 5.7.2.6. Create the security group for Valkey
 
 This security group works as a firewall for Valkey. It opens port `6379` only to resources that have the cluster security group, which means the EKS pods in 5.8 and 5.9.
 
@@ -260,7 +260,7 @@ We use **a security group** as the source instead of a CIDR range such as `10.30
 
 ![security](/fcj-workshop-ridenow/images/5-Workshop/5.7-Messaging/06-02-redis-sg-created.png)
 
-### 7. Create the Valkey replication group
+### 5.7.2.7. Create the Valkey replication group
 
 > **Note:** from this step, AWS charges per hour for the two Valkey nodes.
 
@@ -337,7 +337,7 @@ When you turn on **Encryption in transit**, every client must connect with TLS. 
 ![valkey](/fcj-workshop-ridenow/images/5-Workshop/5.7-Messaging/07-07-valkey-creating.png)
 ![valkey](/fcj-workshop-ridenow/images/5-Workshop/5.7-Messaging/07-08-valkey-available.png)
 
-### 8. Check the event flow
+### 5.7.2.8. Check the event flow
 
 Before we move to the next section, we publish two test events to make sure that the filter policies work correctly.
 
@@ -377,7 +377,7 @@ The body is exactly the JSON that you sent, with no SNS envelope (`"Type": "Noti
 
 **5.** Delete the test messages: on each queue, choose **Purge** and type `purge` to confirm. Every poll increases the receive count of a message, and after 5 times the message is moved to the DLQ. If you do not delete the messages, the services in 5.9 will read the `test-001` messages.
 
-## Values to record
+## 5.7.3. Values to record
 
 **1.** Now run the second block of the Set variables section. The variables below are looked up automatically by resource name, so you do not need to copy anything by hand:
 
@@ -393,11 +393,11 @@ The body is exactly the JSON that you sent, with no SNS envelope (`"Type": "Noti
 | `REDIS_ENDPOINT` | The host of the primary endpoint of `ridenow-prod-redis` (it starts with `master.`, without the port) | 5.9 (driver, matching, notification and realtime) |
 | `REDIS_SG_ID` | The ID of `ridenow-prod-redis-sg` | 5.9 (the ingress rule from the security group of the EKS cluster) |
 
-## Post-deploy steps
+## 5.7.4. Post-deploy steps
 
 This section needs no post-deploy steps. In 5.9, we open `ridenow-prod-redis-sg` to the Fargate pods.
 
-## Verify
+## 5.7.5. Verify
 
 **1.** In the same shell, after you run the second block of the Set variables section, run these commands:
 
