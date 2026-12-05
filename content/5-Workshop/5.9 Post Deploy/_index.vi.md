@@ -1,7 +1,7 @@
 ---
 title : "Post Deploy: Add-on cho Cluster, Secret và Workload"
 date : 2024-01-01
-weight : 4
+weight : 9
 chapter : false
 pre : " <b> 5.9. </b> "
 ---
