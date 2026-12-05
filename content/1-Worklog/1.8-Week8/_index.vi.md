@@ -8,31 +8,31 @@ pre: " <b> 1.8. </b> "
 
 ### Mục tiêu tuần 8:
 
-* Em hoàn thiện và review các trang workshop bằng tiếng Anh và tiếng Việt.
-* Em làm theo workshop trên một tài khoản AWS sạch và sửa các bước chưa rõ.
-* Em hoàn thành proposal và worklog, xóa tài nguyên AWS và tổng kết kỳ thực tập.
+* Hoàn thiện và rà soát các trang workshop bằng cả hai ngôn ngữ.
+* Làm theo workshop trên một tài khoản AWS sạch và làm rõ các bước khó thực hiện.
+* Hoàn thành proposal và worklog, xóa tài nguyên dự án và kiểm tra chi phí cuối kỳ.
 
 | Thứ | Công việc | Ngày bắt đầu | Ngày hoàn thành | Tài liệu tham khảo |
 | :-: | :--- | :----------: | :-------------: | :--- |
-| 2 | - Em review các trang của Nhi, Hào, Thuận và Đào, rồi viết các trang tổng quan, chuẩn bị và dọn dẹp. <br> - Em nhận sơ đồ kiến trúc cuối cùng từ Hào. | 07/12/2026 | 07/12/2026 | |
-| 3 | - Em áp dụng góp ý và thống nhất template cùng cách đặt tên cho các trang. <br> - Em chạy công cụ kiểm tra nội dung và sửa các lỗi được báo. | 08/12/2026 | 08/12/2026 | |
-| 4 | - Em làm theo workshop trên một tài khoản AWS sạch, từng bước một. <br> - Em ghi lại hướng dẫn chưa rõ và chỉnh sửa chúng. | 09/12/2026 | 09/12/2026 | |
-| 5 | - Em hoàn thành proposal và worklog. <br> - Em xóa tài nguyên AWS và kiểm tra các khoản phí cuối cùng trong AWS Billing and Cost Management. | 10/12/2026 | 10/12/2026 | [AWS Billing and Cost Management](https://docs.aws.amazon.com/cost-management/latest/userguide/what-is-costmanagement.html) |
-| 6 | - Em kiểm tra site và worklog đã hoàn thành. <br> - Em cùng cả nhóm nhìn lại dự án và ghi lại những điều sẽ thay đổi vào lần sau. | 11/12/2026 | 11/12/2026 | |
+| 2 | - Rà soát các trang, viết các trang tổng quan, chuẩn bị và dọn dẹp. <br> - Bổ sung sơ đồ kiến trúc cuối cùng. | 07/12/2026 | 07/12/2026 | |
+| 3 | - Áp dụng góp ý và thống nhất template cùng cách đặt tên cho các trang. <br> - Kiểm tra nội dung và sửa các điểm chưa chính xác. | 08/12/2026 | 08/12/2026 | |
+| 4 | - Làm theo workshop trên một tài khoản AWS sạch, lần lượt từng bước. <br> - Làm rõ những hướng dẫn khó thực hiện. | 09/12/2026 | 09/12/2026 | |
+| 5 | - Hoàn thành proposal và worklog. <br> - Xóa tài nguyên RideNow theo thứ tự đã ghi và kiểm tra các khoản phí AWS cuối kỳ. | 10/12/2026 | 10/12/2026 | |
+| 6 | - Cùng cả nhóm kiểm tra site và worklog đã hoàn thành. <br> - Ghi lại những điểm cả nhóm sẽ thay đổi nếu làm dự án lần nữa. | 11/12/2026 | 11/12/2026 | |
 
 ### Kết quả tuần 8:
 
 &emsp;◉ Thứ Hai:
-<br>&emsp;&emsp;○ Em review bốn trang, rồi viết các trang tổng quan, chuẩn bị và dọn dẹp. Hào gửi em sơ đồ kiến trúc cuối cùng.
+<br>&emsp;&emsp;○ Rà soát bốn trang và viết các trang tổng quan, chuẩn bị, dọn dẹp. Cập nhật sơ đồ kiến trúc cuối cùng.
 
 &emsp;◉ Thứ Ba:
-<br>&emsp;&emsp;○ Em áp dụng góp ý và dùng chung một template cùng cách đặt tên cho các trang workshop.
+<br>&emsp;&emsp;○ Áp dụng góp ý, thống nhất template và cách đặt tên cho các trang workshop. Các điểm chưa chính xác cũng được sửa lại.
 
 &emsp;◉ Thứ Tư:
-<br>&emsp;&emsp;○ Lần làm theo workshop trên tài khoản sạch phát hiện ba bước phụ thuộc vào thông tin ở trang trước. Em đã làm rõ cả ba.
+<br>&emsp;&emsp;○ Quá trình làm theo workshop trên tài khoản sạch cho thấy ba bước cần thêm thông tin từ trang trước. Phần giải thích cho cả ba bước đã được bổ sung.
 
 &emsp;◉ Thứ Năm:
-<br>&emsp;&emsp;○ Em xóa tài nguyên AWS và kiểm tra các khoản phí cuối cùng trong AWS Billing and Cost Management.
+<br>&emsp;&emsp;○ Xóa tài nguyên RideNow theo thứ tự đã ghi và kiểm tra các khoản phí AWS cuối kỳ.
 
 &emsp;◉ Thứ Sáu:
-<br>&emsp;&emsp;○ Em cùng cả nhóm kiểm tra site và worklog. Em học được rằng cần ghi lại quyết định để các bạn có thể tiếp tục công việc mà không phải chờ em.
+<br>&emsp;&emsp;○ Cùng cả nhóm rà soát site và worklog đã hoàn thành. Bài học rút ra là cần ghi lại các quyết định để cả nhóm có thể tiếp tục công việc.

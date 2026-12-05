@@ -8,33 +8,33 @@ pre: " <b> 1.1. </b> "
 
 ### Week 1 Objectives:
 
-* Meet the team and the mentors, and understand how the internship works.
-* Get a working AWS account with MFA, IAM users and a budget alarm, so we cannot get a surprise bill.
-* Learn the core ideas: Regions, Availability Zones, VPC, IAM, and what "container on AWS" really means.
-* Throw ideas around with the team and agree on one project to build for the next eight weeks.
+* Understand the goals, rules and weekly plan of the internship program.
+* Check the AWS account, IAM access and budget alerts before using more services.
+* Review the basics of AWS, including Regions, Availability Zones, VPC, IAM, EC2, S3 and containers.
+* Meet the team members and choose a project for the internship.
 
 | Day | Task | Start Date | Completion Date | Reference Material |
 | :-: | :--- | :----------: | :-------------: | :--- |
-| 2 | - First meeting with the mentors and the other four members (Thuận, Đào, Hào, Nhi). <br> - Go through the internship rules, the schedule up to 05/12 and how we report progress. <br> - Create the shared group chat and the team repository. | 12/10/2026 | 12/10/2026 | [FCJ - Explore AWS Services](https://cloudjourney.awsstudygroup.com/1-explore/) |
-| 3 | - Create my AWS account, turn on MFA for the root user and make an admin IAM user for daily work. <br> - Set up AWS Budgets and a billing alarm. <br> - Read about Regions and Availability Zones. | 13/10/2026 | 13/10/2026 | [Create Your First AWS Account](https://000001.awsstudygroup.com/) |
-| 4 | - Learn the basics of VPC: subnets, route tables, internet gateway, NAT gateway. <br> - Click through a first VPC in the console to see how the pieces connect. | 14/10/2026 | 14/10/2026 | [Amazon VPC User Guide](https://docs.aws.amazon.com/vpc/latest/userguide/what-is-amazon-vpc.html) |
-| 5 | - Learn IAM properly: users, roles, policies, and why a role is better than an access key. <br> - Each member writes down two or three project ideas. | 15/10/2026 | 15/10/2026 | [IAM User Guide](https://docs.aws.amazon.com/IAM/latest/UserGuide/introduction.html) |
-| 6 | - Team brainstorm: compare the ideas by "can we finish it in eight weeks" and "does it use enough AWS services". <br> - Agree on a ride-hailing platform and name it RideNow. <br> - Agree that I will lead the project and own the cloud side. | 16/10/2026 | 16/10/2026 | |
+| 2 | - Learn about the internship program's goals, rules and weekly plan. <br> - Review how the team reports progress and organizes its work. | 12/10/2026 | 12/10/2026 | |
+| 3 | - Meet the mentor and the team members: Thuận, Đào, Anh and Nhi. <br> - Create a group chat and project repository with the team. | 13/10/2026 | 13/10/2026 | |
+| 4 | - Check the AWS account balance and review IAM access permissions. <br> - Check AWS Budgets and the billing alarm to monitor costs early. | 14/10/2026 | 14/10/2026 | [AWS Budgets](https://docs.aws.amazon.com/cost-management/latest/userguide/budgets-managing-costs.html) <br> [IAM User Guide](https://docs.aws.amazon.com/IAM/latest/UserGuide/introduction.html) |
+| 5 | - Review cloud computing, Regions, Availability Zones and VPC. <br> - Review IAM, Amazon EC2, Amazon S3 and how containers run on AWS. | 15/10/2026 | 15/10/2026 | [AWS global infrastructure](https://docs.aws.amazon.com/global-infrastructure/latest/regions/aws-regions.html) <br> [Amazon VPC](https://docs.aws.amazon.com/vpc/latest/userguide/what-is-amazon-vpc.html) <br> [Amazon EC2](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/concepts.html) <br> [Amazon S3](https://docs.aws.amazon.com/AmazonS3/latest/userguide/Welcome.html) |
+| 6 | - Try using CloudThinker to review the project's infrastructure and source code. <br> - Discuss project ideas with the team and agree to build RideNow. <br> - Take on the role of designing and deploying the cloud infrastructure. | 16/10/2026 | 16/10/2026 | [CloudThinker guide](https://docs.cloudthinker.io/guide/approvals/overview) |
 
 ### Week 1 Achievements:
 
 &emsp;◉ Monday:
-<br>&emsp;&emsp;○ Met everyone and set up the repository and group chat.
+<br>&emsp;&emsp;○ Learned the internship plan and how the team would report progress.
 
 &emsp;◉ Tuesday:
-<br>&emsp;&emsp;○ Account, MFA, admin user and budget alarm were ready before I touched any other service.
+<br>&emsp;&emsp;○ Met with the mentor and team members Thuận, Đào, Anh and Nhi. The group created a shared chat and project repository.
 
 &emsp;◉ Wednesday:
-<br>&emsp;&emsp;○ VPC finally made sense after I drew it on paper and then built it by hand once.
+<br>&emsp;&emsp;○ Checked the AWS account balance, IAM access, AWS Budgets and the billing alarm before using other services.
 
 &emsp;◉ Thursday:
-<br>&emsp;&emsp;○ Understood why we should never put access keys in code, which later shaped how the whole project handles credentials.
+<br>&emsp;&emsp;○ Reviewed AWS basics and connected the concepts of Regions, Availability Zones, VPC, IAM, EC2, S3 and containers.
 
 &emsp;◉ Friday:
-<br>&emsp;&emsp;○ The team chose RideNow. Ride-hailing felt right because it needs many services talking to each other, which is a good reason to use AWS properly.
-<br>&emsp;&emsp;○ I took the lead role. It felt a bit scary, so I wrote down what I needed to decide next week.
+<br>&emsp;&emsp;○ Practiced using CloudThinker to review the project infrastructure and source code.
+<br>&emsp;&emsp;○ Took on the role of designing and deploying the cloud infrastructure, then noted the decisions to continue next week.

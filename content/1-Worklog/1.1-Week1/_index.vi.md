@@ -8,33 +8,33 @@ pre: " <b> 1.1. </b> "
 
 ### Mục tiêu tuần 1:
 
-* Làm quen với team, các mentor và cách vận hành của kỳ thực tập.
-* Có tài khoản AWS dùng được, bật MFA, tạo IAM user và cảnh báo ngân sách để không bị bất ngờ về hóa đơn.
-* Nắm các khái niệm cốt lõi: Region, Availability Zone, VPC, IAM và việc chạy container trên AWS nghĩa là gì.
-* Cùng team bàn ý tưởng và chốt một dự án để làm trong tám tuần.
+* Nắm được mục tiêu, quy định và kế hoạch theo tuần của chương trình thực tập.
+* Kiểm tra tài khoản AWS, quyền IAM và cảnh báo ngân sách trước khi sử dụng thêm dịch vụ.
+* Ôn lại kiến thức AWS cơ bản gồm Region, Availability Zone, VPC, IAM, EC2, S3 và container.
+* Gặp các thành viên trong nhóm và cùng chọn dự án cho kỳ thực tập.
 
 | Thứ | Công việc | Ngày bắt đầu | Ngày hoàn thành | Tài liệu tham khảo |
 | :-: | :--- | :----------: | :-------------: | :--- |
-| 2 | - Buổi gặp đầu tiên với mentor và bốn bạn trong nhóm (Thuận, Đào, Hào, Nhi). <br> - Nghe phổ biến quy định thực tập, lịch trình đến 05/12 và cách báo cáo tiến độ. <br> - Tạo nhóm chat và repository chung của team. | 12/10/2026 | 12/10/2026 | [FCJ - Explore AWS Services](https://cloudjourney.awsstudygroup.com/1-explore/) |
-| 3 | - Tạo tài khoản AWS, bật MFA cho root user và tạo một IAM user admin để dùng hằng ngày. <br> - Thiết lập AWS Budgets và billing alarm. <br> - Đọc về Region và Availability Zone. | 13/10/2026 | 13/10/2026 | [Create Your First AWS Account](https://000001.awsstudygroup.com/) |
-| 4 | - Học căn bản về VPC: subnet, route table, internet gateway, NAT gateway. <br> - Tự bấm tạo một VPC đầu tiên trên console để xem các phần ghép với nhau thế nào. | 14/10/2026 | 14/10/2026 | [Amazon VPC User Guide](https://docs.aws.amazon.com/vpc/latest/userguide/what-is-amazon-vpc.html) |
-| 5 | - Học IAM cho đàng hoàng: user, role, policy và vì sao dùng role tốt hơn access key. <br> - Mỗi thành viên ghi ra hai, ba ý tưởng dự án. | 15/10/2026 | 15/10/2026 | [IAM User Guide](https://docs.aws.amazon.com/IAM/latest/UserGuide/introduction.html) |
-| 6 | - Cả nhóm brainstorm: so sánh ý tưởng theo tiêu chí "có làm xong trong tám tuần không" và "có dùng đủ nhiều dịch vụ AWS không". <br> - Chốt làm nền tảng gọi xe và đặt tên là RideNow. <br> - Thống nhất em làm trưởng nhóm và phụ trách phần cloud. | 16/10/2026 | 16/10/2026 | |
+| 2 | - Tìm hiểu mục tiêu, quy định và kế hoạch theo tuần của kỳ thực tập. <br> - Xem lại cách nhóm cập nhật tiến độ và sắp xếp công việc. | 12/10/2026 | 12/10/2026 | |
+| 3 | - Gặp mentor và các thành viên trong nhóm: Thuận, Đào, Anh và Nhi. <br> - Cùng nhóm tạo chat chung và repository cho dự án. | 13/10/2026 | 13/10/2026 | |
+| 4 | - Kiểm tra số dư tài khoản AWS và rà soát quyền truy cập IAM. <br> - Kiểm tra AWS Budgets và billing alarm để theo dõi chi phí từ sớm. | 14/10/2026 | 14/10/2026 | [AWS Budgets](https://docs.aws.amazon.com/cost-management/latest/userguide/budgets-managing-costs.html) <br> [IAM User Guide](https://docs.aws.amazon.com/IAM/latest/UserGuide/introduction.html) |
+| 5 | - Ôn lại cloud computing, Region, Availability Zone và VPC. <br> - Xem lại IAM, Amazon EC2, Amazon S3 và cách container chạy trên AWS. | 15/10/2026 | 15/10/2026 | [AWS global infrastructure](https://docs.aws.amazon.com/global-infrastructure/latest/regions/aws-regions.html) <br> [Amazon VPC](https://docs.aws.amazon.com/vpc/latest/userguide/what-is-amazon-vpc.html) <br> [Amazon EC2](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/concepts.html) <br> [Amazon S3](https://docs.aws.amazon.com/AmazonS3/latest/userguide/Welcome.html) |
+| 6 | - Thử dùng CloudThinker để xem xét hạ tầng và mã nguồn dự án. <br> - Cùng nhóm thảo luận ý tưởng và thống nhất làm RideNow. <br> - Em nhận vai trò thiết kế và triển khai hạ tầng cloud. | 16/10/2026 | 16/10/2026 | [CloudThinker guide](https://docs.cloudthinker.io/guide/approvals/overview) |
 
 ### Kết quả tuần 1:
 
 &emsp;◉ Thứ Hai:
-<br>&emsp;&emsp;○ Gặp mọi người, dựng repository và nhóm chat.
+<br>&emsp;&emsp;○ Nắm được kế hoạch thực tập và cách nhóm sẽ báo cáo tiến độ.
 
 &emsp;◉ Thứ Ba:
-<br>&emsp;&emsp;○ Tài khoản, MFA, admin user và cảnh báo ngân sách đã xong trước khi đụng tới bất kỳ dịch vụ nào khác.
+<br>&emsp;&emsp;○ Gặp gỡ mentor và các bạn Thuận, Đào, Anh, Nhi. Cả nhóm tạo chat chung và repository cho dự án.
 
 &emsp;◉ Thứ Tư:
-<br>&emsp;&emsp;○ Mình chỉ thật sự hiểu VPC sau khi vẽ ra giấy rồi tự dựng bằng tay một lần.
+<br>&emsp;&emsp;○ Kiểm tra số dư tài khoản AWS, quyền IAM, AWS Budgets và billing alarm trước khi dùng các dịch vụ khác.
 
 &emsp;◉ Thứ Năm:
-<br>&emsp;&emsp;○ Hiểu vì sao không bao giờ để access key trong code, và điều này về sau định hình cách cả dự án xử lý thông tin xác thực.
+<br>&emsp;&emsp;○ Ôn lại kiến thức AWS cơ bản và liên hệ các khái niệm Region, Availability Zone, VPC, IAM, EC2, S3 với container.
 
 &emsp;◉ Thứ Sáu:
-<br>&emsp;&emsp;○ Nhóm chọn RideNow. Gọi xe hợp vì cần nhiều dịch vụ nói chuyện với nhau, một lý do tốt để dùng AWS cho nghiêm túc.
-<br>&emsp;&emsp;○ Em nhận vai trò trưởng nhóm. Hơi run nên em ghi sẵn những việc cần quyết định trong tuần sau.
+<br>&emsp;&emsp;○ Thực hành CloudThinker để xem xét hạ tầng và mã nguồn dự án. 
+<br>&emsp;&emsp;○ Em nhận vai trò thiết kế và triển khai hạ tầng cloud, sau đó ghi lại các quyết định cần tiếp tục trong tuần sau.

@@ -8,32 +8,32 @@ pre: " <b> 1.2. </b> "
 
 ### Week 2 Objectives:
 
-* Turn the RideNow idea into written requirements the whole team agrees on.
-* Decide the service boundaries and which data each service owns.
-* Sketch a first architecture on AWS and choose how the services will run.
-* Split the work between the five of us.
+* Review CI/CD and container deployment concepts for the project.
+* Sketch the first AWS architecture for RideNow and choose an initial way to run its services.
+* Draft the project ERD and identify how the services own their data.
+* Review the architecture and ERD with the team and agree on next steps.
 
 | Day | Task | Start Date | Completion Date | Reference Material |
 | :-: | :--- | :----------: | :-------------: | :--- |
-| 2 | - Write the first list of what riders, drivers and admins need to do. <br> - Cut it down to a version we can build in the time we have. | 19/10/2026 | 19/10/2026 | |
-| 3 | - Split the system into seven services: user, driver, trip, payment, matching, notification and a realtime gateway. <br> - Decide that each service owns its own database. | 20/10/2026 | 20/10/2026 | [Microservices on AWS](https://docs.aws.amazon.com/whitepapers/latest/microservices-on-aws/microservices-on-aws.html) |
-| 4 | - Work out which calls must be synchronous HTTP and which things should be events. <br> - Write the simple rule we use for it and the list of events. | 21/10/2026 | 21/10/2026 | [Amazon SNS](https://docs.aws.amazon.com/sns/latest/dg/welcome.html) <br> [Amazon SQS](https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/welcome.html) |
-| 5 | - Compare ways to run containers (EC2, Fargate, EKS) and pick EKS on Fargate. <br> - Draw the first architecture diagram with VPC, private subnets, RDS, a cache and a load balancer. | 22/10/2026 | 22/10/2026 | [Amazon EKS on AWS Fargate](https://docs.aws.amazon.com/eks/latest/userguide/fargate.html) |
-| 6 | - Split the work: teammates build the services, and I take the cloud side and lead. <br> - Write the plan for the eight weeks and review it with the mentor. | 23/10/2026 | 23/10/2026 | |
+| 2 | - Review Continuous Integration, Continuous Delivery and Continuous Deployment. <br> - Trace how a code change can move from development to a running service. | 19/10/2026 | 19/10/2026 | |
+| 3 | - Review GitHub Actions and its workflow, runner, job and action concepts. <br> - Note how an automated workflow can build, test and deploy the project. | 20/10/2026 | 20/10/2026 | [GitHub Actions](https://docs.github.com/en/actions) |
+| 4 | - Review Docker images, containers and Dockerfiles. <br> - Build and run an application in a container to refresh the deployment steps. | 21/10/2026 | 21/10/2026 | [Docker documentation](https://docs.docker.com/) |
+| 5 | - Review Amazon ECS and Amazon ECR and how AWS runs and stores container workloads. <br> - Compare EC2, AWS Fargate and Amazon EKS, then sketch the first RideNow architecture with a VPC, private subnets, Amazon ECR, Amazon RDS, ElastiCache for Valkey and an Application Load Balancer. | 22/10/2026 | 22/10/2026 | [Amazon ECS](https://docs.aws.amazon.com/AmazonECS/latest/developerguide/Welcome.html) <br> [Amazon ECR](https://docs.aws.amazon.com/AmazonECR/latest/userguide/what-is-ecr.html) <br> [Amazon EC2](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/concepts.html) <br> [Amazon EKS on AWS Fargate](https://docs.aws.amazon.com/eks/latest/userguide/fargate.html) <br> [Amazon VPC](https://docs.aws.amazon.com/vpc/latest/userguide/what-is-amazon-vpc.html) <br> [Amazon RDS](https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/Welcome.html) <br> [ElastiCache for Valkey](https://docs.aws.amazon.com/AmazonElastiCache/latest/dg/WhatIs.html) <br> [Application Load Balancer](https://docs.aws.amazon.com/elasticloadbalancing/latest/application/introduction.html) |
+| 6 | - Draft the first ERD for RideNow and map the main data relationships to the service boundaries. <br> - Review the architecture and ERD with the team, divide the next tasks and check the eight-week plan with the mentor. | 23/10/2026 | 23/10/2026 | |
 
 ### Week 2 Achievements:
 
 &emsp;◉ Monday:
-<br>&emsp;&emsp;○ Our first requirement list was far too big. Cutting features was harder than writing them.
+<br>&emsp;&emsp;○ Reviewed CI/CD and traced the steps between changing code and running an application.
 
 &emsp;◉ Tuesday:
-<br>&emsp;&emsp;○ Seven services with their own databases. It sounded like a lot for five people, but each service stays small.
+<br>&emsp;&emsp;○ Reviewed how GitHub Actions organizes workflows, runners, jobs and actions for automated project tasks.
 
 &emsp;◉ Wednesday:
-<br>&emsp;&emsp;○ Got a rule everyone can remember: if the caller needs the answer to continue, call over HTTP. If something just happened and others can react later, publish an event.
+<br>&emsp;&emsp;○ Distinguished between a Docker image and a container, then built and ran an application in a container.
 
 &emsp;◉ Thursday:
-<br>&emsp;&emsp;○ Chose EKS on Fargate so nobody has to patch servers. I knew it would be the hardest part for me, but also the part I would learn the most from.
+<br>&emsp;&emsp;○ Compared container options and chose Amazon EKS on AWS Fargate for the first architecture sketch. The diagram included the VPC, private subnets, image storage, database, cache and load balancer.
 
 &emsp;◉ Friday:
-<br>&emsp;&emsp;○ Everyone knew their part by the end of the day. The mentor asked us to think about cost early, so I added it to my list.
+<br>&emsp;&emsp;○ Drafted the first RideNow ERD and reviewed it with the team alongside the AWS architecture. The next tasks were agreed on, and the eight-week plan was checked with the mentor.
