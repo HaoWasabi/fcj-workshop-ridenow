@@ -8,31 +8,31 @@ pre: " <b> 1.7. </b> "
 
 ### Mục tiêu tuần 7:
 
-* Host frontend trên S3 và CloudFront và thiết lập cách triển khai nó.
-* Làm cho môi trường dễ xóa và dựng lại.
-* Biến những gì đã dựng thành các guide từng bước trên console và giao phần cho cả nhóm.
+* Em lưu trữ frontend trên Amazon S3 và CloudFront, đồng thời cấu hình các route.
+* Em ghi lại cách xóa và dựng lại môi trường AWS.
+* Em viết guide trên console từ các template CloudFormation và chia phần cho cả nhóm.
 
 | Thứ | Công việc | Ngày bắt đầu | Ngày hoàn thành | Tài liệu tham khảo |
 | :-: | :--- | :----------: | :-------------: | :--- |
-| 2 | - Tạo S3 bucket riêng tư, origin access control và CloudFront distribution. <br> - Định tuyến `/api/*` và `/live*` tới load balancer. | 23/11/2026 | 23/11/2026 | [Amazon CloudFront](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/Introduction.html) |
-| 3 | - Thiết lập quy trình publish với nhà cung cấp danh tính OIDC của IAM và trust policy giới hạn ở môi trường prod. <br> - Cấu hình role để publish không cần access key. <br> - Thử publish và rollback. | 24/11/2026 | 24/11/2026 | [IAM OIDC identity providers](https://docs.aws.amazon.com/IAM/latest/UserGuide/id_roles_providers_create_oidc.html) |
-| 4 | - Viết thứ tự xóa tài nguyên và thử trên một môi trường đầy đủ. <br> - Dựng lại toàn bộ từ đầu để chứng minh các bước lặp lại được. | 25/11/2026 | 25/11/2026 | |
-| 5 | - Viết tám guide trên console, mỗi tầng một guide, từ các template CloudFormation của mình. <br> - Giao guide: Nhi lo IAM, network và ECR, Hào lo data, Thuận lo messaging, Đào lo EKS cluster và add-ons. | 26/11/2026 | 26/11/2026 | [AWS CloudFormation](https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/Welcome.html) |
-| 6 | - Viết script kiểm tra guide để lỗi lộ ra sớm. <br> - Trả lời những câu hỏi đầu tiên của các bạn khi bắt đầu viết trang của mình. | 27/11/2026 | 27/11/2026 | |
+| 2 | - Em tạo Amazon S3 bucket riêng tư và CloudFront distribution với origin access control cùng function cho route của single-page app. <br> - Em định tuyến `/api/*` và `/live*` tới Application Load Balancer. | 30/11/2026 | 30/11/2026 | [Amazon S3](https://docs.aws.amazon.com/AmazonS3/latest/userguide/Welcome.html) <br> [Amazon CloudFront](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/Introduction.html) |
+| 3 | - Em cấu hình quy trình publish dùng nhà cung cấp danh tính OIDC của IAM với trust policy giới hạn ở môi trường `prod` và audience `sts.amazonaws.com`. <br> - Em thử publish mà không dùng access key dài hạn. | 01/12/2026 | 01/12/2026 | [IAM OIDC identity providers](https://docs.aws.amazon.com/IAM/latest/UserGuide/id_roles_providers_create_oidc.html) |
+| 4 | - Em ghi lại và thử thứ tự xóa tài nguyên, trong đó xóa Application Load Balancer trước VPC. <br> - Em dựng lại môi trường để kiểm tra các bước có thể lặp lại. | 02/12/2026 | 02/12/2026 | [Application Load Balancer](https://docs.aws.amazon.com/elasticloadbalancing/latest/application/introduction.html) |
+| 5 | - Em viết tám guide trên console từ các template AWS CloudFormation, mỗi tầng một guide. <br> - Em chia guide: Nhi phụ trách IAM, network và ECR; Hào phụ trách data; Thuận phụ trách messaging; Đào phụ trách EKS cluster và add-on. | 03/12/2026 | 03/12/2026 | [AWS CloudFormation](https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/Welcome.html) |
+| 6 | - Em viết script kiểm tra các guide để tìm thông tin còn thiếu. <br> - Em trả lời câu hỏi của các bạn khi viết bản nháp. | 04/12/2026 | 04/12/2026 | |
 
 ### Kết quả tuần 7:
 
 &emsp;◉ Thứ Hai:
-<br>&emsp;&emsp;○ Site mở được qua CloudFront ngay lần đầu sau khi mình sửa origin path.
+<br>&emsp;&emsp;○ Em kết nối bucket S3 riêng tư với CloudFront và sửa origin path. Sau đó site đã mở đúng như mong đợi.
 
 &emsp;◉ Thứ Ba:
-<br>&emsp;&emsp;○ Quy trình publish xác thực với nhà cung cấp danh tính OIDC của IAM và assume role giới hạn ở môi trường prod. Không cần key. Mình thích cảm giác gọn gàng đó.
+<br>&emsp;&emsp;○ Em giới hạn trust policy của nhà cung cấp danh tính OIDC của IAM ở môi trường `prod` và audience `sts.amazonaws.com`. Quy trình publish chạy được mà không cần access key dài hạn.
 
 &emsp;◉ Thứ Tư:
-<br>&emsp;&emsp;○ Lần xóa đầu tiên còn sót một load balancer nên không xóa được VPC. Mình sửa thứ tự và ghi chú in đậm.
+<br>&emsp;&emsp;○ Lần đầu xóa tài nguyên, em để sót Application Load Balancer nên không xóa được VPC. Em sửa thứ tự và thử dựng lại môi trường.
 
 &emsp;◉ Thứ Năm:
-<br>&emsp;&emsp;○ Ai cũng có phần guide rõ ràng. Chia theo tầng giúp dễ nói ai sở hữu phần nào.
+<br>&emsp;&emsp;○ Em chia guide trên console theo từng tầng cho các bạn, gồm IAM, network, ECR, data, messaging và EKS.
 
 &emsp;◉ Thứ Sáu:
-<br>&emsp;&emsp;○ Script đã bắt được vài tên bị thiếu trong các bản nháp đầu.
+<br>&emsp;&emsp;○ Em dùng script kiểm tra các bản nháp đầu tiên và trả lời câu hỏi của cả nhóm.

@@ -19,12 +19,12 @@ pre: " <b> 1.2. </b> "
 | 3 | - Tách hệ thống thành bảy service: user, driver, trip, payment, matching, notification và một realtime gateway. <br> - Quyết định mỗi service sở hữu một database riêng. | 20/10/2026 | 20/10/2026 | [Microservices on AWS](https://docs.aws.amazon.com/whitepapers/latest/microservices-on-aws/microservices-on-aws.html) |
 | 4 | - Xác định cuộc gọi nào phải là HTTP đồng bộ, việc nào nên là sự kiện. <br> - Viết quy tắc đơn giản để áp dụng và danh sách các sự kiện. | 21/10/2026 | 21/10/2026 | [Amazon SNS](https://docs.aws.amazon.com/sns/latest/dg/welcome.html) <br> [Amazon SQS](https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/welcome.html) |
 | 5 | - So sánh các cách chạy container (EC2, Fargate, EKS) và chọn EKS trên Fargate. <br> - Vẽ sơ đồ kiến trúc đầu tiên gồm VPC, private subnet, RDS, cache và load balancer. | 22/10/2026 | 22/10/2026 | [Amazon EKS on AWS Fargate](https://docs.aws.amazon.com/eks/latest/userguide/fargate.html) |
-| 6 | - Chia việc: các bạn viết service, mình phụ trách phần cloud và điều phối. <br> - Viết kế hoạch tám tuần và xem lại cùng mentor. | 23/10/2026 | 23/10/2026 | |
+| 6 | - Chia việc: các bạn viết service, em phụ trách phần cloud và điều phối. <br> - Viết kế hoạch tám tuần và xem lại cùng mentor. | 23/10/2026 | 23/10/2026 | |
 
 ### Kết quả tuần 2:
 
 &emsp;◉ Thứ Hai:
-<br>&emsp;&emsp;○ Danh sách yêu cầu đầu tiên quá lớn. Cắt bớt tính năng khó hơn mình nghĩ nhiều so với việc viết ra chúng.
+<br>&emsp;&emsp;○ Danh sách yêu cầu đầu tiên quá lớn. Cắt bớt tính năng khó hơn em nghĩ nhiều so với việc viết ra chúng.
 
 &emsp;◉ Thứ Ba:
 <br>&emsp;&emsp;○ Bảy service, mỗi service một database. Nghe thì nhiều cho năm người, nhưng mỗi service đều nhỏ.
@@ -33,7 +33,7 @@ pre: " <b> 1.2. </b> "
 <br>&emsp;&emsp;○ Có một quy tắc ai cũng nhớ được: nếu bên gọi cần câu trả lời để đi tiếp thì gọi HTTP, còn nếu chỉ là một việc vừa xảy ra và bên khác có thể phản ứng sau thì phát sự kiện.
 
 &emsp;◉ Thứ Năm:
-<br>&emsp;&emsp;○ Chọn EKS trên Fargate để không ai phải vá server. Mình biết đây sẽ là phần khó nhất với mình, nhưng cũng là phần học được nhiều nhất.
+<br>&emsp;&emsp;○ Chọn EKS trên Fargate để không ai phải vá server. Em biết đây sẽ là phần khó nhất với em, nhưng cũng là phần học được nhiều nhất.
 
 &emsp;◉ Thứ Sáu:
-<br>&emsp;&emsp;○ Cuối ngày ai cũng biết phần việc của mình. Mentor nhắc cả nhóm nghĩ đến chi phí từ sớm nên mình thêm việc đó vào danh sách.
+<br>&emsp;&emsp;○ Cuối ngày ai cũng biết phần việc của mình. Mentor nhắc cả nhóm nghĩ đến chi phí từ sớm nên em thêm việc đó vào danh sách.

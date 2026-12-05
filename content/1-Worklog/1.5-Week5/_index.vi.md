@@ -23,13 +23,13 @@ pre: " <b> 1.5. </b> "
 ### Kết quả tuần 5:
 
 &emsp;◉ Thứ Hai:
-<br>&emsp;&emsp;○ Database đầu tiên chạy. Multi-AZ tạo rất lâu, nên mình học cách bấm tạo rồi đi làm việc khác.
+<br>&emsp;&emsp;○ Database đầu tiên chạy. Multi-AZ tạo rất lâu, nên em học cách bấm tạo rồi đi làm việc khác.
 
 &emsp;◉ Thứ Ba:
 <br>&emsp;&emsp;○ Sáu database, sáu secret, không có mật khẩu nào nằm trong ghi chú của nhóm.
 
 &emsp;◉ Thứ Tư:
-<br>&emsp;&emsp;○ Một tin nhắn không đến nơi vì queue policy của mình ghi sai ARN của topic. Dead-letter queue giúp mình nhận ra lỗi này.
+<br>&emsp;&emsp;○ Một tin nhắn không đến nơi vì queue policy của em ghi sai ARN của topic. Dead-letter queue giúp em nhận ra lỗi này.
 
 &emsp;◉ Thứ Năm:
 <br>&emsp;&emsp;○ Cache chỉ truy cập được từ security group của cluster.

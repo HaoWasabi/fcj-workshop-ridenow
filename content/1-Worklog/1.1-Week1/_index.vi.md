@@ -19,7 +19,7 @@ pre: " <b> 1.1. </b> "
 | 3 | - Tạo tài khoản AWS, bật MFA cho root user và tạo một IAM user admin để dùng hằng ngày. <br> - Thiết lập AWS Budgets và billing alarm. <br> - Đọc về Region và Availability Zone. | 13/10/2026 | 13/10/2026 | [Create Your First AWS Account](https://000001.awsstudygroup.com/) |
 | 4 | - Học căn bản về VPC: subnet, route table, internet gateway, NAT gateway. <br> - Tự bấm tạo một VPC đầu tiên trên console để xem các phần ghép với nhau thế nào. | 14/10/2026 | 14/10/2026 | [Amazon VPC User Guide](https://docs.aws.amazon.com/vpc/latest/userguide/what-is-amazon-vpc.html) |
 | 5 | - Học IAM cho đàng hoàng: user, role, policy và vì sao dùng role tốt hơn access key. <br> - Mỗi thành viên ghi ra hai, ba ý tưởng dự án. | 15/10/2026 | 15/10/2026 | [IAM User Guide](https://docs.aws.amazon.com/IAM/latest/UserGuide/introduction.html) |
-| 6 | - Cả nhóm brainstorm: so sánh ý tưởng theo tiêu chí "có làm xong trong tám tuần không" và "có dùng đủ nhiều dịch vụ AWS không". <br> - Chốt làm nền tảng gọi xe và đặt tên là RideNow. <br> - Thống nhất mình làm trưởng nhóm và phụ trách phần cloud. | 16/10/2026 | 16/10/2026 | |
+| 6 | - Cả nhóm brainstorm: so sánh ý tưởng theo tiêu chí "có làm xong trong tám tuần không" và "có dùng đủ nhiều dịch vụ AWS không". <br> - Chốt làm nền tảng gọi xe và đặt tên là RideNow. <br> - Thống nhất em làm trưởng nhóm và phụ trách phần cloud. | 16/10/2026 | 16/10/2026 | |
 
 ### Kết quả tuần 1:
 
@@ -37,4 +37,4 @@ pre: " <b> 1.1. </b> "
 
 &emsp;◉ Thứ Sáu:
 <br>&emsp;&emsp;○ Nhóm chọn RideNow. Gọi xe hợp vì cần nhiều dịch vụ nói chuyện với nhau, một lý do tốt để dùng AWS cho nghiêm túc.
-<br>&emsp;&emsp;○ Mình nhận vai trò trưởng nhóm. Hơi run nên mình ghi sẵn những việc cần quyết định trong tuần sau.
+<br>&emsp;&emsp;○ Em nhận vai trò trưởng nhóm. Hơi run nên em ghi sẵn những việc cần quyết định trong tuần sau.

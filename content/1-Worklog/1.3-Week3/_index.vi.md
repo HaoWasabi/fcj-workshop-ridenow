@@ -17,7 +17,7 @@ pre: " <b> 1.3. </b> "
 | 2 | - Dựng cấu trúc repository, quy tắc nhánh và thói quen tạo pull request. <br> - Viết hướng dẫn ngắn về cách tổ chức một service. | 26/10/2026 | 26/10/2026 | |
 | 3 | - Viết API contract cho từng service để frontend và các service khác biết cần mong đợi gì. <br> - Định nghĩa tên sự kiện và dữ liệu mà mỗi sự kiện mang theo. | 27/10/2026 | 27/10/2026 | |
 | 4 | - Vẽ schema database cho từng service và gom vào một file DBML. <br> - Rà soát schema cùng từng bạn. | 28/10/2026 | 28/10/2026 | [DBML](https://dbml.dbdiagram.io/docs/) |
-| 5 | - Viết cấu hình Docker Compose: PostgreSQL cho từng service, Valkey và LocalStack để giả lập SNS, SQS. <br> - Giúp các bạn chạy được service của mình trong container. | 29/10/2026 | 29/10/2026 | [Docker Compose](https://docs.docker.com/compose/) <br> [LocalStack](https://docs.localstack.cloud/) |
+| 5 | - Viết cấu hình Docker Compose: PostgreSQL cho từng service, Valkey và LocalStack để giả lập SNS, SQS. <br> - Giúp các bạn chạy được service do em phụ trách trong container. | 29/10/2026 | 29/10/2026 | [Docker Compose](https://docs.docker.com/compose/) <br> [LocalStack](https://docs.localstack.cloud/) |
 | 6 | - Review các pull request đầu tiên. <br> - Chạy toàn bộ hệ thống ở máy local lần đầu và ghi lại những chỗ lỗi. | 30/10/2026 | 30/10/2026 | |
 
 ### Kết quả tuần 3:

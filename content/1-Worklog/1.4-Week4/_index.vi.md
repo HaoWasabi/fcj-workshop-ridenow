@@ -30,7 +30,7 @@ pre: " <b> 1.4. </b> "
 <br>&emsp;&emsp;○ Thiết kế mạng xong. Mình đã đánh giá thấp chi phí NAT gateway mỗi giờ, nên ghi nó vào phần ghi chú ngân sách.
 
 &emsp;◉ Thứ Tư:
-<br>&emsp;&emsp;○ Template đầu tiên lỗi ba lần vì thiếu dependency và sai ARN của policy. Từ đó mình đọc CloudFormation events trước khi đoán mò.
+<br>&emsp;&emsp;○ Template đầu tiên lỗi ba lần vì thiếu dependency và sai ARN của policy. Từ đó em đọc CloudFormation events trước khi đoán mò.
 
 &emsp;◉ Thứ Năm:
 <br>&emsp;&emsp;○ Image đã nằm trong ECR và có tag.

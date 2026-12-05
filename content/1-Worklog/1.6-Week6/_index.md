@@ -8,31 +8,31 @@ pre: " <b> 1.6. </b> "
 
 ### Week 6 Objectives:
 
-* Create the EKS cluster on Fargate and get it ready for real traffic.
-* Give each workload only the permissions it needs.
-* Deploy the seven services and expose them through one load balancer.
+* I create the Amazon EKS cluster on Fargate and prepare it for the RideNow workloads.
+* I scope each workload's AWS permissions to the service account that needs them.
+* I deploy the seven services and check that requests reach them through an Application Load Balancer.
 
 | Day | Task | Start Date | Completion Date | Reference Material |
 | :-: | :--- | :----------: | :-------------: | :--- |
-| 2 | - Create the cluster, its KMS key for encrypting secrets and the three Fargate profiles. <br> - Connect to the cluster and check what runs by default. | 16/11/2026 | 16/11/2026 | [Amazon EKS](https://docs.aws.amazon.com/eks/latest/userguide/what-is-eks.html) |
-| 3 | - Patch the cluster's internal DNS service to run on Fargate. <br> - Create the IAM OIDC identity provider and the IAM roles for service accounts in the ridenow namespace. | 17/11/2026 | 17/11/2026 | [IAM roles for service accounts](https://docs.aws.amazon.com/eks/latest/userguide/iam-roles-for-service-accounts.html) |
-| 4 | - Install the controller that provisions an Application Load Balancer from the cluster. <br> - Install the operator that syncs Secrets Manager values into the cluster. <br> - Open the security group rules for the database port 5432 and the cache port 6379. | 18/11/2026 | 18/11/2026 | [Application Load Balancer](https://docs.aws.amazon.com/elasticloadbalancing/latest/application/introduction.html) |
-| 5 | - Deploy the seven services with their manifests and check the pods. <br> - Fix the pods that stayed Pending or crashed. | 19/11/2026 | 19/11/2026 | |
-| 6 | - Create the Ingress, wait for the ALB and run the API test against it. <br> - Write down every command that worked, in order. | 20/11/2026 | 20/11/2026 | |
+| 2 | - I create the Amazon EKS cluster, a KMS key for cluster secrets and all three Fargate profiles. <br> - I check the cluster's default workloads. | 23/11/2026 | 23/11/2026 | [Amazon EKS](https://docs.aws.amazon.com/eks/latest/userguide/what-is-eks.html) |
+| 3 | - I configure the cluster's internal DNS workload to run on Fargate. <br> - I create the IAM OIDC identity provider and scope IAM roles for service accounts to the `ridenow` namespace. | 24/11/2026 | 24/11/2026 | [IAM roles for service accounts](https://docs.aws.amazon.com/eks/latest/userguide/iam-roles-for-service-accounts.html) |
+| 4 | - I configure the cluster add-ons to sync AWS Secrets Manager values and provision an Application Load Balancer. <br> - I open security-group access only for Amazon RDS on port 5432 and ElastiCache for Valkey on port 6379. | 25/11/2026 | 25/11/2026 | [AWS Secrets Manager](https://docs.aws.amazon.com/secretsmanager/latest/userguide/intro.html) <br> [Application Load Balancer](https://docs.aws.amazon.com/elasticloadbalancing/latest/application/introduction.html) |
+| 5 | - I deploy the seven services to Amazon EKS and check their workloads. <br> - I fix workloads that remain Pending or restart. | 26/11/2026 | 26/11/2026 | [Amazon EKS](https://docs.aws.amazon.com/eks/latest/userguide/what-is-eks.html) |
+| 6 | - I configure an Ingress for each service and check that its Application Load Balancer routes requests correctly. <br> - I run the API test and record the working deployment steps. | 27/11/2026 | 27/11/2026 | [Application Load Balancer](https://docs.aws.amazon.com/elasticloadbalancing/latest/application/introduction.html) |
 
 ### Week 6 Achievements:
 
 &emsp;◉ Monday:
-<br>&emsp;&emsp;○ Cluster created. The control plane takes about ten minutes and I stared at the screen for most of it.
+<br>&emsp;&emsp;○ I created the cluster, its KMS key and three Fargate profiles. The control plane took about ten minutes.
 
 &emsp;◉ Tuesday:
-<br>&emsp;&emsp;○ The cluster's internal DNS service stayed Pending until I patched it for Fargate. This took me half a day to find.
+<br>&emsp;&emsp;○ I adjusted the internal DNS workload for Fargate, then created the IAM OIDC identity provider and scoped the service-account roles to `ridenow`.
 
 &emsp;◉ Wednesday:
-<br>&emsp;&emsp;○ The load balancer controller and the secrets operator are running. I learned that the IAM roles must exist before installing the operators.
+<br>&emsp;&emsp;○ I configured the add-ons to sync AWS Secrets Manager values and create an Application Load Balancer. I also limited database and cache access to the required ports.
 
 &emsp;◉ Thursday:
-<br>&emsp;&emsp;○ Pods could not read their database secrets at first. The cause was a missing security group rule and a wrong service account name.
+<br>&emsp;&emsp;○ I deployed the seven services and fixed workloads that stayed Pending or restarted. One service account name did not match its IAM role.
 
 &emsp;◉ Friday:
-<br>&emsp;&emsp;○ The API test passed through the ALB. I felt proud, and then immediately thought about the bill and wrote the teardown notes.
+<br>&emsp;&emsp;○ I checked the service Ingresses and confirmed the API test passed through the Application Load Balancer. I recorded the deployment steps for the workshop.
