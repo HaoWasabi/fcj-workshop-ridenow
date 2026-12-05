@@ -8,31 +8,31 @@ pre: " <b> 1.3. </b> "
 
 ### Week 3 Objectives:
 
-* Design the code side so five people can work in parallel without stepping on each other.
-* Agree on API contracts, events and database ownership.
-* Make the whole system run on one laptop before we touch the cloud.
+* Contribute to a code structure and workflow that let the team work in parallel.
+* Coordinate with teammates on API contracts, events and database ownership.
+* Get my service running locally and help validate it as part of the full system.
 
 | Day | Task | Start Date | Completion Date | Reference Material |
 | :-: | :--- | :----------: | :-------------: | :--- |
-| 2 | - Set up the repository layout, branch rules and the pull request habit. <br> - Write a short guide on how each service should be structured. | 26/10/2026 | 26/10/2026 | |
-| 3 | - Write the API contract for each service so the frontend and the other services know what to expect. <br> - Define the event names and what each event carries. | 27/10/2026 | 27/10/2026 | |
-| 4 | - Draw the database schema for each service and write it down in one DBML file. <br> - Review the schemas with each teammate. | 28/10/2026 | 28/10/2026 | [DBML](https://dbml.dbdiagram.io/docs/) |
-| 5 | - Write the Docker Compose setup: PostgreSQL per service, Valkey, and LocalStack to fake SNS and SQS. <br> - Help teammates get their service to start in a container. | 29/10/2026 | 29/10/2026 | [Docker Compose](https://docs.docker.com/compose/) <br> [LocalStack](https://docs.localstack.cloud/) |
-| 6 | - Review the first pull requests. <br> - Run the whole system locally for the first time and note what broke. | 30/10/2026 | 30/10/2026 | |
+| 2 | - Get familiar with the repository layout and contribute to documenting the branch and pull request workflow. <br> - Add to the short guide on how each service should be structured. | 26/10/2026 | 26/10/2026 | |
+| 3 | - Work with teammates to clarify the API contracts between the frontend and services. <br> - Align on event names and the data each event carries. | 27/10/2026 | 27/10/2026 | |
+| 4 | - Document the service database schemas in the shared DBML file. <br> - Review data ownership and schema boundaries with teammates. | 28/10/2026 | 28/10/2026 | [DBML](https://dbml.dbdiagram.io/docs/) |
+| 5 | - Contribute to the Docker Compose setup for PostgreSQL, Valkey and LocalStack to simulate SNS and SQS. <br> - Test my service in a container and help teammates troubleshoot startup issues. | 29/10/2026 | 29/10/2026 | [Docker Compose](https://docs.docker.com/compose/) <br> [LocalStack](https://docs.localstack.cloud/) |
+| 6 | - Review pull requests related to the work I contributed. <br> - Join the first full local run and help note and troubleshoot issues. | 30/10/2026 | 30/10/2026 | |
 
 ### Week 3 Achievements:
 
 &emsp;◉ Monday:
-<br>&emsp;&emsp;○ Simple branch rules and small pull requests. It saved us a lot of merge pain later.
+<br>&emsp;&emsp;○ I contributed to the branch and pull request workflow. Keeping changes small made collaboration and merging easier.
 
 &emsp;◉ Tuesday:
-<br>&emsp;&emsp;○ The contracts were the most useful document of the week, because the teammates could build without waiting for each other.
+<br>&emsp;&emsp;○ Clarifying the contracts with the team helped us build connected services in parallel instead of waiting on each other.
 
 &emsp;◉ Wednesday:
-<br>&emsp;&emsp;○ One schema file for every database. Reviewing them one by one with each person took a long day, but it caught two services that wanted to read each other's tables.
+<br>&emsp;&emsp;○ We documented the schemas in one shared file and reviewed data ownership together. The review surfaced two services that were planning to read each other's tables.
 
 &emsp;◉ Thursday:
-<br>&emsp;&emsp;○ LocalStack let us test the event flow without spending a cent on AWS.
+<br>&emsp;&emsp;○ I tested the local setup with LocalStack, which let us check the event flow without using AWS resources.
 
 &emsp;◉ Friday:
-<br>&emsp;&emsp;○ First full local run. Three services failed to start because of wrong environment variables. We fixed them before lunch and wrote the names down for the guides.
+<br>&emsp;&emsp;○ During our first full local run, three services failed to start because of incorrect environment variables. I helped check and document the required values so the team could get them running.

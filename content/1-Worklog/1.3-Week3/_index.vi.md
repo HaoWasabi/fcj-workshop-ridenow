@@ -8,31 +8,31 @@ pre: " <b> 1.3. </b> "
 
 ### Mục tiêu tuần 3:
 
-* Thiết kế phần code để năm người làm song song mà không giẫm chân nhau.
-* Thống nhất API contract, sự kiện và quyền sở hữu database.
-* Chạy được cả hệ thống trên một máy trước khi đụng tới cloud.
+* Góp phần xây dựng cấu trúc code và quy trình để cả nhóm có thể làm song song.
+* Phối hợp với các thành viên để thống nhất API contract, sự kiện và quyền sở hữu database.
+* Chạy service mình phụ trách ở local và cùng nhóm kiểm tra toàn hệ thống.
 
 | Thứ | Công việc | Ngày bắt đầu | Ngày hoàn thành | Tài liệu tham khảo |
 | :-: | :--- | :----------: | :-------------: | :--- |
-| 2 | - Dựng cấu trúc repository, quy tắc nhánh và thói quen tạo pull request. <br> - Viết hướng dẫn ngắn về cách tổ chức một service. | 26/10/2026 | 26/10/2026 | |
-| 3 | - Viết API contract cho từng service để frontend và các service khác biết cần mong đợi gì. <br> - Định nghĩa tên sự kiện và dữ liệu mà mỗi sự kiện mang theo. | 27/10/2026 | 27/10/2026 | |
-| 4 | - Vẽ schema database cho từng service và gom vào một file DBML. <br> - Rà soát schema cùng từng bạn. | 28/10/2026 | 28/10/2026 | [DBML](https://dbml.dbdiagram.io/docs/) |
-| 5 | - Viết cấu hình Docker Compose: PostgreSQL cho từng service, Valkey và LocalStack để giả lập SNS, SQS. <br> - Giúp các bạn chạy được service do em phụ trách trong container. | 29/10/2026 | 29/10/2026 | [Docker Compose](https://docs.docker.com/compose/) <br> [LocalStack](https://docs.localstack.cloud/) |
-| 6 | - Review các pull request đầu tiên. <br> - Chạy toàn bộ hệ thống ở máy local lần đầu và ghi lại những chỗ lỗi. | 30/10/2026 | 30/10/2026 | |
+| 2 | - Tìm hiểu cấu trúc repository và góp phần ghi lại quy trình làm việc với nhánh, pull request. <br> - Bổ sung nội dung cho hướng dẫn ngắn về cách tổ chức một service. | 26/10/2026 | 26/10/2026 | |
+| 3 | - Phối hợp với các thành viên để làm rõ API contract giữa frontend và các service. <br> - Thống nhất tên sự kiện và dữ liệu mà mỗi sự kiện mang theo. | 27/10/2026 | 27/10/2026 | |
+| 4 | - Ghi lại schema database của các service trong file DBML dùng chung. <br> - Cùng các thành viên rà soát quyền sở hữu dữ liệu và ranh giới schema. | 28/10/2026 | 28/10/2026 | [DBML](https://dbml.dbdiagram.io/docs/) |
+| 5 | - Góp phần cấu hình Docker Compose cho PostgreSQL, Valkey và LocalStack để giả lập SNS, SQS. <br> - Chạy thử service mình phụ trách trong container và hỗ trợ các bạn xử lý lỗi khởi động. | 29/10/2026 | 29/10/2026 | [Docker Compose](https://docs.docker.com/compose/) <br> [LocalStack](https://docs.localstack.cloud/) |
+| 6 | - Review các pull request liên quan đến phần việc mình tham gia. <br> - Cùng nhóm chạy toàn bộ hệ thống ở local lần đầu, ghi nhận và xử lý các lỗi phát sinh. | 30/10/2026 | 30/10/2026 | |
 
 ### Kết quả tuần 3:
 
 &emsp;◉ Thứ Hai:
-<br>&emsp;&emsp;○ Quy tắc nhánh đơn giản và pull request nhỏ. Nhờ vậy sau này đỡ đau đầu khi merge rất nhiều.
+<br>&emsp;&emsp;○ Em góp phần thống nhất cách làm việc với nhánh và pull request. Chia thay đổi nhỏ giúp cả nhóm phối hợp và merge thuận lợi hơn.
 
 &emsp;◉ Thứ Ba:
-<br>&emsp;&emsp;○ Các contract là tài liệu hữu ích nhất tuần, vì các bạn có thể làm mà không phải chờ nhau.
+<br>&emsp;&emsp;○ Việc cùng nhóm làm rõ contract giúp mọi người triển khai các service liên quan song song, hạn chế phải chờ nhau.
 
 &emsp;◉ Thứ Tư:
-<br>&emsp;&emsp;○ Một file schema cho mọi database. Ngồi rà từng người mất cả ngày, nhưng bắt được hai service định đọc thẳng bảng của nhau.
+<br>&emsp;&emsp;○ Nhóm ghi schema vào một file dùng chung và cùng rà soát quyền sở hữu dữ liệu. Qua đó, nhóm phát hiện hai service đang dự định đọc bảng của nhau.
 
 &emsp;◉ Thứ Năm:
-<br>&emsp;&emsp;○ LocalStack cho phép thử luồng sự kiện mà không tốn đồng nào trên AWS.
+<br>&emsp;&emsp;○ Em thử cấu hình local với LocalStack để kiểm tra luồng sự kiện mà không cần dùng tài nguyên AWS.
 
 &emsp;◉ Thứ Sáu:
-<br>&emsp;&emsp;○ Lần chạy local đầy đủ đầu tiên. Ba service không khởi động được do sai biến môi trường. Cả nhóm sửa xong trước giờ nghỉ trưa và ghi lại tên các biến để dùng cho các guide.
+<br>&emsp;&emsp;○ Trong lần chạy toàn hệ thống ở local đầu tiên, ba service không khởi động do biến môi trường chưa đúng. Em cùng nhóm kiểm tra và ghi lại các giá trị cần thiết để mọi người cấu hình lại.

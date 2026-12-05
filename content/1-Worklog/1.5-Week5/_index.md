@@ -11,14 +11,15 @@ pre: " <b> 1.5. </b> "
 * Build the data layer: databases, secrets, encryption.
 * Build the messaging layer: SNS, SQS and the cache for live driver positions.
 * Check that events flow the way we designed them.
+* Review and practice key AWS services used in the project: VPC, RDS, KMS, Secrets Manager, SNS, SQS and ElastiCache.
 
 | Day | Task | Start Date | Completion Date | Reference Material |
 | :-: | :--- | :----------: | :-------------: | :--- |
-| 2 | - Create the KMS key and the DB subnet group. <br> - Create the first RDS PostgreSQL instance by hand and check it only accepts traffic from inside the VPC. | 09/11/2026 | 09/11/2026 | [Amazon RDS](https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/Welcome.html) <br> [AWS KMS](https://docs.aws.amazon.com/kms/latest/developerguide/overview.html) |
-| 3 | - Create the other five databases. <br> - Use RDS-managed master secrets in Secrets Manager so nobody ever sees or types a password. | 10/11/2026 | 10/11/2026 | [AWS Secrets Manager](https://docs.aws.amazon.com/secretsmanager/latest/userguide/intro.html) |
-| 4 | - Create the SNS topic, three queues with dead-letter queues, and the subscriptions with filters. <br> - Write the queue policies so only the topic can send messages. | 11/11/2026 | 11/11/2026 | [Amazon SNS](https://docs.aws.amazon.com/sns/latest/dg/welcome.html) |
-| 5 | - Create the Valkey replication group for live driver state, geo lookup and the location stream. <br> - Open the right security group rules for it. | 12/11/2026 | 12/11/2026 | [Amazon ElastiCache](https://docs.aws.amazon.com/AmazonElastiCache/latest/dg/WhatIs.html) |
-| 6 | - Send test events through the topic and watch them land in the right queues. <br> - Review the Week 5 pages that Hào and Thuận started for the workshop. | 13/11/2026 | 13/11/2026 | |
+| 2 | - Review VPC networking basics and practice checking subnet and security group access. <br> - Create the KMS key, DB subnet group and first RDS PostgreSQL instance; verify it only accepts traffic from inside the VPC. | 09/11/2026 | 09/11/2026 | [Amazon VPC](https://docs.aws.amazon.com/vpc/latest/userguide/what-is-amazon-vpc.html) <br> [Amazon RDS](https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/Welcome.html) <br> [AWS KMS](https://docs.aws.amazon.com/kms/latest/developerguide/overview.html) |
+| 3 | - Review RDS and Secrets Manager, then create the other five databases. <br> - Use RDS-managed master secrets so database passwords do not need to be viewed or typed. | 10/11/2026 | 10/11/2026 | [Amazon RDS](https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/Welcome.html) <br> [AWS Secrets Manager](https://docs.aws.amazon.com/secretsmanager/latest/userguide/intro.html) |
+| 4 | - Review the SNS and SQS message flow, then create the SNS topic, three queues with dead-letter queues, and filtered subscriptions. <br> - Configure queue policies so only the topic can send messages. | 11/11/2026 | 11/11/2026 | [Amazon SNS](https://docs.aws.amazon.com/sns/latest/dg/welcome.html) <br> [Amazon SQS](https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/welcome.html) |
+| 5 | - Review ElastiCache for Valkey and practice checking its network access. <br> - Create the replication group for live driver state, geo lookup and the location stream, and configure its security group rules. | 12/11/2026 | 12/11/2026 | [Amazon ElastiCache](https://docs.aws.amazon.com/AmazonElastiCache/latest/dg/WhatIs.html) |
+| 6 | - Practice sending test events through SNS and checking that they reach the correct SQS queues. | 13/11/2026 | 13/11/2026 | |
 
 ### Week 5 Achievements:
 
@@ -35,4 +36,4 @@ pre: " <b> 1.5. </b> "
 <br>&emsp;&emsp;○ Cache reachable from the cluster security group only.
 
 &emsp;◉ Friday:
-<br>&emsp;&emsp;○ Events flow the way we drew them on the whiteboard in week 2, which felt very good.
+<br>&emsp;&emsp;○ Events flow the way we drew them on the whiteboard in week 2.

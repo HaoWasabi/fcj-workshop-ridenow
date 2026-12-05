@@ -27,7 +27,7 @@ pre: " <b> 1.4. </b> "
 <br>&emsp;&emsp;○ Build xong bảy image. Hai image nặng hơn một gigabyte nên cả nhóm cắt bớt.
 
 &emsp;◉ Thứ Ba:
-<br>&emsp;&emsp;○ Thiết kế mạng xong. Mình đã đánh giá thấp chi phí NAT gateway mỗi giờ, nên ghi nó vào phần ghi chú ngân sách.
+<br>&emsp;&emsp;○ Thiết kế mạng xong. Chúng em đã đánh giá thấp chi phí NAT gateway mỗi giờ, nên ghi nó vào phần ghi chú ngân sách.
 
 &emsp;◉ Thứ Tư:
 <br>&emsp;&emsp;○ Template đầu tiên lỗi ba lần vì thiếu dependency và sai ARN của policy. Từ đó em đọc CloudFormation events trước khi đoán mò.

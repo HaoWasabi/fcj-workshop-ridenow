@@ -27,7 +27,7 @@ pre: " <b> 1.4. </b> "
 <br>&emsp;&emsp;○ Seven images built. Two of them were over a gigabyte, so we trimmed them.
 
 &emsp;◉ Tuesday:
-<br>&emsp;&emsp;○ Network design done. I underestimated how much a NAT gateway costs per hour, so I wrote it into the budget notes.
+<br>&emsp;&emsp;○ Network design done. We underestimated how much a NAT gateway costs per hour, so I wrote it into the budget notes.
 
 &emsp;◉ Wednesday:
 <br>&emsp;&emsp;○ My first template failed three times because of a missing dependency and a wrong policy ARN. After that I started reading CloudFormation events before guessing.
