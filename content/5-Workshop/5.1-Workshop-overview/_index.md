@@ -7,8 +7,6 @@ chapter : false
 pre : " <b> 5.1. </b> "
 ---
 
-# 5.1. Introduction – Building a Production Infrastructure for RideNow on AWS
-
 ## 5.1.1. Overview
 
 **RideNow** is a cloud-native ride-sharing backend system built as a monorepo of **Spring Boot Microservices**. Passengers request trips, drivers accept and complete them. The business logic is intentionally simple; the focus of the project is the engineering underneath: concurrency handling, distributed messaging, Valkey (Redis protocol), and the deployment path to **Amazon EKS**.

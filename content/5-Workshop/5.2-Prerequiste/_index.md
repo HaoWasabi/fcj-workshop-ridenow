@@ -7,8 +7,6 @@ chapter : false
 pre : " <b> 5.2. </b> "
 ---
 
-# 5.2. PREPARATION STEPS FOR DEPLOYING RIDENOW ON AWS
-
 ## 5.2.1. Introduction
 
 Before deploying the RideNow system on AWS, I need to prepare the working environment, install the necessary tools, and verify access permissions to the AWS account.

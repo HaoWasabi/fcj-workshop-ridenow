@@ -6,14 +6,13 @@ chapter : false
 pre : " <b> 5.3. </b> "
 ---
 
-# PART 01. CONFIGURING IAM ON AWS CONSOLE
-## 1. Introduction to IAM
+## 5.3.1. Introduction to IAM
 First, I will configure IAM on the AWS Console to prepare the access permissions required for the RideNow system.
 IAM stands for Identity and Access Management, an AWS service for managing identities and controlling access to AWS resources.
 In RideNow, components such as the EKS Cluster, Trip Service, Payment Service, Matching Service, and Notification Worker require different access permissions.
 Therefore, I will first create 2 IAM Roles and 5 IAM Policies based on the `iac/stacks/01-iam.yaml` configuration file.
 **Illustration:** IAM Dashboard on the AWS Console.
-## 2. Creating an IAM Role for the EKS Cluster
+## 5.3.2. Creating an IAM Role for the EKS Cluster
 First, I open the AWS Console, search for the IAM service, and select Roles.
 Then, I select Create role to create a new IAM Role.
 
@@ -59,7 +58,7 @@ After verifying these settings, I click **Update policy** to save the configurat
 I have now completed the configuration and verification of the IAM Role for the EKS Cluster.
 This Role will be used in the next Amazon EKS deployment step, providing the Cluster with the permissions needed to operate on AWS infrastructure.
 
-## 3. Creating an IAM Role for Fargate Pod Execution
+## 5.3.3. Creating an IAM Role for Fargate Pod Execution
 Next, I will create the second IAM Role for AWS Fargate.
 Fargate allows containers to run without directly managing EC2 servers.
 In RideNow, Fargate can be used to run application Pods inside EKS.
@@ -78,7 +77,7 @@ Finally, I select Create role.
 This Role allows Fargate infrastructure to perform operations needed to run Pods, such as pulling container images from Amazon ECR.
 This Role does not directly grant AWS resource access permissions to the application code inside the Pods.
 
-## 4. Creating the App Access Policy
+## 5.3.4. Creating the App Access Policy
 After creating the two IAM Roles for the EKS Cluster and Fargate, I will create 5 IAM Policies for the microservices in RideNow.
 RideNow microservices need to interact with AWS services such as Amazon ECR, Secrets Manager, SQS, and SNS.  
 Therefore, I create Customer Managed Policies to control access for each service instead of granting full permissions to all microservices.  
@@ -104,7 +103,7 @@ Finally, I select Create policy.
 This policy defines AWS resource access permissions for the RideNow application.
 The specific allowed actions and resources depend on the configured JSON content.
 
-## 5. Creating the Trip Service Messaging Policy
+## 5.3.5. Creating the Trip Service Messaging Policy
 Next, I will create a policy for Trip Service.
 
 ![IAM configuration screenshot](/fcj-workshop-ridenow/images/5-Workshop/5.3/5.3-trip-service-messaging-policy-configuration.png)
@@ -123,7 +122,7 @@ This policy restricts access to the messaging resources required by Trip Service
 **Illustrations:**
 - JSON content of the Trip Service Messaging Policy.
 - Successful policy creation screen.
-## 6. Creating the Payment Service Messaging Policy
+## 5.3.6. Creating the Payment Service Messaging Policy
 Next, I will configure a policy for Payment Service.
 
 ![IAM configuration screenshot](/fcj-workshop-ridenow/images/5-Workshop/5.3/5.3-payment-service-messaging-policy-configuration.png)
@@ -142,7 +141,7 @@ Creating a separate policy for Payment Service separates payment-related access 
 **Illustrations:**
 - JSON content of the Payment Service Messaging Policy.
 - Successful policy creation screen.
-## 7. Creating the Matching Service Messaging Policy
+## 5.3.7. Creating the Matching Service Messaging Policy
 Next, I create a policy for Matching Service.
 
 ![IAM configuration screenshot](/fcj-workshop-ridenow/images/5-Workshop/5.3/5.3-matching-service-messaging-policy-configuration.png)
@@ -161,7 +160,7 @@ This policy defines the scope of messaging permissions specifically for Matching
 **Illustrations:**
 - JSON content of the Matching Service Messaging Policy.
 - Successful policy creation screen.
-## 8. Creating the Notification Worker Messaging Policy
+## 5.3.8. Creating the Notification Worker Messaging Policy
 The last policy I need to create is the Notification Worker Messaging Policy.
 
 ![IAM configuration screenshot](/fcj-workshop-ridenow/images/5-Workshop/5.3/5.3-notification-worker-messaging-policy-configuration.png)
@@ -177,7 +176,7 @@ This policy manages the messaging permissions required by Notification Worker.
 **Illustrations:**
 - JSON content of the Notification Worker Messaging Policy.
 - Successful policy creation screen.
-## 9. Verifying the IAM Configuration
+## 5.3.9. Verifying the IAM Configuration
 After completing the configuration steps, I will verify all resources created on the AWS Console.
 First, under IAM Roles, I check the two Roles:
 - `ridenow-prod-eks-cluster-role`
@@ -193,7 +192,7 @@ If all resources match the configuration, I have completed IAM preparation for t
 **Illustrations:**
 - List of the 2 created IAM Roles.
 - List of the 5 created customer managed policies.
-## 10. Conclusion
+## 5.3.10. Conclusion
 In the first step of deploying RideNow to AWS, I have configured a total of 7 IAM resources: 2 IAM Roles and 5 IAM Policies.
 The two IAM Roles provide permissions for the EKS Cluster and Fargate infrastructure.
 The five IAM Policies define access permissions for the application and microservices, including Trip Service, Payment Service, Matching Service, and Notification Worker.

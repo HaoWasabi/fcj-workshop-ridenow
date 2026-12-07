@@ -6,8 +6,8 @@ chapter : false
 pre : " <b> 5.2. </b> "
 ---
 
-# 5.2. CÁC BƯỚC CHUẨN BỊ TRIỂN KHAI RIDENOW TRÊN AWS
 ## 5.2.1. Giới thiệu
+
 Trước khi bắt đầu triển khai hệ thống RideNow lên AWS, em cần chuẩn bị môi trường làm việc, cài đặt các công cụ cần thiết và kiểm tra quyền truy cập vào tài khoản AWS.
 Mục đích của giai đoạn này là đảm bảo máy tính có thể kết nối và tương tác với các dịch vụ AWS, đồng thời thống nhất các thông số cấu hình được sử dụng xuyên suốt quá trình triển khai.
 Trong phần này, em thực hiện các công việc chính bao gồm:

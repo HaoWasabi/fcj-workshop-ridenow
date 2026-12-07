@@ -8,7 +8,7 @@ pre : " <b> 5.12. </b> "
 
 In this section, we enable **distributed tracing** for the seven RideNow services using **OpenTelemetry** and **AWS X-Ray**. Then we learn how to read traces in the AWS Console to find out which services a request passes through, where it is slow, and where it fails.
 
-## Overview
+## 5.12.1. Overview
 
 A single trip booking on RideNow passes through several services: `trip-service` receives the request, calls `payment-service` to hold the money, writes to the database, and then publishes an event to SNS. After that, `matching-service`, `payment-service` and `notification-worker` process the event from SQS. When something fails or a request is slow, the logs of each individual service do not show the whole journey of the request.
 
@@ -34,7 +34,7 @@ This setup has three benefits:
 
 > **Cost:** X-Ray charges by the number of traces recorded and queried, and has a monthly free tier. The two ADOT Collector pods on Fargate are charged per vCPU and memory per hour. Delete them by following [5.13](../5.13-Cleanup/) when you no longer need them.
 
-## Prerequisites
+## 5.12.2. Prerequisites
 
 | Resource | Name | Created in |
 |---|---|---|
@@ -81,9 +81,9 @@ At this point the services already create spans, but there is no Collector at th
 
 > **Note:** if the command above does not print `JAVA_TOOL_OPTIONS`, your services were deployed from an older version of the repository that has no tracing. Update the repository, rebuild the images with a new `IMAGE_TAG` (ECR tags are immutable, see 5.5), and then redo the image build and workload deployment sections of 5.9.
 
-## Part A: Deploy tracing
+## 5.12.3. Part A: Deploy tracing
 
-### 1. Create the IAM policy for X-Ray
+### 5.12.3.1. Create the IAM policy for X-Ray
 
 This policy allows writing traces to X-Ray and reading the sampling rules. Only the ADOT Collector gets this policy; the services do not.
 
@@ -128,7 +128,7 @@ The X-Ray actions for writing traces and sampling do not support resource-level 
 
 ![IAM](/fcj-workshop-ridenow/images/5-Workshop/5.12-Tracing/5.12-created-policy.png)
 
-### 2. Create the IAM role for the ADOT Collector
+### 5.12.3.2. Create the IAM role for the ADOT Collector
 
 This role uses **IRSA** (IAM Roles for Service Accounts): only a pod that runs with the ServiceAccount `ridenow/adot-collector` can assume the role.
 
@@ -181,7 +181,7 @@ The default trust policy created by the console only checks `aud`, which means a
 
 > **Note:** if `sub` is wrong by even one character, the Collector pod still runs, but its log reports `AccessDenied` when it sends traces to X-Ray.
 
-### 3. Deploy the ADOT Collector
+### 5.12.3.3. Deploy the ADOT Collector
 
 The ADOT Collector receives spans from the seven services over OTLP, batches them, and sends them to X-Ray using the role created in step 2. The Collector image comes from Amazon ECR Public, so you do not need to build anything.
 
@@ -232,7 +232,7 @@ kubectl get pods -n ridenow
 
 Expected result: 15 pods `1/1 Running` (13 service pods plus 2 `adot-collector` pods). The services do not need to be restarted: they send spans to the Collector as soon as it is ready.
 
-### 4. Send requests and find the first trace
+### 5.12.3.4. Send requests and find the first trace
 
 **1.** Create a user and book a trip through the ALB, and then print the `X-Trace-Id` header of the response:
 
@@ -300,11 +300,11 @@ complete: HTTP/1.1 200  X-Trace-Id: 1-a33861ef-...
 
 Write down the trace id of the `complete` line. It is used in step 10.
 
-## Part B: Use X-Ray in the console
+## 5.12.4. Part B: Use X-Ray in the console
 
 X-Ray keeps traces for 30 days. Always check that the region is `ap-southeast-1` before you look: in another region, the service map is empty.
 
-### 5. Read the service map
+### 5.12.4.1. Read the service map
 
 **1.** Open **CloudWatch** and choose **Application Signals → Trace Map**. Set the time range to **Last 30 minutes**.
 
@@ -323,7 +323,7 @@ How to read the service map:
 
 ![X-Ray](/fcj-workshop-ridenow/images/5-Workshop/5.12-Tracing/5.12-selected-trace-trip-service.png)
 
-### 6. Read the trace list
+### 5.12.4.2. Read the trace list
 
 **1.** Choose **X-Ray traces → Traces**, set the time range to **Last 30 minutes**, leave the filter box empty, and then choose **Run query**.
 
@@ -344,7 +344,7 @@ Meaning of the columns:
 
 **Response time and Duration are often different.** A normal trace such as `POST /api/trips` has two values that are close to each other, because `trip-service` waits for `payment-service` before it replies. For the `complete` trace (trip completed), Response time is short because `trip-service` replies right after it publishes the event to SNS, while Duration is longer because the payment work through SQS and `payment-service` keeps running afterwards. When you look for a slow request, use Response time to see how long the user waits, and use Duration to see how long all the work takes.
 
-### 7. Read the timeline of a trace
+### 5.12.4.3. Read the timeline of a trace
 
 **1.** In the **Traces** table, choose the **ID** of a `POST /api/trips` trace with status `201`.
 
@@ -364,7 +364,7 @@ A trip booking consists of: `trip-service` `POST /api/trips`, the call to `payme
 
 ![X-Ray](/fcj-workshop-ridenow/images/5-Workshop/5.12-Tracing/5.12-view-trace-metadata.png)
 
-### 8. Filter traces with filter expressions
+### 5.12.4.4. Filter traces with filter expressions
 
 **1.** Type each of the following expressions into the filter box of the **Traces** page and choose **Run query**. You can combine them with `AND` and `OR`.
 
@@ -381,7 +381,7 @@ A trip booking consists of: `trip-service` `POST /api/trips`, the call to `payme
 
 ![X-Ray](/fcj-workshop-ridenow/images/5-Workshop/5.12-Tracing/5.12-run-query-2.png)
 
-### 9. Group traces and create a group
+### 5.12.4.5. Group traces and create a group
 
 **1.** On the **Traces** page, group traces temporarily with **Filter Expression** and **Query Refiner**. Type directly in the search bar, or use **Refine query by**, make your selection, and then choose **Add to query**.
 
@@ -404,7 +404,7 @@ A trip booking consists of: `trip-service` `POST /api/trips`, the call to `payme
 
 ![X-Ray](/fcj-workshop-ridenow/images/5-Workshop/5.12-Tracing/5.12-create-group-4.png)
 
-### 10. Follow the payment flow through SNS and SQS
+### 5.12.4.6. Follow the payment flow through SNS and SQS
 
 This part shows the value of distributed tracing most clearly. When a trip is completed, `trip-service` publishes `trip.completed` to SNS, the queue `ridenow-prod-payment` receives it, and `payment-service` charges the money. The two services do not call each other directly, but they are still in the same trace because the trace id is passed through message attributes.
 
@@ -423,7 +423,7 @@ This part shows the value of distributed tracing most clearly. When a trip is co
 ![X-Ray](/fcj-workshop-ridenow/images/5-Workshop/5.12-Tracing/5.12-read-timeline-3.png)
 ![X-Ray](/fcj-workshop-ridenow/images/5-Workshop/5.12-Tracing/5.12-read-timeline-4.png)
 
-### 11. Simulate a failure: stop payment-service
+### 5.12.4.7. Simulate a failure: stop payment-service
 
 We temporarily stop `payment-service` to see how X-Ray shows an error.
 
@@ -472,7 +472,7 @@ Expected result: `deployment "payment-service" successfully rolled out`. Send th
 
 ![X-Ray](/fcj-workshop-ridenow/images/5-Workshop/5.12-Tracing/5.12-open-payment-service.png)
 
-### 12. Find the logs of a trace
+### 5.12.4.8. Find the logs of a trace
 
 Every log line of the services has the form `trace_id=<X-Ray id> span_id=<span id>`. The `trace_id` is exactly the value of the `X-Trace-Id` header.
 
@@ -488,13 +488,13 @@ Expected result: the log lines of the services that processed the request. A suc
 
 ![X-Ray](/fcj-workshop-ridenow/images/5-Workshop/5.12-Tracing/5.12-find-log.png)
 
-## Values to record
+## 5.12.5. Values to record
 
 | Variable | Value | Used by |
 |---|---|---|
 | `ADOT_COLLECTOR_ROLE_ARN` | ARN of the role `ridenow-prod-adot-collector` | The `15-adot-collector.yaml` manifest |
 
-## Verify the result
+## 5.12.6. Verify the result
 
 **1.** In the same shell, run the following commands:
 
@@ -519,7 +519,7 @@ ClusterIP
 
 There are 15 running pods, the `adot-collector` Service is reachable only inside the cluster (`ClusterIP`), the Collector log has no errors, and X-Ray has at least one `trip-service` trace in the last 10 minutes (your number of traces may differ). If the number of traces is `0`, send the request from step 4 again and wait one minute.
 
-## Troubleshooting
+## 5.12.7. Troubleshooting
 
 | Symptom | Common cause | Fix |
 |---|---|---|

@@ -8,11 +8,11 @@ pre : " <b> 5.6. </b> "
 
 This page creates the data layer of the `prod` environment: one KMS key, one DB subnet group, and six encrypted PostgreSQL instances on Amazon RDS, one per service. RDS creates and stores each master password in AWS Secrets Manager, so you never type or save a password. Each service owns its own database and no database references another.
 
-## Create the resources
+## 5.6.1. Create the resources
 
 Open the AWS console in the Asia Pacific (Singapore) `ap-southeast-1` region. Complete the three steps in order.
 
-### 1. KMS key (`DbKmsKey`, `DbKmsAlias`)
+### 5.6.1.1. KMS key (`DbKmsKey`, `DbKmsAlias`)
 
 1. Go to **KMS -> Customer managed keys -> Create key**.
 
@@ -75,7 +75,7 @@ EOF
 
 The command prints the policy with your own account ID filled in. The wizard writes its own default policy, so this replacement matches the template.
 
-### 2. DB subnet group (`DbSubnetGroup`)
+### 5.6.1.2. DB subnet group (`DbSubnetGroup`)
 
 1. Go to **RDS -> Subnet groups -> Create DB subnet group**.
 2. Set **Name** to `ridenow-prod-db-subnet-group`.
@@ -91,7 +91,7 @@ The command prints the policy with your own account ID filled in. The wizard wri
 
 ![RDS Subnet groups](/fcj-workshop-ridenow/images/5-Workshop/5.6-Data/dbsubnet-create-form-155850.png)
 
-### 3. Six RDS instances
+### 5.6.1.3. Six RDS instances
 
 Create the six databases one by one. Each instance takes 10 to 20 minutes to create, so start the next instance while the previous one is still in the Creating state.
 
@@ -141,7 +141,7 @@ Create each database (*user_service, driver_service, trip_service, payment_servi
 
 > Leave everything not listed at its default. When deleting an instance later, keep **Create final snapshot** checked.
 
-## Values to record
+## 5.6.2. Values to record
 
 Run the second block of the Set variables section now. The values below are looked up automatically, so you copy nothing by hand. Later pages repeat the same lookups at the top of each page.
 
@@ -153,11 +153,11 @@ Run the second block of the Set variables section now. The values below are look
 
 All thirteen values have a lookup command, so none of them is a manual value. The console shows the same data under **RDS -> Databases -> instance -> Connectivity & security** (endpoint) and **Configuration** (master credentials ARN).
 
-## Post-deploy steps
+## 5.6.3. Post-deploy steps
 
 No post-deploy step is needed for this page. The inbound rule that allows the cluster to reach the databases on port 5432 is created in 5.9.
 
-## Verify
+## 5.6.4. Verify
 
 Run these commands in the same shell:
 

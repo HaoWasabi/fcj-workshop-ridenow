@@ -6,17 +6,15 @@ chapter : false
 pre : " <b> 5.5. </b> "
 ---
 
-# PART 5.5 – DEPLOYING CONTAINER IMAGES ON AMAZON ECR
+## 5.5.1. Introduction to Amazon ECR
 
-## 1. Introduction to Amazon ECR
-
-After completing the configuration of the networking system and security components on AWS, I proceeded to prepare a storage location for the Docker images of the RideNow services.
+After completing the conf   iguration of the networking system and security components on AWS, I proceeded to prepare a storage location for the Docker images of the RideNow services.
 For this step, I used **Amazon Elastic Container Registry**, also known as Amazon ECR.
 Amazon ECR is an AWS service for storing and managing container images, such as Docker images.
 In the RideNow system, each service is packaged as a separate Docker image. These images are then pushed to Amazon ECR for subsequent application deployment to Amazon EKS.
 Using ECR provides the system with centralized image storage while supporting access control, data encryption, and image version management.
 
-## 2. Creating ECR Repositories for the RideNow System
+## 5.5.2. Creating ECR Repositories for the RideNow System
 
 After accessing the AWS Management Console, I proceeded to create repositories to store Docker images for the RideNow system.
 First, I searched for **Amazon Elastic Container Registry**, or Amazon ECR. This AWS service stores and manages Docker images used for application deployment.
@@ -72,9 +70,9 @@ This helps strengthen the protection of system data.
 Using an AWS Managed Key also means I do not need to create and manage a separate KMS key myself.
 I applied the same encryption configuration to all 7 RideNow repositories.
 
-## 3. Configuring Scan on Push – Checking Docker Image Security on Amazon ECR
+## 5.5.3. Configuring Scan on Push – Checking Docker Image Security on Amazon ECR
 
-### 3.1. Overview of Scan on Push
+### 5.5.3.1. Overview of Scan on Push
 
 After creating all 7 ECR repositories for the RideNow system, I proceeded to configure Scan on Push to enhance Docker image security.
 First, we need to understand why Docker images require security scanning.
@@ -85,7 +83,7 @@ For example, when I build a new version of `user-service` and push its Docker im
 Developers can then review and assess security issues before using the image to deploy an application on Amazon EKS.
 However, Scan on Push only helps detect vulnerabilities; it does not automatically fix them or guarantee that a Docker image is completely secure.
 
-### 3.2. How Basic Scanning Works in Amazon ECR
+### 5.5.3.2. How Basic Scanning Works in Amazon ECR
 
 To implement Scan on Push, Amazon ECR provides a mechanism called Basic Scanning.
 Basic Scanning is a security scanning method that helps identify known vulnerabilities in supported software components inside container images.
@@ -97,7 +95,7 @@ Security findings can be classified by severity, such as Critical, High, Medium,
 For RideNow, I chose Basic Scanning because it meets the basic vulnerability scanning requirements for Docker images.
 This configuration adds a layer of security to container management without requiring a separate scanning system.
 
-### 3.3. Configuring Basic Scanning in the AWS Console
+### 5.5.3.3. Configuring Basic Scanning in the AWS Console
 
 After understanding how the mechanism works, I applied it to the RideNow system on AWS.
 First, I accessed the AWS Management Console and selected **Amazon Elastic Container Registry**, or Amazon ECR.
@@ -110,7 +108,7 @@ This means I use Amazon ECR's basic scanning mechanism to check for known vulner
 After selecting Basic Scanning, I configured Scan on Push so that a scan is automatically triggered when a new Docker image is pushed to a repository.
 ![Amazon ECR configuration illustration](/fcj-workshop-ridenow/images/5-Workshop/5.5/5.5-ecr-basic-scanning-configuration.png)
 
-### 3.4. Setting Up Repository Filters for the RideNow System
+### 5.5.3.4. Setting Up Repository Filters for the RideNow System
 
 Next, I needed to specify which repositories would have Scan on Push enabled.
 The RideNow system has 7 ECR repositories corresponding to its 7 services: user management, driver management, trip processing, payments, driver-passenger matching, notification processing, and real-time communication.
@@ -125,7 +123,7 @@ The key advantage is that **one filter is enough to enable Scan on Push for all 
 In addition, if the system adds another service in the future and its repository also uses the `ridenow/` prefix, the existing Scan on Push configuration can apply to the new repository.
 This makes security management simpler, more consistent, and easier to scale as the system grows.
 
-### 3.5. How Scan on Push Works in the RideNow System
+### 5.5.3.5. How Scan on Push Works in the RideNow System
 
 At this point, Amazon ECR has been configured to automatically scan new Docker images pushed to repositories matching the `ridenow/*` filter.
 To illustrate this, I will describe a practical example from the RideNow system.
@@ -141,7 +139,7 @@ The overall workflow can therefore be described as follows:
 With this mechanism, security checks are integrated directly into the process of uploading Docker images to the registry.
 However, Scan on Push does not automatically block deployment of an image containing vulnerabilities. To achieve that, additional control policies must be added to the CI/CD or deployment process.
 
-### 3.6. The Role of Scan on Push in a Microservices Architecture
+### 5.5.3.6. The Role of Scan on Push in a Microservices Architecture
 
 In the RideNow system, each microservice is developed and deployed relatively independently.
 This provides flexibility in scaling and maintenance but also increases the number of Docker images that must be managed.
@@ -154,9 +152,9 @@ Furthermore, combining Scan on Push with Private Repositories, Immutable image t
 Private Repositories help control access, Immutable tags prevent existing tagged images from being overwritten, KMS protects stored image data, and Scan on Push helps identify security vulnerabilities.
 Each mechanism serves a distinct purpose and contributes to stronger security when managing and deploying RideNow services.
 
-## 4. Configuring the First Lifecycle Rule – Automatically Deleting Untagged Docker Images After 14 Days
+## 5.5.4. Configuring the First Lifecycle Rule – Automatically Deleting Untagged Docker Images After 14 Days
 
-### 4.1. Overview of Lifecycle Policies in Amazon ECR
+### 5.5.4.1. Overview of Lifecycle Policies in Amazon ECR
 
 After configuring Scan on Push to check Docker images for security vulnerabilities, I proceeded to configure a **Lifecycle Policy** in Amazon Elastic Container Registry.
 First, we need to understand what a Lifecycle Policy is and why it is useful.
@@ -169,7 +167,7 @@ To address this, Amazon ECR offers **Lifecycle Policies**, which let administrat
 These conditions can be based on tag status, image age, or the number of images in a repository.
 This allows the system to automatically clean up images that are no longer needed instead of requiring administrators to review and delete them manually.
 
-### 4.2. Understanding Tagged and Untagged Images
+### 5.5.4.2. Understanding Tagged and Untagged Images
 
 To understand how Lifecycle Policies work, we need to distinguish between two important concepts: **Tagged Images** and **Untagged Images**.
 A Tagged Image is a Docker image with one or more tags identifying its version or purpose.
@@ -186,7 +184,7 @@ A workload may reference an image by digest instead of by tag. Therefore, before
 In RideNow, repositories use Immutable image tags to prevent version overwriting. Thus, images becoming Untagged through tag overwriting is not a typical scenario, although untagged images may still appear during repository management.
 The first Lifecycle Rule is designed to handle this group of images.
 
-### 4.3. How a Time-Based Lifecycle Rule Works
+### 5.5.4.3. How a Time-Based Lifecycle Rule Works
 
 Amazon ECR allows Lifecycle Rules to be configured based on how long Docker images have been stored.
 Here, I use the **Untagged condition combined with a 14-day threshold**.
@@ -202,7 +200,7 @@ Importantly, this period is calculated from the image storage timestamp used by 
 Also, Amazon ECR processes deletions automatically after images meet the criteria; this does not mean an image is deleted at the exact moment it enters its 15th day.
 Therefore, the Lifecycle Rule uses two combined conditions: **the image must be Untagged and must be older than 14 days**.
 
-### 4.4. Configuring the Lifecycle Rule in the AWS Console
+### 5.5.4.4. Configuring the Lifecycle Rule in the AWS Console
 
 I opened the Private Repositories list and selected `ridenow/user-service`.
 Within the repository management interface, I opened **Lifecycle Policy** to configure Docker image lifecycle management rules.
@@ -219,7 +217,7 @@ Under Match Criteria, I selected the condition based on time since the image was
 Finally, under Rule Action, I selected **Expire**.
 Expire instructs Amazon ECR to delete images that meet the rule's criteria.
 
-### 4.5. The Role of Lifecycle Policies in Cost Optimization and System Management
+### 5.5.4.5. The Role of Lifecycle Policies in Cost Optimization and System Management
 
 Lifecycle Policies not only automate Docker image cleanup but also play an important role in managing AWS resources.
 The first benefit is **optimizing storage usage**.
@@ -233,7 +231,7 @@ In RideNow, all 7 repositories use the same rule to delete untagged images after
 As a result, the services follow a consistent management policy, making maintenance and scaling easier.
 However, a Lifecycle Policy only manages the lifecycle of images within a repository. It does not replace backups, deployment version management, or application security controls.
 
-### 4.6. Conclusion
+### 5.5.4.6. Conclusion
 
 In this section, I explored and configured the first Lifecycle Rule in Amazon ECR.
 In theory, a Lifecycle Policy is a mechanism that automatically manages Docker image lifecycles based on predefined conditions.
@@ -245,9 +243,9 @@ However, the first rule only handles untagged Docker images.
 In practice, tagged images can also accumulate over multiple application updates.
 Therefore, in the next section, I will explain the **second Lifecycle Rule – Limiting Each Repository to a Maximum of 50 Docker Images**, which provides more comprehensive control over stored image counts.
 
-## 5. Configuring the Second Lifecycle Rule – Keeping a Maximum of 50 Docker Images in Amazon ECR
+## 5.5.5. Configuring the Second Lifecycle Rule – Keeping a Maximum of 50 Docker Images in Amazon ECR
 
-### 5.1. Overview of Docker Image Count Management
+### 5.5.5.1. Overview of Docker Image Count Management
 
 After configuring the first Lifecycle Rule to automatically delete untagged Docker images after 14 days, I proceeded to set up the second Lifecycle Rule.
 First, we need to understand why limiting the number of Docker images stored in Amazon ECR is necessary.
@@ -259,7 +257,7 @@ In particular, RideNow uses a Microservices architecture with 7 independent serv
 For this reason, in addition to deleting untagged images, the system needs a mechanism to limit the total number of images stored in each repository.
 This is the purpose of the second Lifecycle Rule.
 
-### 5.2. Understanding Image Count in Amazon ECR
+### 5.5.5.2. Understanding Image Count in Amazon ECR
 
 In Amazon ECR, Image Count refers to the number of Docker images stored in a repository.
 As Docker image versions are built and pushed to Amazon ECR, the number of images can increase over time.
@@ -272,7 +270,7 @@ This helps keep the number of stored images within the configured limit and prev
 However, the 50-image limit is a storage management policy; it does not mean Amazon ECR rejects new Docker images when a repository already contains 50 images.
 Instead, new images can still be pushed, after which the Lifecycle Policy evaluates and processes images eligible for deletion.
 
-### 5.3. How a Lifecycle Rule with Image Status Any Works
+### 5.5.5.3. How a Lifecycle Rule with Image Status Any Works
 
 To better understand the second rule, we need to examine the Image Status option in Amazon ECR.
 In the first Lifecycle Rule, I selected Untagged, meaning the rule only applies to Docker images without tags.
@@ -285,7 +283,7 @@ When Image Status Any is combined with an Image Count threshold of 50, the syste
 An important point is that this rule can delete not only untagged images but also images that still have version tags.
 Therefore, before applying this rule in Production, administrators should check carefully to avoid deleting versions still needed for operation or system recovery.
 
-### 5.4. Configuring the Second Lifecycle Rule in the AWS Console
+### 5.5.5.4. Configuring the Second Lifecycle Rule in the AWS Console
 
 First, I opened Amazon Elastic Container Registry in the Asia Pacific (Singapore) Region, `ap-southeast-1`.
 Next, I navigated to Private Repositories and selected `ridenow/user-service`.
@@ -310,7 +308,7 @@ Thus, the second rule is configured as follows:
 - Match Criteria: `Image count more than 50`
 - Rule Action: `Expire`
 
-### 5.5. Combining Both Lifecycle Rules in the RideNow System
+### 5.5.5.5. Combining Both Lifecycle Rules in the RideNow System
 
 After saving, the `ridenow/user-service` repository will have two Lifecycle Rules in total.
 The first rule has Priority 1 and applies to untagged images older than 14 days.
@@ -324,7 +322,7 @@ Note that Amazon ECR evaluates rules within a Lifecycle Policy according to imag
 After checking the configuration, I applied the same two Lifecycle Rules to the remaining 6 RideNow repositories.
 Thus, all 7 repositories use the same Docker image lifecycle management mechanism, with a total of 14 Lifecycle Rules.
 
-### 5.6. Benefits of Limiting the Number of Docker Images
+### 5.5.5.6. Benefits of Limiting the Number of Docker Images
 
 Configuring the second Lifecycle Rule provides several benefits for operating the RideNow system.
 The first is **controlling storage usage**.
@@ -340,7 +338,7 @@ When all 7 repositories use the same Lifecycle Policy, image retention periods a
 However, a 50-image limit should not be considered a security measure or a backup strategy.
 Lifecycle Policies only manage image storage and deletion within repositories. The system still needs appropriate version management and recovery strategies, especially for images in use in Production.
 
-## 6. Applying Lifecycle Policies to All 7 Repositories
+## 5.5.6. Applying Lifecycle Policies to All 7 Repositories
 
 After configuring both Lifecycle Rules for the first repository, I applied the same configuration to the remaining 6 repositories.
 As a result, each RideNow repository has two lifecycle management rules.
@@ -349,9 +347,9 @@ The second rule keeps a maximum of 50 images in each repository.
 Across 7 repositories, I configured a total of 14 Lifecycle Rules.
 Applying the same set of rules ensures consistent repository management, simplifies maintenance, and helps control storage consumption.
 
-## 7. Checking Repository URIs, Building Docker Images, and Pushing Them to Amazon ECR
+## 5.5.7. Checking Repository URIs, Building Docker Images, and Pushing Them to Amazon ECR
 
-### 7.1. Overview of the Docker Image Deployment Process
+### 5.5.7.1. Overview of the Docker Image Deployment Process
 
 After creating all 7 ECR repositories, configuring Scan on Push, and setting up Lifecycle Policies for RideNow, I proceeded to build and upload Docker images to Amazon ECR.
 First, we need to understand the role of Docker images in application deployment.
@@ -365,7 +363,7 @@ The RideNow container image deployment workflow can therefore be described as fo
 **Source Code → Docker Build → Docker Image → Docker Push → Amazon ECR → Amazon EKS**
 In this practical section, I focus on checking repositories, building Docker images, pushing them to Amazon ECR, and verifying the results after uploading them to the registry.
 
-### 7.2. Understanding Repository URIs in Amazon ECR
+### 5.5.7.2. Understanding Repository URIs in Amazon ECR
 
 Before building and pushing Docker images, I need to determine the addresses of the repositories created in Amazon ECR.
 Each ECR repository has its own address, called a **Repository URI**.
@@ -387,7 +385,7 @@ For example:
 Here, `v1.0.0` is the tag identifying the image version.
 Using tags makes application version management clearer and supports deploying or reverting to a stored version when needed.
 
-### 7.3. Checking Repository URIs in the AWS Console and AWS CLI
+### 5.5.7.3. Checking Repository URIs in the AWS Console and AWS CLI
 
 In the Private Repositories list, I checked the repositories created for all 7 services.
 Amazon ECR displays the corresponding URI in each repository's information so that Docker can push and pull images.
@@ -403,7 +401,7 @@ Next, I used `aws ecr describe-repositories` to retrieve the repository list and
 From the returned results, I could verify that all 7 repositories existed and that their URIs were correct.
 This check is very important because using an incorrect Account ID, Region, or Repository URI can prevent Docker from finding the repository when pushing images.
 
-### 7.4. Understanding Dockerfiles and Docker Build
+### 5.5.7.4. Understanding Dockerfiles and Docker Build
 
 After identifying the Repository URIs, I proceeded to build Docker images for the RideNow services.
 To understand this process, we first need to distinguish between a Dockerfile, a Docker Image, and a Docker Container.
@@ -417,7 +415,7 @@ The process of creating a Docker image from a Dockerfile is called **Docker Buil
 In RideNow, each service is packaged into its own image so that application components can be managed and deployed independently.
 This is particularly suitable for a Microservices architecture: when one service is updated, the development team can build a new image for that service without necessarily rebuilding the entire system.
 
-### 7.5. Building 7 Docker Images for the RideNow System
+### 5.5.7.5. Building 7 Docker Images for the RideNow System
 
 First, I used Docker Desktop to provide the Docker Engine needed to build container images.
 Next, I opened the RideNow source code in Visual Studio Code and used PowerShell to run Docker commands.
@@ -439,7 +437,7 @@ After building, I used `docker images` to check the images available in the loca
 
 At this stage, the RideNow components had been packaged into container images and were ready to be uploaded to Amazon ECR.
 
-### 7.6. How Docker Authentication with Amazon ECR Works
+### 5.5.7.6. How Docker Authentication with Amazon ECR Works
 
 Before pushing Docker images, I needed to establish authentication between Docker and Amazon ECR.
 Because RideNow repositories are configured as Private, Docker cannot freely push or pull images without appropriate access permissions.
@@ -455,7 +453,7 @@ An ECR authentication token remains valid for 12 hours, so Docker may need to lo
 However, successful login does not mean that the account can perform every operation. Permission to push or pull images still depends on the applicable IAM permissions and access policies.
 This mechanism allows the system to control which identities can upload Docker images to ECR and helps prevent unauthorized operations.
 
-### 7.7. Pushing Docker Images to Amazon ECR with Docker Push
+### 5.5.7.7. Pushing Docker Images to Amazon ECR with Docker Push
 
 After completing authentication, I proceeded to push the Docker images to Amazon ECR.
 This operation is called **Docker Push**.
@@ -474,7 +472,7 @@ To deploy a new version, I must use a new tag, such as `v1.0.1`.
 This setting reduces accidental overwriting of stored versions and supports application version management.
 After Docker Push is complete, the RideNow images are stored in Amazon ECR rather than existing only on the development machine.
 
-### 7.8. Verifying Docker Images After Pushing
+### 5.5.7.8. Verifying Docker Images After Pushing
 
 After pushing Docker images to Amazon ECR, I verified the results.
 First, I opened the AWS Management Console and navigated to Amazon ECR.
@@ -492,7 +490,7 @@ In addition to checking the AWS Console, I can use the AWS CLI command `aws ecr 
 This command retrieves image information, including tags, push times, and digests.
 Using this information, I can verify that each Docker image has actually been stored in the correct system repository.
 
-### 7.9. Checking Scan on Push Results After Uploading Images to ECR
+### 5.5.7.9. Checking Scan on Push Results After Uploading Images to ECR
 
 After pushing the Docker images to Amazon ECR, I checked the security scan results.
 Earlier, I configured **Basic Scanning with Scan on Push** for repositories using the `ridenow/` prefix.
@@ -512,7 +510,7 @@ A new Docker image can then be built and pushed to ECR to run another scan.
 Importantly, **Scan on Push only detects vulnerabilities; it does not automatically remediate them or block the deployment of vulnerable images by default**.
 Therefore, scan results must still be reviewed and combined with CI/CD controls to meet security requirements before application deployment.
 
-### 7.10. The Role of the Build and Push Process in a Microservices Architecture
+### 5.5.7.10. The Role of the Build and Push Process in a Microservices Architecture
 
 In RideNow, building and storing Docker images on Amazon ECR plays an important role in Microservices deployment.
 First, it **ensures independence between services**.
@@ -528,7 +526,7 @@ Finally, it **supports deployment to Amazon EKS**.
 After Docker images are stored in ECR, Kubernetes on Amazon EKS can use them to launch containers, provided the deployment components have the necessary permissions and configuration.
 This makes the process of moving applications from source code to the runtime environment more organized, manageable, and scalable as the system evolves.
 
-## 8. Conclusion
+## 5.5.8. Conclusion
 
 In this section, I explored and implemented the process of building, storing, and inspecting Docker images on Amazon ECR for the RideNow system.
 From a theoretical perspective, I explained Repository URIs, Dockerfiles, Docker Images, Docker Build, Docker Push, Image Tags, and Image Digests.

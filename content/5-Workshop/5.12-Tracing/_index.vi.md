@@ -8,7 +8,7 @@ pre : " <b> 5.12. </b> "
 
 Trong phần này, chúng ta bật **distributed tracing** cho bảy service của RideNow bằng **OpenTelemetry** và **AWS X-Ray**. Sau đó, chúng ta học cách đọc trace trên AWS Console để tìm xem một request đi qua những service nào, chậm ở đâu và lỗi ở đâu.
 
-## Tổng quan
+## 5.12.1. Tổng quan
 
 Một lần đặt chuyến trên RideNow đi qua nhiều service: `trip-service` nhận request, gọi `payment-service` để giữ tiền, ghi vào database, rồi publish sự kiện lên SNS. Sau đó `matching-service`, `payment-service` và `notification-worker` xử lý sự kiện đó từ SQS. Khi có lỗi hoặc request chậm, log của từng service riêng lẻ không cho biết toàn bộ hành trình của request.
 
@@ -34,7 +34,7 @@ Cách tổ chức này mang lại ba lợi ích:
 
 > **Chi phí:** X-Ray tính phí theo số trace được ghi và được truy vấn, có free tier mỗi tháng. Hai pod ADOT Collector trên Fargate tính phí theo vCPU và bộ nhớ mỗi giờ. Hãy xoá chúng theo [5.12](../5.13-Cleanup/) khi không dùng nữa.
 
-## Điều kiện tiên quyết
+## 5.12.2. Điều kiện tiên quyết
 
 | Tài nguyên | Tên | Tạo ở |
 |---|---|---|
@@ -81,9 +81,9 @@ Hiện tại các service đã tạo span, nhưng chưa có Collector ở địa
 
 > **Lưu ý:** nếu lệnh trên không in ra `JAVA_TOOL_OPTIONS`, nghĩa là các service của bạn được deploy từ phiên bản repository cũ chưa có tracing. Hãy cập nhật repository, build lại image với một `IMAGE_TAG` mới (tag ECR là immutable, 5.5), rồi làm lại các mục build image và triển khai workload của 5.9.
 
-## Phần A: Triển khai tracing
+## 5.12.3. Phần A: Triển khai tracing
 
-### 1. Tạo IAM policy cho X-Ray
+### 5.12.3.1. Tạo IAM policy cho X-Ray
 
 Policy này cho phép ghi trace vào X-Ray và đọc các sampling rule. Chỉ ADOT Collector được gắn policy này, các service không được gắn.
 
@@ -128,7 +128,7 @@ Các action ghi trace và sampling của X-Ray không hỗ trợ giới hạn th
 
 ![IAM](/fcj-workshop-ridenow/images/5-Workshop/5.12-Tracing/5.12-created-policy.png)
 
-### 2. Tạo IAM role cho ADOT Collector
+### 5.12.3.2. Tạo IAM role cho ADOT Collector
 
 Role này dùng cơ chế **IRSA** (IAM Roles for Service Accounts): chỉ pod chạy bằng ServiceAccount `ridenow/adot-collector` mới được assume role.
 
@@ -181,7 +181,7 @@ Trust policy mặc định do console tạo chỉ kiểm tra `aud`, nghĩa là m
 
 > **Lưu ý:** nếu `sub` sai một ký tự, pod Collector vẫn chạy, nhưng log sẽ báo `AccessDenied` khi gửi trace lên X-Ray.
 
-### 3. Triển khai ADOT Collector
+### 5.12.3.3. Triển khai ADOT Collector
 
 ADOT Collector nhận span từ bảy service qua OTLP, gom lại, rồi gửi lên X-Ray bằng role đã tạo ở bước 2. Image của Collector lấy từ Amazon ECR Public, nên bạn không cần build gì.
 
@@ -232,7 +232,7 @@ kubectl get pods -n ridenow
 
 Kết quả mong đợi: 15 pod `1/1 Running` (13 pod service cộng 2 pod `adot-collector`). Các service không cần khởi động lại: chúng tự gửi span tới Collector ngay khi Collector sẵn sàng.
 
-### 4. Gửi request và tìm trace đầu tiên
+### 5.12.3.4. Gửi request và tìm trace đầu tiên
 
 **1.** Tạo một người dùng và đặt một chuyến đi qua ALB, rồi in header `X-Trace-Id` của response:
 
@@ -300,11 +300,11 @@ complete: HTTP/1.1 200  X-Trace-Id: 1-a33861ef-...
 
 Hãy ghi lại trace id của dòng `complete`, dùng ở bước 10.
 
-## Phần B: Sử dụng X-Ray trên console
+## 5.12.4. Phần B: Sử dụng X-Ray trên console
 
 X-Ray giữ trace trong 30 ngày. Luôn kiểm tra region là `ap-southeast-1` trước khi xem: ở region khác, service map sẽ trống.
 
-### 5. Đọc service map
+### 5.12.4.1. Đọc service map
 
 **1.** Mở **CloudWatch**, chọn **Application Signals →  Trace Map**. Đặt khoảng thời gian là **Last 30 minutes**.
 
@@ -323,7 +323,7 @@ Cách đọc service map:
 
 ![X-Ray](/fcj-workshop-ridenow/images/5-Workshop/5.12-Tracing/5.12-selected-trace-trip-service.png)
 
-### 6. Đọc danh sách trace
+### 5.12.4.2. Đọc danh sách trace
 
 **1.** Chọn **X-Ray traces → Traces**, đặt khoảng thời gian là **Last 30 minutes**, để trống ô lọc, rồi chọn **Run query**.
 
@@ -344,7 +344,7 @@ Cách đọc service map:
 
 **Response time và Duration thường khác nhau.** Một trace thông thường như `POST /api/trips` có hai giá trị gần bằng nhau, vì `trip-service` chờ `payment-service` rồi mới trả lời. Với trace `complete` (hoàn thành chuyến đi), Response time ngắn vì `trip-service` trả lời ngay sau khi publish sự kiện lên SNS, còn Duration dài hơn vì phần thanh toán qua SQS và `payment-service` còn chạy tiếp sau đó. Khi tìm request chậm, hãy nhìn Response time để biết người dùng phải chờ bao lâu, và nhìn Duration để biết toàn bộ công việc mất bao lâu.
 
-### 7. Đọc timeline của một trace
+### 5.12.4.3. Đọc timeline của một trace
 
 **1.** Trong bảng **Traces**, chọn **ID** của một trace `POST /api/trips` có status `201`.
 
@@ -364,7 +364,7 @@ Một lần đặt chuyến gồm: `trip-service` `POST /api/trips`, lời gọi
 
 ![X-Ray](/fcj-workshop-ridenow/images/5-Workshop/5.12-Tracing/5.12-view-trace-metadata.png)
 
-### 8. Lọc trace bằng filter expression
+### 5.12.4.4. Lọc trace bằng filter expression
 
 **1.** Gõ từng biểu thức sau vào ô lọc của trang **Traces** và chọn **Run query**. Bạn có thể kết hợp chúng bằng `AND` và `OR`.
 
@@ -381,7 +381,7 @@ Một lần đặt chuyến gồm: `trip-service` `POST /api/trips`, lời gọi
 
 ![X-Ray](/fcj-workshop-ridenow/images/5-Workshop/5.12-Tracing/5.12-run-query-2.png)
 
-### 9. Nhóm trace và tạo group
+### 5.12.4.5. Nhóm trace và tạo group
 
 **1.** Trên trang **Traces**, nhóm tạm thời bằng **Filter Expression** và **Query Refinner**. Nhập trực tiêp trên thanh tìm kiếm hoặc **Refine query by**, chọn và sau đó nhấn **Add to query**.
 
@@ -405,7 +405,7 @@ Một lần đặt chuyến gồm: `trip-service` `POST /api/trips`, lời gọi
 
 ![X-Ray](/fcj-workshop-ridenow/images/5-Workshop/5.12-Tracing/5.12-create-group-4.png)
 
-### 10. Theo dõi luồng thanh toán qua SNS và SQS
+### 5.12.4.6. Theo dõi luồng thanh toán qua SNS và SQS
 
 Đây là phần thể hiện rõ nhất giá trị của distributed tracing. Khi chuyến đi hoàn thành, `trip-service` publish `trip.completed` lên SNS, queue `ridenow-prod-payment` nhận nó, và `payment-service` trừ tiền. Hai service không gọi trực tiếp nhau, nhưng vẫn nằm trong cùng một trace nhờ trace id được truyền qua message attribute.
 
@@ -424,7 +424,7 @@ Một lần đặt chuyến gồm: `trip-service` `POST /api/trips`, lời gọi
 ![X-Ray](/fcj-workshop-ridenow/images/5-Workshop/5.12-Tracing/5.12-read-timeline-3.png)
 ![X-Ray](/fcj-workshop-ridenow/images/5-Workshop/5.12-Tracing/5.12-read-timeline-4.png)
 
-### 11. Mô phỏng lỗi: tắt payment-service
+### 5.12.4.7. Mô phỏng lỗi: tắt payment-service
 
 Chúng ta tạm tắt `payment-service` để xem X-Ray hiển thị lỗi như thế nào.
 
@@ -473,7 +473,7 @@ Kết quả mong đợi: `deployment "payment-service" successfully rolled out`.
 
 ![X-Ray](/fcj-workshop-ridenow/images/5-Workshop/5.12-Tracing/5.12-open-payment-service.png)
 
-### 12. Tìm log của một trace
+### 5.12.4.8. Tìm log của một trace
 
 Mỗi dòng log của các service có dạng `trace_id=<X-Ray id> span_id=<span id>`. `trace_id` chính là giá trị của header `X-Trace-Id`.
 
@@ -489,13 +489,13 @@ Kết quả mong đợi: các dòng log của những service đã xử lý requ
 
 ![X-Ray](/fcj-workshop-ridenow/images/5-Workshop/5.12-Tracing/5.12-find-log.png)
 
-## Giá trị cần ghi lại
+## 5.12.5. Giá trị cần ghi lại
 
 | Biến | Giá trị | Được dùng bởi |
 |---|---|---|
 | `ADOT_COLLECTOR_ROLE_ARN` | ARN của role `ridenow-prod-adot-collector` | Manifest `15-adot-collector.yaml` |
 
-## Kiểm tra kết quả
+## 5.12.6. Kiểm tra kết quả
 
 **1.** Trong cùng shell, chạy các lệnh sau:
 
@@ -520,7 +520,7 @@ ClusterIP
 
 Có 15 pod đang chạy, Service `adot-collector` chỉ truy cập được bên trong cluster (`ClusterIP`), log Collector không có lỗi, và X-Ray có ít nhất một trace của `trip-service` trong 10 phút gần nhất (số trace của bạn có thể khác). Nếu số trace là `0`, hãy gửi lại request ở bước 4 rồi chờ một phút.
 
-## Xử lý sự cố
+## 5.12.7. Xử lý sự cố
 
 | Triệu chứng | Nguyên nhân thường gặp | Cách sửa |
 |---|---|---|

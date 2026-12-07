@@ -6,7 +6,7 @@ chapter : false
 pre : " <b> 5.11. </b> "
 ---
 
-## Overview
+## 5.11.1. Overview
 
 In this section, you'll set up comprehensive monitoring for the RideNow platform with CloudWatch, including:
 
@@ -16,11 +16,11 @@ In this section, you'll set up comprehensive monitoring for the RideNow platform
 - **Log Groups** for EKS cluster and Fargate pods
 - **Saved Queries** for analyzing logs by trace ID and errors
 
-## Common Conventions
+## 5.11.2. Common Conventions
 
 These two conventions apply to **all** CloudWatch Alarms in this guide:
 
-### 1. Datapoints to alarm
+### 5.11.2.1. Datapoints to alarm
 
 The CloudFormation template only sets `EvaluationPeriods`. When creating alarms in AWS Console, you need to set:
 
@@ -30,7 +30,7 @@ The CloudFormation template only sets `EvaluationPeriods`. When creating alarms 
 
 **Meaning:** All 3 consecutive evaluations must breach the threshold for the alarm to transition to `In alarm` state.
 
-### 2. SNS Notification Configuration
+### 5.11.2.2. SNS Notification Configuration
 
 All alarms use the SNS topic: `ridenow-prod-alarms`
 
@@ -46,9 +46,9 @@ You'll receive emails when alarms transition to alarm state or return to normal.
 
 ---
 
-## Deployment Steps
+## 5.11.3. Deployment Steps
 
-### Step 1: Create Pod Log Group
+### 5.11.3.1. Step 1: Create Pod Log Group
 
 The Fargate log router requires the log group to exist beforehand (with `auto_create_group: false`).
 
@@ -73,7 +73,7 @@ The Fargate log router requires the log group to exist beforehand (with `auto_cr
 
 ---
 
-### Step 2: Create SNS Topic
+### 5.11.3.2. Step 2: Create SNS Topic
 
 1. Go to **Amazon SNS** → **Topics** → **Create topic**
 
@@ -98,7 +98,7 @@ The Fargate log router requires the log group to exist beforehand (with `auto_cr
 
 ---
 
-### Step 3: Create Email Subscription
+### 5.11.3.3. Step 3: Create Email Subscription
 
 {{% notice note %}}
 Skip this step if `ALARM_EMAIL` is empty. Alarms will still work and display on console/dashboard.
@@ -126,7 +126,7 @@ Skip this step if `ALARM_EMAIL` is empty. Alarms will still work and display on 
 
 ---
 
-### Step 4: Configure SNS Topic Policy
+### 5.11.3.4. Step 4: Configure SNS Topic Policy
 
 #### Why Not Use KMS Encryption?
 
@@ -193,7 +193,7 @@ arn:aws:sns:ap-southeast-1:492767006533:ridenow-prod-alarms
 
 ---
 
-### Step 5: Create CloudWatch Alarms
+### 5.11.3.5. Step 5: Create CloudWatch Alarms
 
 You'll create **21 alarms** divided into 4 groups. All use **Threshold type: Static**.
 
@@ -384,7 +384,7 @@ Get the ALB name from **EC2 Console** → **Load Balancers** (ALB is created by 
 
 ---
 
-### Step 6: Create CloudWatch Dashboard
+### 5.11.3.6. Step 6: Create CloudWatch Dashboard
 
 The `ridenow-prod` dashboard displays all critical metrics on a 24-column grid.
 
@@ -475,7 +475,7 @@ fields @timestamp, kubernetes.container_name as service
 
 ---
 
-### Step 7: Create Saved Queries
+### 5.11.3.7. Step 7: Create Saved Queries
 
 Two queries for analyzing logs in `/aws/eks/ridenow-prod/fargate`.
 
@@ -561,7 +561,7 @@ fields @timestamp, @logStream, log
 
 ---
 
-## Values to Record
+## 5.11.4. Values to Record
 
 Save these values for use in Post-Deploy and Verify:
 
@@ -573,11 +573,11 @@ Save these values for use in Post-Deploy and Verify:
 
 ---
 
-## Post-Deploy
+## 5.11.5. Post-Deploy
 
 Run these steps to activate logging and test alarms.
 
-### Setup Environment Variables
+#### Setup Environment Variables
 
 ```bash
 export AWS_REGION=ap-southeast-1
@@ -590,7 +590,7 @@ echo "$TOPIC_ARN"
 
 ---
 
-### 1. Apply Fargate Log Router
+### 5.11.5.1. Apply Fargate Log Router
 
 {{% notice info %}}
 This is the **log router step** referenced in `06-eks-cluster.md` step 7. Run after:
@@ -612,7 +612,7 @@ kubectl get namespace aws-observability --show-labels
 
 ---
 
-### 2. Restart Services
+### 5.11.5.2. Restart Services
 
 Restart all deployments so new pods start with the log router active:
 
@@ -641,7 +641,7 @@ aws logs describe-log-streams --log-group-name /aws/eks/ridenow-prod/fargate \
 
 ---
 
-### 3. Confirm SNS Subscription
+### 5.11.5.3. Confirm SNS Subscription
 
 {{% notice warning %}}
 Skip if `ALARM_EMAIL` is empty
@@ -665,7 +665,7 @@ aws sns list-subscriptions-by-topic --topic-arn "$TOPIC_ARN" \
 
 ---
 
-### 4. Test Query: Find Logs by Trace ID
+### 5.11.5.4. Test Query: Find Logs by Trace ID
 
 Send a booking request and get the trace ID:
 
@@ -702,7 +702,7 @@ Copy the trace ID and test the query:
 
 ---
 
-### 5. Test Alarm: DLQ Path
+### 5.11.5.5. Test Alarm: DLQ Path
 
 Test the entire chain: alarm → SNS → email
 
@@ -753,7 +753,7 @@ aws cloudwatch describe-alarms --alarm-names ridenow-prod-notifications-dlq-dept
 
 ---
 
-### 6. Query Control-Plane Logs
+### 5.11.5.6. Query Control-Plane Logs
 
 Find failed authentication in `/aws/eks/ridenow-prod/cluster`:
 
@@ -778,9 +778,9 @@ fields @timestamp, @logStream, @message
 
 ---
 
-## Verify
+## 5.11.6. Verify
 
-### 1. Check Log Groups
+### 5.11.6.1. Check Log Groups
 
 ```bash
 aws logs describe-log-groups --log-group-name-prefix /aws/eks/ridenow-prod/ \
@@ -795,7 +795,7 @@ aws logs describe-log-groups --log-group-name-prefix /aws/eks/ridenow-prod/ \
 
 ---
 
-### 2. Check Alarms
+### 5.11.6.2. Check Alarms
 
 ```bash
 # Count total alarms
@@ -818,7 +818,7 @@ aws cloudwatch describe-alarms --alarm-name-prefix ridenow-prod- \
 
 ---
 
-### 3. Check Dashboard
+### 5.11.6.3. Check Dashboard
 
 ```bash
 aws cloudwatch get-dashboard --dashboard-name ridenow-prod \
@@ -834,7 +834,7 @@ aws cloudwatch get-dashboard --dashboard-name ridenow-prod \
 
 ---
 
-### 4. Check Subscription
+### 5.11.6.4. Check Subscription
 
 ```bash
 aws sns list-subscriptions-by-topic --topic-arn "$TOPIC_ARN" \
@@ -850,7 +850,7 @@ aws sns get-subscription-attributes \
 
 ---
 
-## Cost Considerations
+## 5.11.7. Cost Considerations
 
 {{% notice warning %}}
 CloudWatch is not free beyond the free tier. Check [CloudWatch Pricing](https://aws.amazon.com/cloudwatch/pricing/) before running resources long-term.
@@ -865,13 +865,13 @@ CloudWatch is not free beyond the free tier. Check [CloudWatch Pricing](https://
 | **Alarms** | Per alarm metric/month | 22 alarm metrics - 10 free = **12 billable metrics** |
 | **SNS** | Per request/delivery | Negligible |
 
-### Understanding Alarm Pricing
+### 5.11.7.1. Understanding Alarm Pricing
 
 - **Metric math alarm:** Charged per metric in expression (max 10), not 1 alarm = 1 charge
 - **21 alarms = 22 metrics:** 20 single-metric alarms + 1 Valkey alarm (2 metrics)
 - **12 billable metrics** after 10 free
 
-### Reducing Costs
+### 5.11.7.2. Reducing Costs
 
 - **Lower retention:** Adjust `LogRetentionDays` in `iac/params/prod.json` (doesn't reduce ingestion cost)
 - **Limit query time range:** Shorter = less data scanned
@@ -879,7 +879,7 @@ CloudWatch is not free beyond the free tier. Check [CloudWatch Pricing](https://
 
 ---
 
-## Teardown
+## 5.11.8. Teardown
 
 Delete resources in order (see Teardown table in [README.md](./README.md)):
 
@@ -897,7 +897,7 @@ Delete resources in order (see Teardown table in [README.md](./README.md)):
 - Delete control-plane log group **after** deleting cluster
 {{% /notice %}}
 
-### Verify Teardown
+#### Verify Teardown
 
 ```bash
 aws cloudwatch describe-alarms --alarm-name-prefix ridenow-prod- \

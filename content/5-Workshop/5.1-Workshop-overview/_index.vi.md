@@ -5,8 +5,6 @@ weight : 1
 chapter : false
 pre : " <b> 5.1. </b> "
 ---
-
-# 5.1. Giới thiệu – Xây dựng hạ tầng Production cho hệ thống RideNow trên AWS
  
 ## 5.1.1. Tổng quan
  

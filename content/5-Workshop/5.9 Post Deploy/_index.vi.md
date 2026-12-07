@@ -7,18 +7,18 @@ pre : " <b> 5.9. </b> "
 ---
 
 
-## Các bước sau triển khai
+# Các bước sau triển khai
 
-### 5.9.1. Kiểm tra đăng nhập AWS và cấu hình Kubeconfig
+## 5.9.1. Kiểm tra đăng nhập AWS và cấu hình Kubeconfig
 
-#### Kiểm tra đăng nhập AWS
+### Kiểm tra đăng nhập AWS
 ```bash
 
 aws sts get-caller-identity
 ```
 ![Kết quả kiểm tra AWS caller identity](/fcj-workshop-ridenow/images/5-Workshop/5.9-PostDeploy/5.9-aws-caller-identity.png)
 
-#### Cấu hình Kubeconfig
+### Cấu hình Kubeconfig
 ```bash
 aws eks update-kubeconfig --name ridenow-prod --region ap-southeast-1
 
@@ -29,7 +29,7 @@ kubectl get svc kubernetes
 
 như vậy là đã kết nối tới kubernetes
 
-### 5.9.2. Cấu hình CoreDNS trên Fargate
+## 5.9.2. Cấu hình CoreDNS trên Fargate
 
 CoreDNS là DNS server nội bộ của Kubernetes. Nó giúp các Pod tìm thấy nhau thông qua tên Service, ví dụ backend.default.svc.cluster.local.
 
@@ -37,7 +37,7 @@ CoreDNS là DNS server nội bộ của Kubernetes. Nó giúp các Pod tìm th�
 
 Mục tiêu của bước CoreDNS on Fargate là chuyển các Pod CoreDNS đang chạy trên EC2 sang chạy trên AWS Fargate.
 
-#### Kiểm tra và xóa annotation ghim EC2
+### Kiểm tra và xóa annotation ghim EC2
 
 ```bash
 
@@ -56,7 +56,7 @@ kubectl rollout status  deployment coredns -n kube-system
 
 ![CoreDNS Pods chạy trên Fargate](/fcj-workshop-ridenow/images/5-Workshop/5.9-PostDeploy/5.9-coredns-fargate.png)
 
-### 5.9.3. Cài đặt AWS Load Balancer Controller
+## 5.9.3. Cài đặt AWS Load Balancer Controller
 
 cài AWS Load Balancer Controller vào EKS để Kubernetes có thể tự động tạo và quản lý AWS Application Load Balancer (ALB).
 
@@ -67,7 +67,7 @@ Nói đơn giản: Nó là cầu nối giữa Kubernetes và AWS Load Balancing.
 Đây là một CLI exception: controller được phát hành dưới dạng Helm chart, và tệp policy phụ thuộc vào phiên bản chart. Cài controller bằng Helm, dùng role ARN và VPC id từ Set variables:
 
 
-#### Cài đặt công cụ
+### Cài đặt công cụ
 ```bash
 helm repo add eks https://aws.github.io/eks-charts && helm repo update
 ```
@@ -122,7 +122,7 @@ Kết quả mong đợi: một dòng `controller version: v...` và tệp `.tmp/
 
 ![Download IAM policy cho ALB Controller](/fcj-workshop-ridenow/images/5-Workshop/5.9-PostDeploy/5.9-download-iam-policy.png)
 
-#### Tạo và gắn policy trong IAM console:
+### Tạo và gắn policy trong IAM console:
 
 1. Vào **IAM -> Policies -> Create policy -> JSON** tab. Dán nội dung của `.tmp/alb-controller-iam-policy.json`.
 ![Trang IAM Policies](/fcj-workshop-ridenow/images/5-Workshop/5.9-PostDeploy/5.9-iam-policies-page.png)
@@ -151,7 +151,7 @@ Kết quả ở cột đã READY.
 ![AWS Load Balancer Controller deployment đã sẵn sàng](/fcj-workshop-ridenow/images/5-Workshop/5.9-PostDeploy/5.9-alb-controller-ready.png)
 
 
-### 5.9.4. Cài đặt External Secrets Operator
+## 5.9.4. Cài đặt External Secrets Operator
 
 
 Chúng ta cần lấy ARN:
@@ -160,7 +160,7 @@ Chúng ta cần lấy ARN:
 - Chọn alias ridenow-prod-rds.
 - Sao chép Key ARN.
 ![Chi tiết KMS key và ARN](/fcj-workshop-ridenow/images/5-Workshop/5.9-PostDeploy/5.9-kms-key-arn.png)
-#### Cấp quyền KMS Decrypt cho IAM Role
+### Cấp quyền KMS Decrypt cho IAM Role
 
 Truy cập AWS Console → IAM → Roles.
 
@@ -232,7 +232,7 @@ Kết quả mong đợi: ba pod `Running` và các CRD `external-secrets.io` đ�
 
 ![External Secrets Pods và CRDs](/fcj-workshop-ridenow/images/5-Workshop/5.9-PostDeploy/5.9-external-secrets-pods.png)
 
-### 5.9.5. Tạo Kubernetes Namespace
+## 5.9.5. Tạo Kubernetes Namespace
 
 Đây là một CLI exception: namespace là đối tượng Kubernetes lấy từ một manifest trong repository.
 
@@ -244,9 +244,9 @@ kubectl get namespace ridenow
 Kết quả mong đợi: namespace `ridenow` có trạng thái `Active`.
 
 ![Namespace ridenow đã được tạo](/fcj-workshop-ridenow/images/5-Workshop/5.9-PostDeploy/5.9-namespace-ridenow.png)
-### 5.9.6. Cấu hình Pod Networking (Security Group cho từng Pod)
+## 5.9.6. Cấu hình Pod Networking (Security Group cho từng Pod)
 
-#### Bước 1: Tạo sáu Security Group
+### Bước 1: Tạo sáu Security Group
 
 Truy cập:
 
@@ -277,7 +277,7 @@ Cấu hình chung:
 
 ![Tạo Security Group cho service](/fcj-workshop-ridenow/images/5-Workshop/5.9-PostDeploy/5.9-create-service-sg.png)
 ![Review Security Group đã tạo](/fcj-workshop-ridenow/images/5-Workshop/5.9-PostDeploy/5.9-service-sg-created.png)
-#### Bước 2: Cho phép truy cập Database
+### Bước 2: Cho phép truy cập Database
 
 Truy cập:
 
@@ -378,7 +378,7 @@ Kết quả mong đợi: sáu dòng `<name> -> sg-...` và sáu dòng `SecurityG
 
 ![SecurityGroupPolicy được tạo cho các service](/fcj-workshop-ridenow/images/5-Workshop/5.9-PostDeploy/5.9-security-group-policies.png)
 
-### 5.9.7. Cấu hình Fargate Log Router
+## 5.9.7. Cấu hình Fargate Log Router
 
 Đây là một CLI exception: log router đọc một ConfigMap của Kubernetes.
 
@@ -412,7 +412,7 @@ EOF
 Kết quả mong đợi: `namespace/aws-observability created` và `configmap/aws-logging created`.
 ![Tạo namespace và ConfigMap cho Fargate logging](/fcj-workshop-ridenow/images/5-Workshop/5.9-PostDeploy/5.9-fargate-logging-config.png)
 
-### 5.9.8. Cấu hình Database Secrets (ExternalSecrets)
+## 5.9.8. Cấu hình Database Secrets (ExternalSecrets)
 ![Lấy ARN của các RDS secrets từ Secrets Manager](/fcj-workshop-ridenow/images/5-Workshop/5.9-PostDeploy/5.9-rds-secrets-arn.png)
 
 ```bash
@@ -455,7 +455,7 @@ kubectl logs -n external-secrets deploy/external-secrets --tail=50 | grep -i "er
 ```
 ![ExternalSecret đã đồng bộ thành công](/fcj-workshop-ridenow/images/5-Workshop/5.9-PostDeploy/5.9-external-secrets-synced.png)
 
-### 5.9.9. Build và push Docker images
+## 5.9.9. Build và push Docker images
 ``` bash
 
 export ENV=prod
@@ -505,7 +505,7 @@ done
 Kết quả mong đợi: `Login Succeeded`, rồi bảy lần push thành công.
 ![Build và push Docker images lên ECR](/fcj-workshop-ridenow/images/5-Workshop/5.9-PostDeploy/5.9-docker-push-images.png)
 
-### 5.9.10. Thiết lập các biến cho workload
+## 5.9.10. Thiết lập các biến cho workload
 
 Bảy manifest chứa các giá trị mà bạn điền bằng biến. Hãy tra cứu các giá trị database, queue và cache mà các trang trước đã tạo:
 ```bash
@@ -684,7 +684,7 @@ done
 
 Kết quả mong đợi: không có dòng `STOP`.
 
-### 5.9.11. Triển khai bảy workload
+## 5.9.11. Triển khai bảy workload
 
 Triển khai theo thứ tự này: payment trước trip, và driver trước matching. Fargate khởi động một node cho mỗi pod, nên một lần rollout có thể mất vài phút. Các file là `23-payment-service.yaml`, `20-user-service.yaml`, `21-driver-service.yaml`, `22-trip-service.yaml`, `24-matching-service.yaml`, `25-notification-worker.yaml` và `26-realtime-gateway.yaml`, đều nằm trong `iac/k8s/`.
 
@@ -703,7 +703,7 @@ Kết quả mong đợi: bảy dòng `deployment "<service>" successfully rolled
 ![Triển khai trip-service và matching-service](/fcj-workshop-ridenow/images/5-Workshop/5.9-PostDeploy/5.9-deploy-trip-matching-services.png)
 
 ![Triển khai notification-worker và realtime-gateway](/fcj-workshop-ridenow/images/5-Workshop/5.9-PostDeploy/5.9-deploy-notification-realtime.png)
-### 5.9.12. Cấu hình ALB Ingress và thực hiện Smoke Test
+## 5.9.12. Cấu hình ALB Ingress và thực hiện Smoke Test
 
 Hãy triển khai bảy service từ 5.9 trước. Lệnh kiểm tra HTTP 200 bên dưới chỉ thành công sau khi các service đang chạy. Payment phải chạy trước, vì trip-service gọi nó khi tạo chuyến đi. Đây là một CLI exception: Ingress là đối tượng Kubernetes, và controller ở mục 5.9.3 tạo load balancer từ nó.
 

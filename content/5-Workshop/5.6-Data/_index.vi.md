@@ -8,11 +8,11 @@ pre : " <b> 5.6. </b> "
 
 Trang này tạo tầng dữ liệu của môi trường `prod`: một khoá KMS, một DB subnet group và sáu instance PostgreSQL được mã hoá trên Amazon RDS, mỗi service một instance. RDS tự tạo và lưu mật khẩu master trong AWS Secrets Manager, nên bạn không phải gõ hay lưu mật khẩu. Mỗi service sở hữu database riêng và không database nào tham chiếu đến database khác.
 
-## Create the resources
+## 5.6.1. Create the resources
 
 Mở bảng điều khiển AWS (console) ở region Asia Pacific (Singapore) `ap-southeast-1`. Làm ba bước theo thứ tự.
 
-### 1. KMS key (`DbKmsKey`, `DbKmsAlias`)
+### 5.6.1.1. KMS key (`DbKmsKey`, `DbKmsAlias`)
 
 1. Vào **KMS -> Customer managed keys -> Create key**.
 
@@ -74,7 +74,7 @@ EOF
 
 Lệnh in ra policy với ID tài khoản của chính bạn. Wizard tự ghi một policy mặc định, nên phần thay thế này là phần khớp với template.
 
-### 2. DB subnet group (`DbSubnetGroup`)
+### 5.6.1.2. DB subnet group (`DbSubnetGroup`)
 
 1. Vào **RDS -> Subnet groups -> Create DB subnet group**.
 2. Đặt **Name** là `ridenow-prod-db-subnet-group`.
@@ -90,7 +90,7 @@ Lệnh in ra policy với ID tài khoản của chính bạn. Wizard tự ghi m�
 
 ![RDS Subnet groups](/fcj-workshop-ridenow/images/5-Workshop/5.6-Data/dbsubnet-create-form-155850.png)
 
-### 3. Sáu RDS instance
+### 5.6.1.3. Sáu RDS instance
 
 Tạo sáu database lần lượt từng cái. Mỗi database có một đề mục riêng bên dưới với đầy đủ giá trị. Mỗi instance mất 10 đến 20 phút để tạo, nên hãy bắt đầu instance tiếp theo khi instance trước đang ở trạng thái Creating.
 
@@ -141,7 +141,7 @@ Lần lượt khởi tạo các database *user_service, driver_service, trip_ser
 
 > Với **NotificationDb:** Giữ mặc định cho mọi mục không được liệt kê. Khi xoá instance sau này, hãy giữ **Create final snapshot** được chọn.
 
-## Values to record
+## 5.6.2. Values to record
 
 Hãy chạy khối thứ hai của phần Set variables ngay bây giờ. Các giá trị dưới đây được tra cứu tự động, nên bạn không phải sao chép gì bằng tay. Các trang sau lặp lại cùng các lệnh tra cứu ở đầu trang.
 
@@ -153,11 +153,11 @@ Hãy chạy khối thứ hai của phần Set variables ngay bây giờ. Các gi
 
 Cả mười ba giá trị đều có lệnh tra cứu, nên không giá trị nào là Manual_Value. Console hiển thị cùng dữ liệu ở **RDS -> Databases -> instance -> Connectivity & security** (endpoint) và **Configuration** (master credentials ARN).
 
-## Post-deploy steps
+## 5.6.3. Post-deploy steps
 
 Trang này không cần bước nào sau khi triển khai. Rule inbound cho phép cluster truy cập database qua cổng 5432 được tạo ở 5.9.
 
-## Verify
+## 5.6.4. Verify
 
 Chạy các lệnh sau trong cùng shell:
 

@@ -12,9 +12,9 @@ Open the AWS console and choose the region **Asia Pacific (Singapore)** `ap-sout
 
 > **Warning:** The EKS Ingress created an **Application Load Balancer** inside your VPC. If it is not deleted (step 2), the VPC and the NAT gateways cannot be deleted, and they keep charging.
 
-## Delete the resources
+## 5.13.1. Delete the resources
 
-### 1. CloudWatch (5.11)
+### 5.13.1.1. CloudWatch (5.11)
 
 - **CloudWatch > Alarms**: select all `ridenow-prod-*` alarms, then **Actions > Delete**.
 - **CloudWatch > Dashboards**: delete the RideNow dashboard.
@@ -22,7 +22,7 @@ Open the AWS console and choose the region **Asia Pacific (Singapore)** `ap-sout
 - **SNS > Topics**: delete `ridenow-prod-alarms` and its email subscription.
 - **CloudWatch > Log groups**: delete the log groups under `/aws/eks/ridenow-prod/` (optional, logs cost little).
 
-### 2. EKS and the load balancer (5.8, 5.9)
+### 5.13.1.2. EKS and the load balancer (5.8, 5.9)
 
 **1.** Open **EKS > Clusters > `ridenow-prod` > Compute** and delete the three Fargate profiles **one at a time**, waiting for each to finish: `ridenow-prod-observability`, `ridenow-prod-app`, `ridenow-prod-system`.
 
@@ -36,14 +36,14 @@ Open the AWS console and choose the region **Asia Pacific (Singapore)** `ap-sout
 
 > If `kubectl` still works, you can run `kubectl delete ingress --all -n ridenow` before step 2. The controller then removes the load balancer for you.
 
-### 3. IAM for EKS (5.8, 5.9)
+### 5.13.1.3. IAM for EKS (5.8, 5.9)
 
 - **IAM > Roles**: delete the six IRSA roles `ridenow-prod-alb-controller`, `ridenow-prod-external-secrets`, `ridenow-prod-trip-service`, `ridenow-prod-payment-service`, `ridenow-prod-matching-service`, `ridenow-prod-notification-worker`.
 - **IAM > Identity providers**: delete the OIDC provider of the cluster.
 - **IAM > Policies**: delete `AWSLoadBalancerControllerIAMPolicy`.
 - **KMS > Customer managed keys**: select the key with alias `ridenow-prod-eks-secrets`, then **Key actions > Schedule key deletion** (7 days minimum).
 
-### 4. Frontend (5.10)
+### 5.13.1.4. Frontend (5.10)
 
 **1.** **CloudFront > Distributions**: select `RideNow prod frontend`, choose **Disable**, wait until **Last modified** shows a date, then choose **Delete**.
 
@@ -53,13 +53,13 @@ Open the AWS console and choose the region **Asia Pacific (Singapore)** `ap-sout
 
 **4.** **IAM > Roles**: delete `ridenow-prod-frontend-deploy` (only if you created it).
 
-### 5. Messaging and cache (5.7)
+### 5.13.1.5. Messaging and cache (5.7)
 
 - **ElastiCache > Valkey caches**: delete `ridenow-prod-redis`. Then open **Subnet groups** and delete the Valkey subnet group.
 - **SNS > Subscriptions**: delete the three subscriptions. Then **Topics**: delete `ridenow-prod-events`.
 - **SQS > Queues**: delete `ridenow-prod-matching`, `ridenow-prod-payment`, `ridenow-prod-notifications`, then their three DLQs.
 
-### 6. Database (5.6)
+### 5.13.1.6. Database (5.6)
 
 **1.** **RDS > Databases**: delete the six `ridenow-prod-<service>-db` instances. Skip the final snapshot if you do not need one.
 
@@ -67,11 +67,11 @@ Open the AWS console and choose the region **Asia Pacific (Singapore)** `ap-sout
 
 **3.** **KMS > Customer managed keys**: schedule the deletion of the key with alias `ridenow-prod-rds`.
 
-### 7. Container images (5.5)
+### 5.13.1.7. Container images (5.5)
 
 **ECR > Repositories**: select the seven `ridenow/<service>` repositories and choose **Delete** (the images are deleted with them).
 
-### 8. Network (5.4)
+### 5.13.1.8. Network (5.4)
 
 Delete in this order:
 
@@ -87,13 +87,13 @@ Delete in this order:
 
 **6.** **VPC > Your VPCs**: delete `ridenow-prod-vpc`.
 
-### 9. Identity (5.3)
+### 5.13.1.9. Identity (5.3)
 
 **IAM > Roles**: delete the two EKS roles (cluster and Fargate pod execution). **IAM > Policies**: delete the app-access policy and the four messaging policies.
 
 > If a deletion fails with a dependency message, the message names the resource that still uses it. Delete that resource first.
 
-## Verify
+## 5.13.2. Verify
 
 Open each console below and confirm that the list has no RideNow resource:
 

@@ -7,18 +7,18 @@ pre : " <b> 5.9. </b> "
 ---
 
 
-## Post-deploy steps
+# Post-deploy steps
 
-### 5.9.1. Verify AWS Login and Configure Kubeconfig
+## 5.9.1. Verify AWS Login and Configure Kubeconfig
 
-#### Verify AWS login
+### Verify AWS login
 ```bash
 
 aws sts get-caller-identity
 ```
 ![AWS caller identity verification result](/fcj-workshop-ridenow/images/5-Workshop/5.9-PostDeploy/5.9-aws-caller-identity.png)
 
-#### Configure Kubeconfig
+### Configure Kubeconfig
 ```bash
 aws eks update-kubeconfig --name ridenow-prod --region ap-southeast-1
 
@@ -29,7 +29,7 @@ kubectl get svc kubernetes
 
 You are now connected to Kubernetes.
 
-### 5.9.2. Configure CoreDNS on Fargate
+## 5.9.2. Configure CoreDNS on Fargate
 
 CoreDNS is the internal DNS server for Kubernetes. It helps Pods find each other through Service names, for example backend.default.svc.cluster.local.
 
@@ -37,7 +37,7 @@ CoreDNS is the internal DNS server for Kubernetes. It helps Pods find each other
 
 The goal of this CoreDNS on Fargate step is to migrate CoreDNS Pods from running on EC2 to running on AWS Fargate.
 
-#### Check and remove EC2 compute type annotation
+### Check and remove EC2 compute type annotation
 
 ```bash
 
@@ -56,7 +56,7 @@ kubectl rollout status  deployment coredns -n kube-system
 
 ![CoreDNS Pods running on Fargate](/fcj-workshop-ridenow/images/5-Workshop/5.9-PostDeploy/5.9-coredns-fargate.png)
 
-### 5.9.3. Install AWS Load Balancer Controller
+## 5.9.3. Install AWS Load Balancer Controller
 
 Install AWS Load Balancer Controller into EKS so Kubernetes can automatically create and manage AWS Application Load Balancer (ALB).
 
@@ -67,7 +67,7 @@ In simple terms: It is the bridge between Kubernetes and AWS Load Balancing.
 This is a CLI exception: the controller is released as a Helm chart, and the policy file depends on the chart version. Install the controller using Helm, with the role ARN and VPC id from Set variables:
 
 
-#### Install the controller using Helm
+### Install the controller using Helm
 ```bash
 helm repo add eks https://aws.github.io/eks-charts && helm repo update
 ```
@@ -122,7 +122,7 @@ Expected result: one line `controller version: v...` and the file `.tmp/alb-cont
 
 ![Download IAM policy for ALB Controller](/fcj-workshop-ridenow/images/5-Workshop/5.9-PostDeploy/5.9-download-iam-policy.png)
 
-#### Create and attach policy in IAM console
+### Create and attach policy in IAM console
 
 1. Go to **IAM -> Policies -> Create policy -> JSON** tab. Paste the content of `.tmp/alb-controller-iam-policy.json`.
 ![IAM Policies page](/fcj-workshop-ridenow/images/5-Workshop/5.9-PostDeploy/5.9-iam-policies-page.png)
@@ -151,7 +151,7 @@ The result should show READY in the column.
 ![AWS Load Balancer Controller deployment is ready](/fcj-workshop-ridenow/images/5-Workshop/5.9-PostDeploy/5.9-alb-controller-ready.png)
 
 
-### 5.9.4. Install External Secrets Operator
+## 5.9.4. Install External Secrets Operator
 
 
 We need to get the ARN:
@@ -160,7 +160,7 @@ We need to get the ARN:
 - Select alias ridenow-prod-rds.
 - Copy the Key ARN.
 ![KMS key details and ARN](/fcj-workshop-ridenow/images/5-Workshop/5.9-PostDeploy/5.9-kms-key-arn.png)
-#### Grant KMS Decrypt permission to IAM Role
+### Grant KMS Decrypt permission to IAM Role
 
 Access AWS Console → IAM → Roles.
 
@@ -232,7 +232,7 @@ Expected result: three `Running` pods and `external-secrets.io` CRDs listed.
 
 ![External Secrets Pods and CRDs](/fcj-workshop-ridenow/images/5-Workshop/5.9-PostDeploy/5.9-external-secrets-pods.png)
 
-### 5.9.5. Create Kubernetes Namespace
+## 5.9.5. Create Kubernetes Namespace
 
 This is a CLI exception: namespace is a Kubernetes object taken from a manifest in the repository.
 
@@ -244,9 +244,9 @@ kubectl get namespace ridenow
 Expected result: namespace `ridenow` with `Active` status.
 
 ![Namespace ridenow has been created](/fcj-workshop-ridenow/images/5-Workshop/5.9-PostDeploy/5.9-namespace-ridenow.png)
-### 5.9.6. Configure Pod Networking
+## 5.9.6. Configure Pod Networking
 
-#### Step 1: Create six Security Groups
+### Step 1: Create six Security Groups
 
 Access:
 
@@ -277,7 +277,7 @@ Common configuration:
 
 ![Create Security Group for service](/fcj-workshop-ridenow/images/5-Workshop/5.9-PostDeploy/5.9-create-service-sg.png)
 ![Review created Security Group](/fcj-workshop-ridenow/images/5-Workshop/5.9-PostDeploy/5.9-service-sg-created.png)
-#### Step 2: Allow Database Access
+### Step 2: Allow Database Access
 
 Access:
 
@@ -378,7 +378,7 @@ Expected result: six lines `<name> -> sg-...` and six lines `SecurityGroupPolicy
 
 ![SecurityGroupPolicy created for services](/fcj-workshop-ridenow/images/5-Workshop/5.9-PostDeploy/5.9-security-group-policies.png)
 
-### 5.9.7. Configure Fargate Log Router
+## 5.9.7. Configure Fargate Log Router
 
 This is a CLI exception: the log router reads a Kubernetes ConfigMap.
 
@@ -412,7 +412,7 @@ EOF
 Expected result: `namespace/aws-observability created` and `configmap/aws-logging created`.
 ![Create namespace and ConfigMap for Fargate logging](/fcj-workshop-ridenow/images/5-Workshop/5.9-PostDeploy/5.9-fargate-logging-config.png)
 
-### 5.9.8. Configure Database Secrets
+## 5.9.8. Configure Database Secrets
 ![Get ARN of RDS secrets from Secrets Manager](/fcj-workshop-ridenow/images/5-Workshop/5.9-PostDeploy/5.9-rds-secrets-arn.png)
 
 ```bash
@@ -455,7 +455,7 @@ kubectl logs -n external-secrets deploy/external-secrets --tail=50 | grep -i "er
 ```
 ![ExternalSecret successfully synced](/fcj-workshop-ridenow/images/5-Workshop/5.9-PostDeploy/5.9-external-secrets-synced.png)
 
-### 5.9.9. Build and Push Docker Images
+## 5.9.9. Build and Push Docker Images
 ``` bash
 
 export ENV=prod
@@ -505,7 +505,7 @@ done
 Expected result: `Login Succeeded`, followed by seven successful pushes.
 ![Build and push Docker images to ECR](/fcj-workshop-ridenow/images/5-Workshop/5.9-PostDeploy/5.9-docker-push-images.png)
 
-### 5.9.10. Set Workload Variables
+## 5.9.10. Set Workload Variables
 
 The seven manifests contain values that you fill in with variables. Look up the database, queue, and cache values that the previous pages created:
 ```bash
@@ -684,7 +684,7 @@ done
 
 Expected result: no `STOP` lines.
 
-### 5.9.11. Deploy Seven Workloads
+## 5.9.11. Deploy Seven Workloads
 
 Deploy in this order: payment before trip, and driver before matching. Fargate starts a node for each pod, so a rollout can take a few minutes. The files are `23-payment-service.yaml`, `20-user-service.yaml`, `21-driver-service.yaml`, `22-trip-service.yaml`, `24-matching-service.yaml`, `25-notification-worker.yaml` and `26-realtime-gateway.yaml`, all located in `iac/k8s/`.
 
@@ -703,7 +703,7 @@ Expected result: seven lines `deployment "<service>" successfully rolled out`. I
 ![Deploy trip-service and matching-service](/fcj-workshop-ridenow/images/5-Workshop/5.9-PostDeploy/5.9-deploy-trip-matching-services.png)
 
 ![Deploy notification-worker and realtime-gateway](/fcj-workshop-ridenow/images/5-Workshop/5.9-PostDeploy/5.9-deploy-notification-realtime.png)
-### 5.9.12. Configure ALB Ingress and Perform Smoke Test
+## 5.9.12. Configure ALB Ingress and Perform Smoke Test
 
 Deploy the seven services from 5.9 first. The HTTP 200 check command below only succeeds after the services are running. Payment must run first, because trip-service calls it when creating trips. This is a CLI exception: Ingress is a Kubernetes object, and the controller in step 3 creates the load balancer from it.
 
