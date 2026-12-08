@@ -62,7 +62,7 @@ Tham dự AWS Student Community Day Vietnam 2026 tại Bitexco Financial Tower m
 Giá trị lớn nhất mà mình mang về không chỉ là kiến thức chuyên môn, mà còn là tinh thần cộng đồng Builder: **Learn, Build, Share**. Sự kiện cho thấy sinh viên hoàn toàn có thể chủ động tạo ra những không gian học tập chất lượng và ý nghĩa. Đây cũng là dịp để gặp gỡ, trao đổi kinh nghiệm và tiếp thêm động lực cho hành trình phát triển sắp tới.
 
 ### Hình ảnh sự kiện
-
+![AWS Student Community Day Vietnam 2026 - Speaker](/images/4-EventParticipated/4.3-Event3/giahao_speaker.jpg)
 ![AWS Student Community Day Vietnam 2026 - Photo 1](/images/4-EventParticipated/4.3-Event3/event3.jpg)
 ![AWS Student Community Day Vietnam 2026 - Photo 2](/images/4-EventParticipated/4.3-Event3/event3a.jpg)
 ![AWS Student Community Day Vietnam 2026 - Photo 3](/images/4-EventParticipated/4.3-Event3/event3b.jpg)

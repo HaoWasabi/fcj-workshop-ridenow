@@ -62,7 +62,7 @@ The most impressive aspect was the cohesion and professionalism of the student t
 The greatest value I took away was not just technical knowledge, but the Builder community spirit: **Learn, Build, Share**. The event demonstrated that students are entirely capable of creating meaningful, high-quality learning spaces on their own. It was also an opportunity to meet people, exchange experiences, and find renewed motivation for the journey ahead.
 
 ### Event Photos
-
+![AWS Student Community Day Vietnam 2026 - Speaker](/images/4-EventParticipated/4.3-Event3/giahao_speaker.jpg)
 ![AWS Student Community Day Vietnam 2026 - Photo 1](/images/4-EventParticipated/4.3-Event3/event3.jpg)
 ![AWS Student Community Day Vietnam 2026 - Photo 2](/images/4-EventParticipated/4.3-Event3/event3a.jpg)
 ![AWS Student Community Day Vietnam 2026 - Photo 3](/images/4-EventParticipated/4.3-Event3/event3b.jpg)
